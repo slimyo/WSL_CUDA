@@ -85,6 +85,32 @@
 | 05 | [triton/05_internals_debug.md](triton/05_internals_debug.md) | 编译管线 (TTIR/TTGIR/PTX)、调试、性能排查 |
 | 06 | [triton/06_exercises.md](triton/06_exercises.md) | 12 道阶梯练习 + 验收标准 |
 
+### NVIDIA CuTe DSL 专题教程 (Python 版 CuTe, 10 篇)
+
+> FA4 同款开发方式；核心是 Layout 代数——读懂一切现代 kernel 的通用语言。
+
+| 篇 | 文件 | 内容 |
+|:---:|------|------|
+| 00 | [cute_dsl/00_README.md](cute_dsl/00_README.md) | 总览 + 安装 + SM75 策略 + 与 Triton 心智对照 |
+| 01-03 | [cute_dsl/01](cute_dsl/01_layout_algebra.md) · [02](cute_dsl/02_tensor_slicing.md) · [03](cute_dsl/03_atom_mma.md) | Layout 代数 / Tensor 切分 / Copy·MMA Atom (灵魂篇) |
+| 04-06 | [cute_dsl/04](cute_dsl/04_vectorized_kernel.md) · [05](cute_dsl/05_gemm_warpgroup.md) · [06](cute_dsl/06_flash_attention.md) | 向量化 kernel / GEMM 分块 / Flash Attention |
+| 07-09 | [cute_dsl/07](cute_dsl/07_autotuning_aot.md) · [08](cute_dsl/08_debug_profiling.md) · [09](cute_dsl/09_framework_integration.md) | Autotune·AOT / 调试·Profiling / PyTorch 集成 |
+| 10 | [cute_dsl/10_exercises.md](cute_dsl/10_exercises.md) | 12 道阶梯练习 + 验收标准 |
+
+### CUTLASS / CuTe C++ 专题 (4 篇, 衔接项目)
+
+> DSL 概念的 C++ 语法；SM75 上真正能跑 tensor-core GEMM 的战场；读 FlashInfer/vLLM kernel 的钥匙。
+
+| 篇 | 文件 | 内容 |
+|:---:|------|------|
+| 00 | [cutlass_cute/00_README.md](cutlass_cute/00_README.md) | 总览 + 本地资源 + 编译环境 + SM75 可行性表 |
+| 01 | [cutlass_cute/01_layout_and_tensor_cpp.md](cutlass_cute/01_layout_and_tensor_cpp.md) | Layout/Tensor 的 C++ 写法；静态 vs 动态；Swizzle |
+| 02 | [cutlass_cute/02_tiled_copy_and_mma.md](cutlass_cute/02_tiled_copy_and_mma.md) | TiledCopy/TiledMMA；tutorial 精读；SM75 HGEMM |
+| 03 | [cutlass_cute/03_cutlass_gemm_layers.md](cutlass_cute/03_cutlass_gemm_layers.md) | CUTLASS 2.x 五层拆解 / epilogue fusion / 3.x collective |
+| 04 | [cutlass_cute/04_dsl_cpp_bridge.md](cutlass_cute/04_dsl_cpp_bridge.md) | DSL↔C++ 对照总表 / 选型决策树 / 项目与源码衔接 |
+
+**学习计划**: [cute_cutlass_study_plan.md](cute_cutlass_study_plan.md) — DSL → C++ CuTe → CUTLASS → P2/P3 的 5-6 周日计划（含 SM75 风险预案）。
+
 ### 开源项目源码精读 (理论学完后，对照真实代码)
 
 | 优先级 | 文件 | 项目 | 一句话 |
