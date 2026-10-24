@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPU / CUDA Kernel Performance — Hardware · Memory · Roofline · Optimization</title>
+<!-- KaTeX（需联网加载一次；断网时公式回退为原始记法） -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});"></script>
+<style>
+:root{
+  --bg:#0b0e1a; --panel:#121829; --border:#26304d; --border-soft:#1a2236;
+  --text:#d7ddeb; --muted:#8d99b5; --faint:#5d6b8c;
+  --violet:#b39df2; --violet-hi:#d4c7fb; --violet-dim:#7c5fc9;
+  --blue:#7aa2f7; --blue-hi:#a5c2ff; --blue-dim:#4c5aa8;
+  --cyan:#67e8f9; --green:#6ee7a0; --red:#f08484; --magenta:#e879f9; --gray:#6b7a99;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(1200px 600px at 65% -100px,#1a1b3a 0%,var(--bg) 55%) fixed,var(--bg);color:var(--text);line-height:1.8;padding:0 0 90px;font-size:15.5px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 26px}
+h1{font-family:Georgia,"Songti SC",serif;font-size:2.2em;padding:42px 0 2px;font-weight:600;background:linear-gradient(95deg,#7aa2f7,#b39df2 55%,#e879f9);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{color:var(--muted);font-size:.92em;border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:8px}
+h2{font-family:Georgia,"Songti SC",serif;font-size:1.5em;margin:64px 0 6px;font-weight:600;background:linear-gradient(95deg,#a5c2ff,#c4b5fd);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.modno{font-size:.72em;letter-spacing:.35em;color:var(--blue-dim);display:block;margin-bottom:2px;font-family:Menlo,monospace;-webkit-text-fill-color:#4c5aa8}
+.modbar{height:1px;background:linear-gradient(90deg,var(--blue-dim),var(--violet-dim),transparent);margin:6px 0 20px}
+h3{font-size:1.08em;margin:26px 0 8px;color:#c8d2ee}
+h4{margin:16px 0 6px;color:var(--cyan);font-weight:600}
+p{margin:9px 0} ul,ol{margin:9px 0 9px 24px} li{margin:3px 0}
+a{color:var(--cyan);text-decoration:none;border-bottom:1px dotted #1e4a52}
+table{border-collapse:collapse;margin:16px 0;width:100%;font-size:.9em}
+th,td{border:1px solid var(--border-soft);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:#171e33;color:var(--blue-hi);font-weight:600}
+tr:nth-child(even) td{background:#101525}
+code{background:#1a2136;padding:2px 7px;border-radius:4px;font-family:Menlo,Consolas,monospace;font-size:.87em;color:#9db8f0}
+pre{background:#0c1020;border:1px solid var(--border-soft);border-radius:10px;padding:15px 18px;overflow-x:auto;margin:14px 0;font-size:.87em;line-height:1.6}
+pre code{background:none;padding:0;color:#a8d8b8}
+.cm{color:#5d6b8c}
+.note{padding:13px 17px;border-radius:0 10px 10px 0;margin:16px 0;font-size:.95em;background:#0e1322;border:1px solid var(--border-soft)}
+.note b:first-child{letter-spacing:.06em}
+.c-core{border-left:3px solid var(--violet);background:#121022;border-color:#3a2f66}
+.c-core b:first-child{color:var(--violet)}
+.c-hw{border-left:3px solid var(--blue)}
+.c-hw b:first-child{color:var(--blue)}
+.c-flow{border-left:3px solid var(--cyan)}
+.c-flow b:first-child{color:var(--cyan)}
+.c-formula{border-left:3px solid var(--magenta);background:#150f22;border-color:#4a2a5c}
+.c-formula b:first-child{color:var(--magenta)}
+.c-pit{border-left:3px solid var(--red);background:#170e18;border-color:#522637}
+.c-pit b:first-child{color:var(--red)}
+.c-src{border-left:3px solid var(--gray);color:var(--muted);font-size:.85em}
+.c-src b:first-child{color:var(--gray)}
+.role{display:inline-block;font-family:Menlo,monospace;font-size:.66em;letter-spacing:.2em;padding:2px 10px;border-radius:12px;margin-left:10px;vertical-align:3px;border:1px solid}
+.r-concept{color:var(--blue);border-color:#2a3a66}
+.r-calc{color:var(--magenta);border-color:#4a2a5c}
+.r-apply{color:var(--violet);border-color:#4a3a7c}
+.r-recall{color:var(--cyan);border-color:#1e4a52}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;font-size:.85em}
+.legend span{padding:3px 12px;border-radius:14px;background:#0e1322;border:1px solid var(--border-soft)}
+.oneliner{font-family:Georgia,"Songti SC",serif;font-size:1.22em;color:var(--violet-hi);margin:14px 0 4px;padding-left:14px;border-left:3px solid var(--violet-dim)}
+.oneliner small{display:block;font-family:-apple-system,sans-serif;font-size:.6em;color:var(--muted);letter-spacing:.2em;margin-bottom:2px}
+details{background:var(--panel);border:1px solid var(--border-soft);border-radius:10px;margin:14px 0;overflow:hidden}
+details summary{cursor:pointer;padding:11px 18px;font-weight:600;color:#c8d2ee;list-style:none}
+details summary::before{content:"▸ ";color:var(--blue-dim)}
+details[open] summary::before{content:"▾ "}
+details summary:hover{background:#181f33}
+details .body{padding:2px 20px 16px;border-top:1px solid var(--border-soft);font-size:.95em}
+.anchorbox{background:#101a2c;border:1px solid #1e3a52;border-radius:10px;padding:14px 18px;margin:14px 0;font-size:.95em}
+.anchorbox .q{color:var(--cyan);font-weight:600}
+.tool{background:var(--panel);border:1px solid #2b3660;border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.tool h3{margin-top:0;color:var(--blue-hi);border-bottom:1px dashed var(--border-soft);padding-bottom:8px}
+.ctl{display:flex;align-items:center;gap:14px;margin:11px 0;flex-wrap:wrap}
+.ctl label{min-width:180px;color:#aeb9d4;font-size:.9em}
+.ctl input[type=range]{flex:1;min-width:170px;accent-color:#a78bfa}
+.ctl select,.ctl .val{background:#0c1020;color:var(--cyan);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-family:Menlo,monospace;font-size:.9em}
+.readout{margin-top:13px;padding:12px 15px;background:#0a0e1c;border-radius:8px;border-left:3px solid var(--blue-dim);font-family:Menlo,monospace;font-size:.86em;white-space:pre-wrap;color:#a8c4f0;line-height:1.7}
+.sector-grid{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:12px 0}
+.sector{aspect-ratio:1;background:#131a2e;border:1px solid var(--border-soft);border-radius:3px;font-size:.5em;display:flex;align-items:center;justify-content:center;color:#8d99b5}
+.sector.hit{background:#1e3a6e;border-color:var(--blue);color:var(--blue-hi);font-weight:700}
+.svgbox{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;margin:14px 0}
+.svgbox svg{width:100%;height:auto;display:block}
+.mapnode{cursor:pointer}
+.mapnode:hover rect{filter:brightness(1.45)}
+.infobar{margin-top:10px;padding:11px 15px;background:#0a0e1c;border-radius:8px;border-left:3px solid var(--blue-dim);font-size:.88em;min-height:60px;color:#c2cde4}
+.infobar b{color:var(--blue-hi)}
+/* 公式卡（KaTeX 渲染） */
+.fcard{background:#120f22;border:1px solid #4a2a5c;border-left:4px solid var(--magenta);border-radius:0 12px 12px 0;padding:18px 24px;margin:18px 0}
+.fcard .fl{font-family:Menlo,monospace;font-size:.72em;letter-spacing:.25em;color:var(--magenta);display:block;margin-bottom:4px}
+.fcard .fx{font-size:1.15em;text-align:center;padding:8px 0;color:#eee6fa}
+.fcard .fx .katex{font-size:1.35em}
+.fcard .fx.big .katex{font-size:1.6em}
+.fcard .fe{font-size:.86em;color:var(--muted);text-align:center;margin-top:8px}
+.unitbox{background:#0f1a1e;border:1px solid #1e4a52;border-left:4px solid var(--cyan);border-radius:0 12px 12px 0;padding:14px 20px;margin:16px 0;font-size:.95em;color:#a8e8f0}
+.unitbox .ut{font-family:Menlo,monospace;font-size:.72em;letter-spacing:.25em;color:var(--cyan);display:block;margin-bottom:8px}
+.footnote{font-size:.85em;color:var(--muted);border-top:1px dashed var(--border-soft);padding-top:10px;margin-top:12px}
+.warpgrid{display:grid;grid-template-columns:70px repeat(12,1fr);gap:3px;margin:12px 0;font-family:Menlo,monospace;font-size:.72em}
+.wlabel{display:flex;align-items:center;justify-content:center;color:#aeb9d4;background:#131a2e;border-radius:4px}
+.wcell{aspect-ratio:1.35;display:flex;align-items:center;justify-content:center;background:#0e1424;border:1px solid var(--border-soft);border-radius:4px;color:var(--faint);text-align:center;padding:1px;line-height:1.2}
+.wcell.exec{background:#15355e;border-color:#2a5a8c;color:var(--blue-hi)}
+.wcell.stall{background:#2a1420;border-color:#5c2a3a;color:#c87a8a}
+.wcell.switch{background:#2c2148;border-color:var(--violet);color:var(--violet-hi);font-weight:700}
+.wcell.future{opacity:.35}
+.wpc{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.wpc .chip2{background:#0a0e1c;border:1px solid var(--border-soft);border-radius:8px;padding:5px 11px;font-family:Menlo,monospace;font-size:.78em;color:var(--muted);transition:.2s}
+.wpc .chip2.on{border-color:var(--violet);color:var(--violet-hi);background:#1c1836}
+.btn{background:linear-gradient(120deg,#22284a,#1a1f3a);color:var(--blue-hi);border:1px solid #3a4478;border-radius:8px;padding:7px 18px;cursor:pointer;font-size:.9em;letter-spacing:.05em;transition:.15s;font-family:inherit}
+.btn:hover{border-color:var(--violet);box-shadow:0 0 12px rgba(167,139,250,.2)}
+.timeline{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.tl-item{background:var(--panel);border:1px solid var(--border-soft);border-radius:8px;padding:8px 10px;cursor:pointer;flex:1;min-width:105px;transition:.2s;text-align:center}
+.tl-item b{display:block;color:#c8d2ee;font-family:Georgia,serif;font-size:.92em}
+.tl-item span{font-size:.75em;color:var(--faint)}
+.tl-item:hover,.tl-item.active{border-color:var(--violet);background:#1a1f38}
+.tl-item.active b{color:var(--violet-hi)}
+.tl-detail{background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--blue-dim);border-radius:0 10px 10px 0;padding:12px 16px;margin-top:10px;display:none;font-size:.93em}
+.tl-detail.show{display:block}
+.case{border:1px solid #4a3a7c;border-radius:14px;padding:20px 22px;margin:26px 0;background:linear-gradient(160deg,#161228,#0e1226)}
+.case .cs-tag{font-family:Menlo,monospace;font-size:.75em;letter-spacing:.3em;color:var(--magenta)}
+.case h3{color:#dcd0f8;margin-top:4px}
+.caseflow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;font-family:Menlo,monospace;font-size:.82em}
+.caseflow span{background:#131a30;border:1px solid var(--border-soft);border-radius:6px;padding:4px 10px;color:#aeb9d4}
+.caseflow i{color:var(--violet-dim);font-style:normal}
+.ladder-tbl td:first-child{font-family:Menlo,monospace;color:var(--violet);white-space:nowrap}
+.quizbox{background:linear-gradient(120deg,#181433,#121829);border:1px solid #4a3a7c;border-radius:14px;padding:24px;margin:18px 0;min-height:170px}
+.quizbox .qn{font-family:Menlo,monospace;font-size:.78em;letter-spacing:.25em;color:var(--magenta)}
+.quizbox .qq{font-family:Georgia,"Songti SC",serif;font-size:1.18em;color:var(--violet-hi);margin:12px 0 18px;line-height:1.6}
+.quizbox .qa{border-top:1px dashed #4a3a7c;padding-top:14px;font-size:.93em;color:#c2cde4}
+.quizctl{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.caplist{list-style:none;margin:8px 0}
+.caplist li{padding:5px 0;cursor:pointer;user-select:none;display:flex;gap:10px;align-items:baseline}
+.caplist li .lv{flex-shrink:0;font-family:Menlo,monospace;font-size:.7em;padding:1px 8px;border-radius:10px;border:1px solid var(--border-soft);color:var(--muted)}
+.caplist li[data-lv="1"] .lv{color:var(--blue);border-color:#2a3a66}
+.caplist li[data-lv="2"] .lv{color:var(--cyan);border-color:#1e4a52}
+.caplist li[data-lv="3"] .lv{color:var(--violet);border-color:#4a3a7c}
+.caplist li[data-lv="4"] .lv{color:var(--red);border-color:#5c2a3a}
+.caplist li.done{color:#4d586f;text-decoration:line-through}
+.caplist li.done .lv{opacity:.4}
+.tag{font-size:.85em;color:var(--faint)}
+.toc{background:var(--panel);border:1px solid var(--border-soft);border-radius:12px;padding:18px 26px;margin:24px 0}
+.toc a{display:inline-block;padding:3px 14px 3px 0;color:#b4c0da;border-bottom:none;font-size:.95em}
+.toc a:hover{color:var(--violet-hi)}
+.toc b{color:var(--violet-hi);font-family:Georgia,serif;letter-spacing:.1em}
+.numgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:14px 0}
+.numcard{background:var(--panel);border:1px solid var(--border-soft);border-radius:10px;padding:14px 18px}
+.numcard h4{margin:0 0 8px;color:var(--blue-hi)}
+.numcard .row{display:flex;justify-content:space-between;font-size:.88em;padding:2.5px 0;border-bottom:1px dashed var(--border-soft)}
+.numcard .row:last-child{border-bottom:none}
+.numcard .row .k{color:var(--muted)}
+.numcard .row .v{font-family:Menlo,monospace;color:var(--cyan)}
+.mono{font-family:Menlo,monospace}
+.fsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px;margin:14px 0}
+.fsgrid .fcard{margin:0}
+.katex{color:#eee6fa}
+.unitbox .katex,.unitbox{color:#a8e8f0}
+td .katex{color:#d7ddeb}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>GPU / CUDA Kernel Performance</h1>
+<div class="subtitle">Hardware Architecture · CUDA Execution · Memory System · Roofline · Kernel Optimization<br>
+<span class="tag">定位：性能分析的最终巩固笔记。CuTe / CUTLASS / TMA 编程属于下一层笔记，这里只在 Module 08 给出"为什么存在"。公式由 KaTeX 渲染，首次打开需联网。</span></div>
+
+<div class="legend">
+<b style="color:var(--muted);align-self:center">颜色语义：</b>
+<span style="border-left:3px solid var(--violet)">核心结论 / 必背</span>
+<span style="border-left:3px solid var(--blue)">硬件结构</span>
+<span style="border-left:3px solid var(--cyan)">数据流 / 单位验证</span>
+<span style="border-left:3px solid var(--magenta)">公式 / 数学</span>
+<span style="border-left:3px solid var(--red)">坑 / 易错</span>
+<span style="border-left:3px solid var(--gray)">来源 / 补充</span>
+<b style="color:var(--muted);align-self:center;margin-left:16px">角色标签：</b>
+<span class="r-concept">CONCEPT 理解</span><span class="r-calc">CALCULATE 计算</span><span class="r-apply">APPLY 应用</span><span class="r-recall">RECALL 回忆</span>
+</div>
+
+<div class="note c-flow"><b>关于延迟数字</b><br>文中所有延迟（~30 / ~200 / ~400-800 cycles 等）均为<b>代表性量级（representative latency），不是固定硬件常数</b>——具体数值依 GPU 代际、访问模式和测量方法而变。面试引用时说"量级"而非精确值。全部固定硬件数值集中在 <a href="#m09">Module 09 · Hardware Reference Table</a>。</div>
+
+<div class="toc">
+<b>知识域导航</b><br>
+<a href="#m00">00 MASTER MAP</a><a href="#m01">01 GPU ARCHITECTURE</a><a href="#m02">02 CUDA EXECUTION</a><a href="#m03">03 MEMORY SYSTEM</a><a href="#m04">04 COMPUTE SYSTEM</a><a href="#m05">05 PERFORMANCE MODEL ⭐</a><a href="#m06">06 CASE STUDIES</a><a href="#m07">07 OPTIMIZATION WORKFLOW</a><a href="#m08">08 MODERN CUDA</a><a href="#m09">09 REVIEW</a>
+</div>
+
+<!-- ================= 00 MASTER MAP ================= -->
+<h2 id="m00"><span class="modno">MODULE 00</span>MASTER MAP · 隐形主线</h2>
+<p class="oneliner"><small>ONE LINER</small>整份笔记是一条单向思维链：硬件是什么 → 程序怎么跑 → 数据在哪 → 算了多少 → 搬了多少 → \(I\) 与 \(I_0\) 比大小 → 定瓶颈 → 优化 → NCU 验证。</p>
+
+<div class="svgbox">
+<svg viewBox="0 0 760 600">
+<defs><marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4c5aa8"/></marker></defs>
+<g class="mapnode" data-href="#m06"><rect x="280" y="10" width="200" height="44" rx="10" fill="#1c1b3e" stroke="#5c4a9c"/><text x="380" y="38" fill="#dcd0f8" text-anchor="middle" font-size="15" font-family="Menlo">Kernel Launch</text><text x="466" y="26" fill="#7c5fc9" font-size="10" font-family="Menlo">06</text></g>
+<g class="mapnode" data-href="#m02"><rect x="280" y="86" width="200" height="44" rx="10" fill="#14203c" stroke="#3a4a8c"/><text x="380" y="114" fill="#a5c2ff" text-anchor="middle" font-size="15" font-family="Menlo">Grid / Block</text><text x="466" y="102" fill="#4c5aa8" font-size="10" font-family="Menlo">02</text></g>
+<g class="mapnode" data-href="#m01"><rect x="280" y="162" width="200" height="44" rx="10" fill="#14203c" stroke="#3a4a8c"/><text x="380" y="190" fill="#67e8f9" text-anchor="middle" font-size="15" font-family="Menlo">SM（×108）</text><text x="466" y="178" fill="#4c5aa8" font-size="10" font-family="Menlo">01</text></g>
+<g class="mapnode" data-href="#m02"><rect x="30" y="250" width="190" height="48" rx="10" fill="#131a30" stroke="#3a4a8c"/><text x="125" y="279" fill="#67e8f9" text-anchor="middle" font-size="14" font-family="Menlo">Scheduler→Warp</text><text x="206" y="266" fill="#4c5aa8" font-size="10" font-family="Menlo">02</text></g>
+<g class="mapnode" data-href="#m01"><rect x="285" y="250" width="190" height="48" rx="10" fill="#131a30" stroke="#3a4a8c"/><text x="380" y="279" fill="#7aa2f7" text-anchor="middle" font-size="14" font-family="Menlo">Register File</text><text x="461" y="266" fill="#4c5aa8" font-size="10" font-family="Menlo">01</text></g>
+<g class="mapnode" data-href="#m03"><rect x="540" y="250" width="190" height="48" rx="10" fill="#131a30" stroke="#3a4a8c"/><text x="635" y="279" fill="#7aa2f7" text-anchor="middle" font-size="14" font-family="Menlo">SMEM / L1</text><text x="716" y="266" fill="#4c5aa8" font-size="10" font-family="Menlo">03</text></g>
+<g class="mapnode" data-href="#m04"><rect x="540" y="330" width="190" height="48" rx="10" fill="#241b40" stroke="#7c5fc9"/><text x="635" y="359" fill="#d4c7fb" text-anchor="middle" font-size="14" font-family="Menlo">Tensor Core</text><text x="716" y="346" fill="#7c5fc9" font-size="10" font-family="Menlo">04</text></g>
+<g class="mapnode" data-href="#m03"><rect x="280" y="420" width="200" height="48" rx="10" fill="#141d38" stroke="#3a4a8c"/><text x="380" y="449" fill="#a5c2ff" text-anchor="middle" font-size="14" font-family="Menlo">L2 Cache</text><text x="466" y="436" fill="#4c5aa8" font-size="10" font-family="Menlo">03</text></g>
+<g class="mapnode" data-href="#m05"><rect x="280" y="496" width="200" height="48" rx="10" fill="#1c1b3e" stroke="#7c5fc9"/><text x="380" y="525" fill="#d4c7fb" text-anchor="middle" font-size="14" font-family="Menlo">HBM — Roofline 的 B</text><text x="466" y="512" fill="#7c5fc9" font-size="10" font-family="Menlo">05</text></g>
+<g stroke="#4c5aa8" stroke-width="1.6" fill="none">
+<line x1="380" y1="54" x2="380" y2="82" marker-end="url(#arrB)"/>
+<line x1="380" y1="130" x2="380" y2="158" marker-end="url(#arrB)"/>
+<path d="M340,206 L340,228 L125,228 L125,246" marker-end="url(#arrB)"/>
+<line x1="380" y1="206" x2="380" y2="246" marker-end="url(#arrB)"/>
+<path d="M420,206 L420,228 L635,228 L635,246" marker-end="url(#arrB)"/>
+<line x1="635" y1="298" x2="635" y2="326" marker-end="url(#arrB)"/>
+<path d="M125,298 L125,444 L276,444" marker-end="url(#arrB)"/>
+<line x1="380" y1="298" x2="380" y2="416" marker-end="url(#arrB)"/>
+<path d="M635,378 L635,444 L484,444" marker-end="url(#arrB)"/>
+<line x1="380" y1="468" x2="380" y2="492" marker-end="url(#arrB)"/>
+</g>
+<text x="380" y="572" fill="#5d6b8c" font-size="12" text-anchor="middle">左：执行通路（Module 02）　右：数据/计算通路（Module 03/04）　底部：性能判定（Module 05）</text>
+</svg>
+</div>
+
+<div class="note c-core"><b>🗺 全文隐形主线（背这一段）</b><br>
+GPU Architecture → Kernel 如何执行 → 数据从哪里来 → 做了多少 FLOPs → 搬了多少 Bytes → \(I = F/B\) → 与 \(I_0 = P_{\text{peak}}/B_{\text{peak}}\) 比较 → <b>Memory Bound（优化数据路径）／ Compute Bound（优化计算路径）</b> → NCU 验证 → 优化前后对比 → 再次 Roofline。</div>
+
+<!-- ================= 01 GPU ARCHITECTURE ================= -->
+<h2 id="m01"><span class="modno">MODULE 01</span>GPU ARCHITECTURE · 硬件由什么组成<span class="role r-concept">CONCEPT</span></h2>
+<p class="oneliner"><small>ONE LINER</small>GPU = 海量 SM + 片上共享 L2 + 板载 HBM；SM 内部 4 分区，每分区自带调度器、寄存器和计算单元——这是后面一切执行与性能讨论的物理基础。</p>
+
+<h3>1.1 芯片层级</h3>
+<div class="anchorbox"><span class="q">看图前先自问：</span>① GPU 有多少个 SM？② L2 在哪里、谁用它？③ HBM 在哪里、Roofline 的哪个量来自它？</div>
+<div class="svgbox">
+<svg viewBox="0 0 820 470" id="chipSvg">
+<g class="el" data-k="hbm">
+<rect x="15" y="42" width="95" height="56" rx="6" fill="#1c1b3e" stroke="#7c5fc9"/><text x="62" y="75" fill="#d4c7fb" text-anchor="middle" font-size="14" font-family="Menlo">HBM 0</text>
+<rect x="15" y="122" width="95" height="56" rx="6" fill="#1c1b3e" stroke="#7c5fc9"/><text x="62" y="155" fill="#d4c7fb" text-anchor="middle" font-size="14" font-family="Menlo">HBM 1</text>
+<rect x="15" y="202" width="95" height="56" rx="6" fill="#1c1b3e" stroke="#7c5fc9"/><text x="62" y="235" fill="#d4c7fb" text-anchor="middle" font-size="14" font-family="Menlo">HBM 2</text>
+<rect x="15" y="282" width="95" height="56" rx="6" fill="#1c1b3e" stroke="#7c5fc9"/><text x="62" y="315" fill="#d4c7fb" text-anchor="middle" font-size="14" font-family="Menlo">HBM 3</text>
+</g>
+<g stroke="#7c5fc9" stroke-width="1.6" stroke-dasharray="5 4" opacity=".7">
+<line x1="110" y1="70" x2="150" y2="70"/><line x1="110" y1="150" x2="150" y2="150"/><line x1="110" y1="230" x2="150" y2="230"/><line x1="110" y1="310" x2="150" y2="310"/>
+</g>
+<text x="128" y="392" fill="#5d6b8c" font-size="11" text-anchor="middle">内存总线</text>
+<rect x="150" y="25" width="650" height="355" rx="12" fill="#10152a" stroke="#3a4a8c" stroke-width="1.5"/>
+<text x="168" y="52" fill="#8d99b5" font-size="13" letter-spacing="2">GPU DIE</text>
+<g class="el" data-k="gpc">
+<rect x="170" y="66" width="185" height="232" rx="8" fill="#141c34" stroke="#3a4a8c"/><text x="262" y="88" fill="#7aa2f7" text-anchor="middle" font-size="12">GPC 0</text>
+<g fill="#1a2a4c" stroke="#4c6ab0"><rect x="184" y="98" width="76" height="52" rx="4"/><rect x="268" y="98" width="76" height="52" rx="4"/><rect x="184" y="158" width="76" height="52" rx="4"/><rect x="268" y="158" width="76" height="52" rx="4"/><rect x="184" y="218" width="76" height="52" rx="4"/><rect x="268" y="218" width="76" height="52" rx="4"/></g>
+<text x="222" y="128" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text><text x="306" y="128" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text>
+<text x="222" y="188" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text><text x="306" y="188" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text>
+<text x="222" y="248" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text><text x="306" y="248" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text>
+</g>
+<g class="el" data-k="gpc">
+<rect x="370" y="66" width="185" height="232" rx="8" fill="#141c34" stroke="#3a4a8c"/><text x="462" y="88" fill="#7aa2f7" text-anchor="middle" font-size="12">GPC 1</text>
+<g fill="#1a2a4c" stroke="#4c6ab0"><rect x="384" y="98" width="76" height="52" rx="4"/><rect x="468" y="98" width="76" height="52" rx="4"/><rect x="384" y="158" width="76" height="52" rx="4"/><rect x="468" y="158" width="76" height="52" rx="4"/><rect x="384" y="218" width="76" height="52" rx="4"/><rect x="468" y="218" width="76" height="52" rx="4"/></g>
+<text x="422" y="128" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text><text x="506" y="128" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text>
+<text x="422" y="188" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text><text x="506" y="188" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text>
+<text x="422" y="248" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text><text x="506" y="248" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text>
+</g>
+<g class="el" data-k="gpc">
+<rect x="570" y="66" width="185" height="232" rx="8" fill="#141c34" stroke="#3a4a8c"/><text x="662" y="88" fill="#7aa2f7" text-anchor="middle" font-size="12">GPC 2</text>
+<g fill="#1a2a4c" stroke="#4c6ab0"><rect x="584" y="98" width="76" height="52" rx="4"/><rect x="668" y="98" width="76" height="52" rx="4"/><rect x="584" y="158" width="76" height="52" rx="4"/><rect x="668" y="158" width="76" height="52" rx="4"/><rect x="584" y="218" width="76" height="52" rx="4"/><rect x="668" y="218" width="76" height="52" rx="4"/></g>
+<text x="622" y="128" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text><text x="706" y="128" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text>
+<text x="622" y="188" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text><text x="706" y="188" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text>
+<text x="622" y="248" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text><text x="706" y="248" fill="#67e8f9" text-anchor="middle" font-size="12" font-family="Menlo">SM</text>
+</g>
+<text x="775" y="185" fill="#5d6b8c" font-size="20" text-anchor="middle">…</text>
+<g class="el" data-k="l2"><rect x="170" y="318" width="610" height="42" rx="6" fill="#182040" stroke="#3a4a8c"/><text x="475" y="344" fill="#a5c2ff" text-anchor="middle" font-size="13">L2 Cache（全芯片共享 · A100 40MB · H100 50MB）</text></g>
+</svg>
+<div class="infobar" id="chipInfo">👆 悬停 <b>HBM / GPC / SM / L2</b> 查看说明（本图唯一目的：看硬件层级）。</div>
+</div>
+
+<h3>1.2 SM 解剖</h3>
+<div class="svgbox">
+<svg viewBox="0 0 880 470" id="smSvg">
+<rect x="15" y="15" width="850" height="375" rx="14" fill="#0f1426" stroke="#3a4a8c" stroke-width="1.5"/>
+<text x="35" y="42" fill="#8d99b5" font-size="13">SM（流多处理器）· Volta/Ampere：每分区 16 FP32（Hopper 为 32）</text>
+<g class="el" data-k="smem"><rect x="35" y="312" width="826" height="58" rx="8" fill="#182040" stroke="#3a4a8c"/><text x="448" y="336" fill="#a5c2ff" text-anchor="middle" font-size="13">Shared Memory / L1 Cache — 统一 SRAM 池（可配置切分 · 整 SM 共享）</text><text x="448" y="356" fill="#5d6b8c" text-anchor="middle" font-size="10">Fermi/Kepler 统一 → Maxwell/Pascal 分离 → Volta 起重新统一</text></g>
+<g class="el" data-k="part">
+<rect x="35" y="55" width="190" height="240" rx="8" fill="#121a30" stroke="#2a3a6c"/><text x="130" y="74" fill="#7aa2f7" text-anchor="middle" font-size="11">Partition 0</text>
+<g class="el" data-k="sched"><rect x="45" y="82" width="170" height="22" rx="4" fill="#1a2a4c" stroke="#4c6ab0"/><text x="130" y="97" fill="#a5c2ff" text-anchor="middle" font-size="10.5">Warp Scheduler</text></g>
+<rect x="45" y="109" width="170" height="16" rx="3" fill="#14203c" stroke="#3a4a8c"/><text x="130" y="121" fill="#5d6b8c" text-anchor="middle" font-size="9.5">Dispatch Unit</text>
+<g class="el" data-k="fp32" fill="#15355e" stroke="#2a5a8c"><rect x="47" y="132" width="18" height="13" rx="2"/><rect x="68" y="132" width="18" height="13" rx="2"/><rect x="89" y="132" width="18" height="13" rx="2"/><rect x="110" y="132" width="18" height="13" rx="2"/><rect x="131" y="132" width="18" height="13" rx="2"/><rect x="152" y="132" width="18" height="13" rx="2"/><rect x="173" y="132" width="18" height="13" rx="2"/><rect x="194" y="132" width="18" height="13" rx="2"/><rect x="47" y="148" width="18" height="13" rx="2"/><rect x="68" y="148" width="18" height="13" rx="2"/><rect x="89" y="148" width="18" height="13" rx="2"/><rect x="110" y="148" width="18" height="13" rx="2"/><rect x="131" y="148" width="18" height="13" rx="2"/><rect x="152" y="148" width="18" height="13" rx="2"/><rect x="173" y="148" width="18" height="13" rx="2"/><rect x="194" y="148" width="18" height="13" rx="2"/></g>
+<text x="130" y="177" fill="#67e8f9" text-anchor="middle" font-size="9.5">16 × FP32 Core</text>
+<g fill="#1a2a4c" stroke="#3a4a8c"><rect x="47" y="184" width="18" height="12" rx="2"/><rect x="68" y="184" width="18" height="12" rx="2"/><rect x="89" y="184" width="18" height="12" rx="2"/><rect x="110" y="184" width="18" height="12" rx="2"/><rect x="131" y="184" width="18" height="12" rx="2"/><rect x="152" y="184" width="18" height="12" rx="2"/><rect x="173" y="184" width="18" height="12" rx="2"/><rect x="194" y="184" width="18" height="12" rx="2"/></g>
+<text x="130" y="210" fill="#7aa2f7" text-anchor="middle" font-size="9.5">16 × INT32 Core</text>
+<g class="el" data-k="sfu" fill="#2c2148" stroke="#7c5fc9"><rect x="70" y="218" width="16" height="12" rx="2"/><rect x="92" y="218" width="16" height="12" rx="2"/><rect x="114" y="218" width="16" height="12" rx="2"/><rect x="136" y="218" width="16" height="12" rx="2"/></g>
+<text x="130" y="244" fill="#d4c7fb" text-anchor="middle" font-size="9.5">4 × SFU</text>
+<g class="el" data-k="tc"><rect x="45" y="252" width="82" height="22" rx="4" fill="#241b40" stroke="#7c5fc9"/><text x="86" y="267" fill="#d4c7fb" text-anchor="middle" font-size="9.5">Tensor Core</text></g>
+<g class="el" data-k="reg"><rect x="133" y="252" width="82" height="22" rx="4" fill="#1a2a4c" stroke="#4c6ab0"/><text x="174" y="267" fill="#a5c2ff" text-anchor="middle" font-size="9.5">RegFile 16K</text></g>
+</g>
+<g transform="translate(207,0)">
+<g class="el" data-k="part"><rect x="35" y="55" width="190" height="240" rx="8" fill="#121a30" stroke="#2a3a6c"/><text x="130" y="74" fill="#7aa2f7" text-anchor="middle" font-size="11">Partition 1</text></g>
+<g class="el" data-k="sched"><rect x="45" y="82" width="170" height="22" rx="4" fill="#1a2a4c" stroke="#4c6ab0"/><text x="130" y="97" fill="#a5c2ff" text-anchor="middle" font-size="10.5">Warp Scheduler</text></g>
+<g class="el" data-k="fp32" fill="#15355e" stroke="#2a5a8c"><rect x="47" y="132" width="18" height="13" rx="2"/><rect x="68" y="132" width="18" height="13" rx="2"/><rect x="89" y="132" width="18" height="13" rx="2"/><rect x="110" y="132" width="18" height="13" rx="2"/><rect x="131" y="132" width="18" height="13" rx="2"/><rect x="152" y="132" width="18" height="13" rx="2"/><rect x="173" y="132" width="18" height="13" rx="2"/><rect x="194" y="132" width="18" height="13" rx="2"/><rect x="47" y="148" width="18" height="13" rx="2"/><rect x="68" y="148" width="18" height="13" rx="2"/><rect x="89" y="148" width="18" height="13" rx="2"/><rect x="110" y="148" width="18" height="13" rx="2"/><rect x="131" y="148" width="18" height="13" rx="2"/><rect x="152" y="148" width="18" height="13" rx="2"/><rect x="173" y="148" width="18" height="13" rx="2"/><rect x="194" y="148" width="18" height="13" rx="2"/></g>
+<text x="130" y="177" fill="#67e8f9" text-anchor="middle" font-size="9.5">16 × FP32 Core</text>
+<g fill="#1a2a4c" stroke="#3a4a8c"><rect x="47" y="184" width="18" height="12" rx="2"/><rect x="68" y="184" width="18" height="12" rx="2"/><rect x="89" y="184" width="18" height="12" rx="2"/><rect x="110" y="184" width="18" height="12" rx="2"/><rect x="131" y="184" width="18" height="12" rx="2"/><rect x="152" y="184" width="18" height="12" rx="2"/><rect x="173" y="184" width="18" height="12" rx="2"/><rect x="194" y="184" width="18" height="12" rx="2"/></g>
+<g class="el" data-k="sfu" fill="#2c2148" stroke="#7c5fc9"><rect x="70" y="218" width="16" height="12" rx="2"/><rect x="92" y="218" width="16" height="12" rx="2"/><rect x="114" y="218" width="16" height="12" rx="2"/><rect x="136" y="218" width="16" height="12" rx="2"/></g>
+<g class="el" data-k="tc"><rect x="45" y="252" width="82" height="22" rx="4" fill="#241b40" stroke="#7c5fc9"/><text x="86" y="267" fill="#d4c7fb" text-anchor="middle" font-size="9.5">Tensor Core</text></g>
+<g class="el" data-k="reg"><rect x="133" y="252" width="82" height="22" rx="4" fill="#1a2a4c" stroke="#4c6ab0"/><text x="174" y="267" fill="#a5c2ff" text-anchor="middle" font-size="9.5">RegFile 16K</text></g>
+</g>
+<g transform="translate(414,0)">
+<g class="el" data-k="part"><rect x="35" y="55" width="190" height="240" rx="8" fill="#121a30" stroke="#2a3a6c"/><text x="130" y="74" fill="#7aa2f7" text-anchor="middle" font-size="11">Partition 2</text></g>
+<g class="el" data-k="sched"><rect x="45" y="82" width="170" height="22" rx="4" fill="#1a2a4c" stroke="#4c6ab0"/><text x="130" y="97" fill="#a5c2ff" text-anchor="middle" font-size="10.5">Warp Scheduler</text></g>
+<g class="el" data-k="fp32" fill="#15355e" stroke="#2a5a8c"><rect x="47" y="132" width="18" height="13" rx="2"/><rect x="68" y="132" width="18" height="13" rx="2"/><rect x="89" y="132" width="18" height="13" rx="2"/><rect x="110" y="132" width="18" height="13" rx="2"/><rect x="131" y="132" width="18" height="13" rx="2"/><rect x="152" y="132" width="18" height="13" rx="2"/><rect x="173" y="132" width="18" height="13" rx="2"/><rect x="194" y="132" width="18" height="13" rx="2"/><rect x="47" y="148" width="18" height="13" rx="2"/><rect x="68" y="148" width="18" height="13" rx="2"/><rect x="89" y="148" width="18" height="13" rx="2"/><rect x="110" y="148" width="18" height="13" rx="2"/><rect x="131" y="148" width="18" height="13" rx="2"/><rect x="152" y="148" width="18" height="13" rx="2"/><rect x="173" y="148" width="18" height="13" rx="2"/><rect x="194" y="148" width="18" height="13" rx="2"/></g>
+<text x="130" y="177" fill="#67e8f9" text-anchor="middle" font-size="9.5">16 × FP32 Core</text>
+<g fill="#1a2a4c" stroke="#3a4a8c"><rect x="47" y="184" width="18" height="12" rx="2"/><rect x="68" y="184" width="18" height="12" rx="2"/><rect x="89" y="184" width="18" height="12" rx="2"/><rect x="110" y="184" width="18" height="12" rx="2"/><rect x="131" y="184" width="18" height="12" rx="2"/><rect x="152" y="184" width="18" height="12" rx="2"/><rect x="173" y="184" width="18" height="12" rx="2"/><rect x="194" y="184" width="18" height="12" rx="2"/></g>
+<g class="el" data-k="sfu" fill="#2c2148" stroke="#7c5fc9"><rect x="70" y="218" width="16" height="12" rx="2"/><rect x="92" y="218" width="16" height="12" rx="2"/><rect x="114" y="218" width="16" height="12" rx="2"/><rect x="136" y="218" width="16" height="12" rx="2"/></g>
+<g class="el" data-k="tc"><rect x="45" y="252" width="82" height="22" rx="4" fill="#241b40" stroke="#7c5fc9"/><text x="86" y="267" fill="#d4c7fb" text-anchor="middle" font-size="9.5">Tensor Core</text></g>
+<g class="el" data-k="reg"><rect x="133" y="252" width="82" height="22" rx="4" fill="#1a2a4c" stroke="#4c6ab0"/><text x="174" y="267" fill="#a5c2ff" text-anchor="middle" font-size="9.5">RegFile 16K</text></g>
+</g>
+<g transform="translate(621,0)">
+<g class="el" data-k="part"><rect x="35" y="55" width="190" height="240" rx="8" fill="#121a30" stroke="#2a3a6c"/><text x="130" y="74" fill="#7aa2f7" text-anchor="middle" font-size="11">Partition 3</text></g>
+<g class="el" data-k="sched"><rect x="45" y="82" width="170" height="22" rx="4" fill="#1a2a4c" stroke="#4c6ab0"/><text x="130" y="97" fill="#a5c2ff" text-anchor="middle" font-size="10.5">Warp Scheduler</text></g>
+<g class="el" data-k="fp32" fill="#15355e" stroke="#2a5a8c"><rect x="47" y="132" width="18" height="13" rx="2"/><rect x="68" y="132" width="18" height="13" rx="2"/><rect x="89" y="132" width="18" height="13" rx="2"/><rect x="110" y="132" width="18" height="13" rx="2"/><rect x="131" y="132" width="18" height="13" rx="2"/><rect x="152" y="132" width="18" height="13" rx="2"/><rect x="173" y="132" width="18" height="13" rx="2"/><rect x="194" y="132" width="18" height="13" rx="2"/><rect x="47" y="148" width="18" height="13" rx="2"/><rect x="68" y="148" width="18" height="13" rx="2"/><rect x="89" y="148" width="18" height="13" rx="2"/><rect x="110" y="148" width="18" height="13" rx="2"/><rect x="131" y="148" width="18" height="13" rx="2"/><rect x="152" y="148" width="18" height="13" rx="2"/><rect x="173" y="148" width="18" height="13" rx="2"/><rect x="194" y="148" width="18" height="13" rx="2"/></g>
+<text x="130" y="177" fill="#67e8f9" text-anchor="middle" font-size="9.5">16 × FP32 Core</text>
+<g fill="#1a2a4c" stroke="#3a4a8c"><rect x="47" y="184" width="18" height="12" rx="2"/><rect x="68" y="184" width="18" height="12" rx="2"/><rect x="89" y="184" width="18" height="12" rx="2"/><rect x="110" y="184" width="18" height="12" rx="2"/><rect x="131" y="184" width="18" height="12" rx="2"/><rect x="152" y="184" width="18" height="12" rx="2"/><rect x="173" y="184" width="18" height="12" rx="2"/><rect x="194" y="184" width="18" height="12" rx="2"/></g>
+<g class="el" data-k="sfu" fill="#2c2148" stroke="#7c5fc9"><rect x="70" y="218" width="16" height="12" rx="2"/><rect x="92" y="218" width="16" height="12" rx="2"/><rect x="114" y="218" width="16" height="12" rx="2"/><rect x="136" y="218" width="16" height="12" rx="2"/></g>
+<g class="el" data-k="tc"><rect x="45" y="252" width="82" height="22" rx="4" fill="#241b40" stroke="#7c5fc9"/><text x="86" y="267" fill="#d4c7fb" text-anchor="middle" font-size="9.5">Tensor Core</text></g>
+<g class="el" data-k="reg"><rect x="133" y="252" width="82" height="22" rx="4" fill="#1a2a4c" stroke="#4c6ab0"/><text x="174" y="267" fill="#a5c2ff" text-anchor="middle" font-size="9.5">RegFile 16K</text></g>
+</g>
+</svg>
+<div class="infobar" id="smInfo">👆 悬停各部件查看职责（本图唯一目的：看 SM 内部结构）。</div>
+</div>
+
+<h3>1.3 硬件职责表 <span class="role r-recall">RECALL</span></h3>
+<table>
+<tr><th>硬件</th><th>解决什么问题</th><th>Kernel 里对应什么</th></tr>
+<tr><td>SM</td><td>执行线程块</td><td>CTA（Block）</td></tr>
+<tr><td>Warp Scheduler</td><td>选择下一条发射的 warp 指令</td><td>warp</td></tr>
+<tr><td>Register File</td><td>保存线程私有状态</td><td>局部变量</td></tr>
+<tr><td>SMEM</td><td>CTA 内高速共享</td><td><code>__shared__</code></td></tr>
+<tr><td>L1</td><td>缓存近期 global 数据</td><td>global load</td></tr>
+<tr><td>L2</td><td>全 GPU 数据复用</td><td>CTA 间复用</td></tr>
+<tr><td>HBM</td><td>大容量显存</td><td>global memory</td></tr>
+<tr><td>CUDA Core</td><td>标量 FP/INT 运算</td><td>FFMA 等</td></tr>
+<tr><td>Tensor Core</td><td>矩阵乘</td><td>MMA</td></tr>
+<tr><td>SFU</td><td>特殊函数</td><td>exp / sin / sqrt…</td></tr>
+</table>
+
+<h3>1.4 架构演进</h3>
+<div class="timeline">
+<div class="tl-item" onclick="showArch(0,this)"><b>Fermi</b><span>2010</span></div>
+<div class="tl-item" onclick="showArch(1,this)"><b>Kepler</b><span>2012</span></div>
+<div class="tl-item" onclick="showArch(2,this)"><b>Maxwell</b><span>2014</span></div>
+<div class="tl-item" onclick="showArch(3,this)"><b>Pascal</b><span>2016</span></div>
+<div class="tl-item" onclick="showArch(4,this)"><b>Volta</b><span>2017</span></div>
+<div class="tl-item" onclick="showArch(5,this)"><b>Turing</b><span>2018</span></div>
+<div class="tl-item" onclick="showArch(6,this)"><b>Ampere</b><span>2020</span></div>
+<div class="tl-item" onclick="showArch(7,this)"><b>Hopper</b><span>2022</span></div>
+<div class="tl-item" onclick="showArch(8,this)"><b>Blackwell</b><span>2024</span></div>
+</div>
+<div class="tl-detail show" id="tl-0"><b>Fermi</b> — 首个完整 GPGPU；L1/L2；<b>可配置 L1/smem 统一池</b>；2 分区。</div>
+<div class="tl-detail" id="tl-1"><b>Kepler</b> — <b>Warp Shuffle</b>；动态并行。</div>
+<div class="tl-detail" id="tl-2"><b>Maxwell</b> — <b>4 分区确立</b>；smem/L1 分离。</div>
+<div class="tl-detail" id="tl-3"><b>Pascal</b> — HBM2、NVLink、Unified Memory；GP100 是 2 分区例外。</div>
+<div class="tl-detail" id="tl-4"><b>Volta</b> — <b>Tensor Core</b>；<b>ITS（每线程独立 PC 与调用栈）</b>；smem/L1 重新统一；mma.sync（仅 m8n8k4）。</div>
+<div class="tl-detail" id="tl-5"><b>Turing</b> — RT Core；INT8/4 TC；m16n8k8。</div>
+<div class="tl-detail" id="tl-6"><b>Ampere</b> — TF32/BF16；m16n8k16；<b>cp.async</b>；L2 40MB。</div>
+<div class="tl-detail" id="tl-7"><b>Hopper</b> — FP8；<b>TMA</b>；<b>wgmma</b>；<b>Cluster+DSMEM</b>；mbarrier。</div>
+<div class="tl-detail" id="tl-8"><b>Blackwell</b> — FP4；<b>tcgen05</b>；<b>TMEM</b>。</div>
+<div class="note c-core"><b>🎯 30 秒面试回答 · Architecture</b><br>
+<b>Q: SM 里有什么？4 分区是什么？</b> SM 是调度和执行基本单元：每分区（Maxwell 起 4 个，GP100 例外 2 个）有独立 Warp Scheduler 与 1/4 寄存器文件，共享整 SM 的 smem/L1 统一池；计算单元含 CUDA Core（标量）、Tensor Core（矩阵）、SFU。发射宽度：Volta/Ampere 每分区 16 FP32 → 一个 warp 2 周期发射完；Hopper 32 → 1 周期。</div>
+
+<!-- ================= 02 CUDA EXECUTION ================= -->
+<h2 id="m02"><span class="modno">MODULE 02</span>CUDA EXECUTION MODEL · 程序怎么跑<span class="role r-concept">CONCEPT</span></h2>
+<p class="oneliner"><small>ONE LINER</small>Kernel 按 Grid→Block→Warp→Thread 分层落到硬件：Block 绑定单个 SM，Warp 是调度单位，切换零开销；Occupancy 描述资源允许驻留多少 warp——但它是手段，不是性能本身。</p>
+
+<h3>2.1 软件到硬件的映射</h3>
+<div class="svgbox">
+<svg viewBox="0 0 780 336">
+<defs><marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4c5aa8"/></marker></defs>
+<g font-family="Menlo" font-size="13.5">
+<!-- 左列（软件层），行 y = 20/82/144/206/268，box 高 44 -->
+<g><rect x="130" y="20" width="130" height="44" rx="8" fill="#1c1b3e" stroke="#5c4a9c"/><text x="195" y="47" fill="#dcd0f8" text-anchor="middle">Kernel</text></g>
+<g><rect x="130" y="82" width="130" height="44" rx="8" fill="#14203c" stroke="#3a4a8c"/><text x="195" y="109" fill="#a5c2ff" text-anchor="middle">Grid</text></g>
+<g><rect x="130" y="144" width="130" height="44" rx="8" fill="#14203c" stroke="#3a4a8c"/><text x="195" y="171" fill="#a5c2ff" text-anchor="middle">Block / CTA</text></g>
+<g><rect x="130" y="206" width="130" height="44" rx="8" fill="#131a30" stroke="#3a4a8c"/><text x="195" y="233" fill="#67e8f9" text-anchor="middle">Warp（32）</text></g>
+<g><rect x="130" y="268" width="130" height="44" rx="8" fill="#131a30" stroke="#3a4a8c"/><text x="195" y="295" fill="#67e8f9" text-anchor="middle">Thread</text></g>
+<!-- 纵向链箭头（x=195 对齐） -->
+<g stroke="#4c5aa8" stroke-width="1.6" fill="none">
+<line x1="195" y1="64" x2="195" y2="78" marker-end="url(#arrC)"/>
+<line x1="195" y1="126" x2="195" y2="140" marker-end="url(#arrC)"/>
+<line x1="195" y1="188" x2="195" y2="202" marker-end="url(#arrC)"/>
+<line x1="195" y1="250" x2="195" y2="264" marker-end="url(#arrC)"/>
+</g>
+<!-- 水平映射箭头：每行 y 中心 42/104/166/228/290 -->
+<g stroke="#4c5aa8" stroke-width="1.6" fill="none" stroke-dasharray="4 3">
+<line x1="270" y1="42" x2="446" y2="42" marker-end="url(#arrC)"/>
+<line x1="270" y1="104" x2="446" y2="104" marker-end="url(#arrC)"/>
+<line x1="270" y1="166" x2="446" y2="166" marker-end="url(#arrC)"/>
+<line x1="270" y1="228" x2="446" y2="228" marker-end="url(#arrC)"/>
+<line x1="270" y1="290" x2="446" y2="290" marker-end="url(#arrC)"/>
+</g>
+<!-- 右列（硬件含义），与左行严格水平对齐 -->
+<g font-size="12.5" fill="#8d99b5">
+<rect x="452" y="20" width="300" height="44" rx="8" fill="#0e1322" stroke="#26304d"/><text x="602" y="47" text-anchor="middle">一次 launch 的全部工作</text>
+<rect x="452" y="82" width="300" height="44" rx="8" fill="#0e1322" stroke="#26304d"/><text x="602" y="109" text-anchor="middle">分布到整个 GPU（所有 SM）</text>
+<rect x="452" y="144" width="300" height="44" rx="8" fill="#0e1322" stroke="#26304d"/><text x="602" y="166" text-anchor="middle">绑定 <tspan fill="#a5c2ff">一个 SM</tspan>（任何代际，不跨 SM）</text><text x="602" y="182" text-anchor="middle" font-size="10.5" fill="#5d6b8c">Hopper cluster = 一组 block 同 GPC 相邻 SM</text>
+<rect x="452" y="206" width="300" height="44" rx="8" fill="#0e1322" stroke="#26304d"/><text x="602" y="228" text-anchor="middle"><tspan fill="#67e8f9">Scheduler 的调度单位</tspan>（每分区每周期 1 发射）</text><text x="602" y="244" text-anchor="middle" font-size="10.5" fill="#5d6b8c">Volta 起 ITS：每线程独立 PC 与调用栈</text>
+<rect x="452" y="268" width="300" height="44" rx="8" fill="#0e1322" stroke="#26304d"/><text x="602" y="295" text-anchor="middle">程序员看到的执行单位</text>
+</g>
+</g>
+<text x="390" y="330" fill="#5d6b8c" font-size="11" text-anchor="middle">左：软件层级（自上而下组合）　→　右：落在硬件上的含义（每行水平对应）</text>
+</svg>
+</div>
+
+<h3>2.2 Warp 如何执行：零开销切换</h3>
+<div class="anchorbox"><span class="q">看动画前先自问：</span>W0 发射 LDG 后要等内存 ~400 cycles，这期间 SM 在干什么？硬件为"换人"付出了什么？</div>
+<div class="tool">
+<div class="wpc" id="wpcChips"></div>
+<div class="warpgrid" id="warpGrid"></div>
+<div class="ctl"><button class="btn" onclick="warpStep()">▶ 单步执行</button><button class="btn" id="warpAuto" onclick="warpToggle()">⟳ 自动播放</button><span class="tag" id="warpStat"></span></div>
+<div class="readout" id="warpNote">点击「单步执行」开始。本动画唯一目的：理解 warp scheduling。</div>
+</div>
+<div class="note c-flow"><b>🟢 核心结论</b><br>
+每 warp id 静态绑定 <b>寄存器基址 + PC</b>，调度器只是多路选择器——切换 = 换 id，0 cycle。SM 驻留最多 64 warps 但每周期只发射 4 条；<b>驻留 ≠ 并发</b>。<br>
+<b>为什么 Block 不能跨 SM？</b> Block 内线程要通过 smem 和 <code>__syncthreads</code> 协作，而 smem 物理上属于单个 SM。<b>为什么 warp=32？</b> NVIDIA 未公开动机；诚实回答是设计折中：2 的幂、与执行单元宽度匹配、发散开销可控（AMD wavefront=64 更重）。</div>
+<div class="note c-pit"><b>🔴 Divergence 易错</b><br>
+warp 内 if/else 分支会<b>串行化 + 掩码</b>执行两条路径。Volta ITS 之后控制流更灵活，但互斥路径的硬件资源没变——<b>发散代价仍在</b>。"有 ITS 所以发散不要紧"是错误说法。</div>
+
+<h3>2.3 Occupancy <span class="role r-calc">CALCULATE</span></h3>
+<div class="note c-formula"><b>🟣 Occupancy 公式总表（符号化，固定值见脚注）</b>
+$$W=\left\lceil \frac{\text{blockDim}}{32} \right\rceil \qquad R_w=\left\lceil \frac{R_t \times 32}{G_r} \right\rceil \times G_r \qquad R_b = W \times R_w$$
+$$N_b=\min\left( \left\lfloor \tfrac{R_{\text{SM}}}{R_b} \right\rfloor,\; \left\lfloor \tfrac{T_{\text{SM}}}{\text{blockDim}} \right\rfloor,\; B_{\max},\; \left\lfloor \tfrac{S_{\text{SM}}}{S_b} \right\rfloor \right) \qquad \text{Occ}=\frac{N_b \times \text{blockDim}}{T_{\text{SM}}}$$
+<div class="fe" style="text-align:left;margin-top:6px">符号：<span class="mono">W</span> 每 block 的 warp 数　<span class="mono">R_t</span> 每线程寄存器　<span class="mono">R_w</span> 每 warp 实际分配　<span class="mono">R_b</span> 每 block 寄存器　<span class="mono">S_b</span> 每 block smem　<span class="mono">N_b</span> 每 SM 驻留 block 数　<span class="mono">G_r</span> 寄存器分配粒度　<span class="mono">R_SM/T_SM/S_SM/B_max</span> 每 SM 资源上限</div>
+</div>
+<div class="note c-src footnote"><b>⚪ 固定值脚注（以 A100 / SM80 为例，其余代际见 Module 09）</b><br>
+\(R_{\text{SM}} = 65536\) 个 32-bit 寄存器　·　\(T_{\text{SM}} = 2048\) 线程（= 64 warps）　·　\(B_{\max} = 32\) block　·　\(S_{\text{SM}} = 164\) KB smem（可配置档）　·　\(G_r = 256\) 寄存器/warp 分配粒度　·　每线程寄存器上限 255　·　smem/block 默认 48KB，opt-in 上限 163KB。</div>
+<div class="tool">
+<h3>🧮 Occupancy 计算器（A100 SM80）</h3>
+<p class="tag">唯一目的：理解资源限制（register / thread / block / smem → resident → occupancy）。代入上面 ①→④ 的公式。</p>
+<div class="ctl"><label>blockDim（每 block 线程数）</label><input type="range" id="c_threads" min="32" max="1024" step="32" value="256"><span class="val" id="v_threads">256</span></div>
+<div class="ctl"><label>每线程寄存器数</label><input type="range" id="c_regs" min="8" max="255" step="1" value="64"><span class="val" id="v_regs">64</span></div>
+<div class="ctl"><label>每 block smem (KB)</label><input type="range" id="c_smem" min="0" max="163" step="1" value="16"><span class="val" id="v_smem">16 KB</span></div>
+<div class="readout" id="occ_out"></div>
+</div>
+<div class="note c-core"><b>🟣 Occupancy 为什么不是性能本身</b><br>
+Occupancy 只保证"有 warp 可切换"这个<b>必要条件</b>。高 occupancy 也可能慢（warp 都在做低效访存）；现代 GEMM 反而故意 1-2 block/SM 低 occupancy + 大寄存器 + 软件流水，性能远超高 occupancy naive 版。<b>用 ncu 的 stall 原因判断，不要盯 occupancy 数字。</b></div>
+<div class="note c-pit"><b>🔴 易错：寄存器取整</b><br>
+取整公式的效果：\(R_t = 33\) → \(33 \times 32 = 1056\) → 向上取整到 \(1280\)（不是 1024，浪费 21%）。smem/block 超 48KB 必须 <code>cudaFuncSetAttribute</code> opt-in，忘写 → invalid argument。</div>
+<div class="note c-core"><b>🎯 30 秒面试回答 · Execution</b><br>
+<b>Q: 为什么 GPU 能隐藏内存延迟？</b> ① 零开销 warp 切换：上下文永驻寄存器，调度器换 id 即换人；② 驻留 64 warps 保证总有就绪者；③ 现代再加软件流水让搬运与计算重叠——海量线程只是延迟隐藏的一半。</div>
+
+<!-- ================= 03 MEMORY SYSTEM ================= -->
+<h2 id="m03"><span class="modno">MODULE 03</span>MEMORY SYSTEM · 数据从哪里来<span class="role r-concept">CONCEPT</span></h2>
+<p class="oneliner"><small>ONE LINER</small>程序员看 6 种「地址空间」，硬件是 RF/SMEM/L1/L2/HBM 几级「物理载体」；优化本质 = 把数据往快层搬并复用，且让每次搬运都是合并的。</p>
+
+<h3>3.1 层级总表（容量—带宽—延迟—作用）</h3>
+<table>
+<tr><th>Level</th><th>典型容量</th><th>带宽</th><th>延迟（代表性量级）</th><th>Scope</th><th>作用</th></tr>
+<tr><td>Register</td><td>256KB/SM</td><td>极高</td><td>~0</td><td>thread</td><td>中间值</td></tr>
+<tr><td>SMEM</td><td>~100-228KB/SM</td><td>极高</td><td>低（~30 cyc）</td><td>CTA</td><td>数据复用</td></tr>
+<tr><td>L1</td><td>与 SMEM 共池</td><td>高</td><td>低（~33 cyc）</td><td>SM</td><td>cache</td></tr>
+<tr><td>L2</td><td>MB 级</td><td>中高</td><td>中（~200 cyc）</td><td>GPU</td><td>CTA 间复用</td></tr>
+<tr><td>HBM</td><td>GB 级</td><td>TB/s 级</td><td>高（~400-800 cyc）</td><td>GPU</td><td>主显存</td></tr>
+</table>
+<div class="note c-src"><b>⚪ 地址空间 × 物理载体（两条轴，防混淆）</b><br>
+Local <b>物理在 DRAM</b>（只是地址空间属于单线程）；Constant 走<b>专用 cache（不经 L1），miss 经 L2</b>；Texture 走专用 2D 局部性 cache（现代少用）。smem 任何代都整 SM 共享；L1/smem 池：Fermi/Kepler 统一 → Maxwell/Pascal 分离 → Volta 起重新统一。L2 与 HBM 带宽差只有 2-3×；Host 访问是 μs 量级，不能用 cycle 比。</div>
+<div class="note c-pit"><b>🔴 内存四大坑</b><br>
+① <b>动态下标局部数组强制进 local memory</b>（DRAM）——不止"放不下"才去；② constant warp 内<b>异地址访问串行化</b>，反不如 global；③ register spilling（<code>-Xptxas -v</code> 查 lmem）延迟 ~0→~400；④ smem opt-in 忘写 <code>cudaFuncSetAttribute</code> → launch 失败。</div>
+
+<h3>3.2 Coalescing <span class="role r-calc">CALCULATE</span></h3>
+<div class="note c-hw"><b>🔵 定义（先定义，再看可视化）</b><br>
+① <b>sector</b>：global memory 的最小取数粒度，<b>32 字节</b>；L1 cache line = 128B = 4 个 sector。<br>
+② <b>memory transaction</b>：硬件实际搬运的单位。一个 warp 的 32 个访问请求，会被打包成若干次 transaction——打包的次数取决于地址模式。<br>
+③ <b>coalesced access（合并访问）</b>：warp 内 32 个线程的地址<b>连续且对齐</b>，使一次请求触及尽量少的 sector。<br>
+④ <b>带宽利用率</b>：$$U=\frac{\text{有效字节数}}{\text{触及 sector 数} \times 32\text{B}}$$ 有效字节数 = 每线程有效字节 × 32。完美情况（32 线程 × 4B 连续对齐）触及 4 个 sector，\(U = 128/128 = 100\%\)。</div>
+<div class="tool">
+<h3>🔍 Coalescing 可视化</h3>
+<p class="tag">唯一目的：理解 memory transaction。绿色 sector 被触及，数字 = 落入线程数。</p>
+<div class="ctl"><label>基地址偏移（字节）</label><input type="range" id="v_offset" min="0" max="31" step="1" value="0"><span class="val" id="vo_val">0</span></div>
+<div class="ctl"><label>线程步长（字节）</label><input type="range" id="v_stride" min="4" max="128" step="4" value="4"><span class="val" id="vs_val">4</span></div>
+<div class="sector-grid" id="sectorGrid"></div>
+<div class="readout" id="coalescing_stat"></div>
+</div>
+<div class="note c-core"><b>🟣 必背数字（用上面的 \(U\) 公式验证）</b><br>
+步长 4B 对齐 → 4 sector → <b>100%</b>；错位 8B → 5 sector → <b>80%</b>（不是 50%）；步长 32B/128B → 32 sector → <b>12.5%</b>。</div>
+
+<h3>3.3 向量化与复用</h3>
+<div class="note c-formula"><b>🟣 Little 定律：带宽 × 延迟 = 在途字节数</b><br>
+float4 使每线程在途字节 ×4 → 同等带宽所需线程数 ÷4；其次 LSU 指令 ÷4。前提 16B 对齐（<code>reinterpret_cast&lt;const float4*&gt;(a+1)</code> → misaligned 崩溃）。简单 vector add 提升有限，用 ncu 验证。</div>
+<pre><code class="language-cuda">__global__ void add_f4(const float* __restrict__ a, const float* __restrict__ b,
+                       float* __restrict__ c, int N) {
+    int i = (blockIdx.x * blockDim.x + threadIdx.x) * 4;
+    if (i + 3 &lt; N) {
+        float4 va = reinterpret_cast&lt;const float4*&gt;(a)[i / 4];
+        float4 vb = reinterpret_cast&lt;const float4*&gt;(b)[i / 4];
+        reinterpret_cast&lt;float4*&gt;(c)[i / 4] =
+            make_float4(va.x + vb.x, va.y + vb.y, va.z + vb.z, va.w + vb.w);
+    } else {
+        for (int j = i; j &lt; N; ++j) c[j] = a[j] + b[j];  <span class="cm">// 只有边界线程进入</span>
+    }
+}</code></pre>
+<h3>3.4 Bank Conflict 与 Swizzle</h3>
+<div class="note c-hw"><b>🔵 机制：三种访问模式，三种结果</b></div>
+<table>
+<tr><th>warp 内 32 线程的访问模式</th><th>硬件行为</th><th>周期数</th></tr>
+<tr><td>32 线程 → <b>32 个不同 bank</b></td><td>全部并行</td><td class="mono" style="color:var(--green)">1（无冲突）</td></tr>
+<tr><td>32 线程 → <b>同一地址</b>（任意 bank）</td><td>Broadcast：读一次，全员复制</td><td class="mono" style="color:var(--green)">1（不算冲突）</td></tr>
+<tr><td>≥2 线程 → <b>同一 bank 的不同地址</b></td><td>Bank Conflict：串行重放</td><td class="mono" style="color:var(--red)">N 路 → N 周期</td></tr>
+</table>
+<div class="note c-src"><b>⚪ 两个补充规则</b><br>
+① bank 组织：smem = <b>32 bank × 4B 宽</b>，连续 4B 字依次落入相邻 bank。<br>
+② FP64（8B）访问：按<b>半 warp 分两个 wavefront</b> 处理——连续 64-bit 访问<b>不算 bank conflict</b>，只是固有的 2 个 wavefront（不要说成"最低 2 路冲突"）。</div>
+<pre><code class="language-cuda">__shared__ float tile[32][32];
+<span class="cm">// ✗ 32 线程读同一列 → 全落同一 bank 的不同地址 → 32 路冲突</span>
+<span class="cm">// ✓ padding: tile[32][32+1]（费 smem、破坏对齐）</span>
+<span class="cm">// ✓ 标量 swizzle 必须 5 位 XOR: int c = col ^ (row &amp; 31);</span>
+<span class="cm">// ⚠️ ^(row&amp;7) 只折 8 组仍有 4 路冲突；^(row%8) 是 16B-chunk</span>
+<span class="cm">//    粒度（ldmatrix/向量化用）——两套单位不可混用。</span></code></pre>
+<div class="note c-core"><b>🎯 30 秒面试回答 · Memory</b><br>
+<b>Q: 为什么把数据从 global 搬到 shared？</b> 量级差距（~30 vs ~400-800 cycles）+ 片上复用：T×T tile 中一个 global 元素复用 T 次，HBM 流量 \(O(N^3) \to O(N^3/T)\)。配合 coalescing 搬入、swizzle 防冲突、async 流水，就是 GEMM 内存侧全部要点。</div>
+
+<!-- ================= 04 COMPUTE SYSTEM ================= -->
+<h2 id="m04"><span class="modno">MODULE 04</span>COMPUTE SYSTEM · 计算在哪里发生<span class="role r-concept">CONCEPT</span></h2>
+<p class="oneliner"><small>ONE LINER</small>CUDA Core 做每线程标量 FMA，Tensor Core 让整个 warp/warpgroup 协作做矩阵乘（吞吐 8-16×）；所有性能计算的起点是那个万能的 F = 2MNK。</p>
+<table>
+<tr><th>架构</th><th>每 SM TC</th><th>FP16 tile（mma.sync 代际）</th><th>新精度</th><th>FP16 dense</th></tr>
+<tr><td>Volta sm_70</td><td>8</td><td><b>仅 m8n8k4</b></td><td>FP16</td><td>125</td></tr>
+<tr><td>Turing sm_75</td><td>8</td><td>+ <b>m16n8k8</b></td><td>+ INT8/4</td><td>65</td></tr>
+<tr><td>Ampere sm_80</td><td>4</td><td>+ <b>m16n8k16</b></td><td>+ TF32/BF16</td><td>312</td></tr>
+<tr><td>Hopper sm_90</td><td>4</td><td><b>wgmma.mma_async</b>（warpgroup）</td><td>+ FP8</td><td>989</td></tr>
+</table>
+<div class="note c-pit"><b>🔴 两个易错</b><br>
+① tile 形状是 <b>PTX 指令的形状，不是每周期吞吐</b>（Volta 每 TC 每周期 ≈ 4×4×4=64 FMA）；② FP16 m16n8k16 从 <b>Ampere</b> 才有。</div>
+
+<div class="fcard"><span class="fl">UNIVERSAL FORMULA · GEMM 运算量</span>
+<div class="fx big">$$C_{[M \times N]} = A_{[M \times K]} \times B_{[K \times N]} \quad\Longrightarrow\quad F = 2\,M\,N\,K$$</div>
+<div class="fe">「2」的来源：\(M \times N\) 个输出，每个是长度 \(K\) 的点积（\(K\) 次乘 + \(K-1\) 次加 ≈ \(2K\)）= <b>MAC 算 2 FLOPs</b> 的约定。公式里见的 2 几乎都是它。Decode 特例 \(M=1\) → 线性层 \(F = 2 \times \text{in} \times \text{out}\)。</div>
+</div>
+
+<div class="note c-core"><b>🎯 30 秒面试回答 · Compute</b><br>
+<b>Q: CUDA Core 和 Tensor Core 区别？</b> 前者标量 FADD/FMUL/FFMA（每线程独立）；后者以 warp（mma.sync）或 warpgroup（wgmma）为单位执行 m×n×k 矩阵乘，吞吐 8-16×，Hopper 起可直接读 smem、异步。Warp 不"绑定"某 core——调度器按指令类型派发，这是 GPU 异构执行的精髓。<br>
+<b>Q: wgmma 三个优势？</b> warpgroup 大 tile（发射↓）、直接读 smem（寄存器带宽↓）、异步（与拷贝重叠）。</div>
+
+<!-- ================= 05 PERFORMANCE MODEL ================= -->
+<h2 id="m05"><span class="modno">MODULE 05</span>PERFORMANCE MODEL · 为什么慢<span class="role r-concept">CONCEPT</span><span class="role r-calc">CALCULATE</span></h2>
+<p class="oneliner"><small>ONE LINER</small>优化的第一问不是"怎么加速"而是"瓶颈在哪"——四层公式从 I 一路推到 min()，每层都能做单位检查。</p>
+
+<h3>5.0 符号总表（公式字母出现前先认全）</h3>
+<table>
+<tr><th>符号</th><th>含义</th><th>单位</th></tr>
+<tr><td>\(F\)</td><td>运算量（FLOPs）</td><td>FLOP</td></tr>
+<tr><td>\(B\)</td><td>访存量（Bytes，从 HBM 读写）</td><td>Byte</td></tr>
+<tr><td>\(I\)</td><td>算术强度 \(= F/B\)</td><td>FLOP/Byte</td></tr>
+<tr><td>\(P_{\text{peak}}\)</td><td>GPU 峰值算力</td><td>FLOP/s</td></tr>
+<tr><td>\(B_{\text{peak}}\)</td><td>GPU 峰值带宽</td><td>Byte/s</td></tr>
+<tr><td>\(I_0\)</td><td>Ridge Point \(= P_{\text{peak}}/B_{\text{peak}}\)</td><td>FLOP/Byte</td></tr>
+<tr><td>\(P_{\text{attain}}\)</td><td>Roofline 可达性能（理论上界）</td><td>FLOP/s</td></tr>
+<tr><td>\(P_{\text{actual}}\)</td><td>实测性能（ncu 测得）</td><td>FLOP/s</td></tr>
+<tr><td>\(T\)</td><td>执行时间</td><td>s</td></tr>
+</table>
+
+<h3>5.1 第一层 · Arithmetic Intensity</h3>
+<div class="fcard"><span class="fl">LAYER 1 · ARITHMETIC INTENSITY</span>
+<div class="fx">$$I=\frac{F}{B}$$</div>
+<div class="fe">单位：FLOP/Byte　·　\(I\) 高 = 同样搬 1 Byte 做更多计算（复用高）；\(I\) 低 = 搬很多算很少（受带宽限制）</div>
+</div>
+
+<h3>5.2 第二层 · Memory Roof（斜线的来源）</h3>
+<div class="fcard"><span class="fl">LAYER 2 · MEMORY ROOF</span>
+<div class="fx">$$P_{\text{mem}} = I \times B_{\text{peak}}$$</div>
+<div class="fe">这就是 Roofline 左边是一条<b>过原点斜线</b>的原因：性能随 \(I\) 线性增长</div>
+</div>
+<div class="unitbox"><span class="ut">✓ 单位检查（UNIT CHECK）</span>
+$$\frac{\text{FLOP}}{\text{Byte}} \times \frac{\text{Byte}}{\text{s}} = \frac{\text{FLOP}}{\text{s}}$$
+单位自洽，公式成立。</div>
+
+<h3>5.3 第三层 · Compute Roof</h3>
+<div class="fcard"><span class="fl">LAYER 3 · COMPUTE ROOF</span>
+<div class="fx">$$P_{\text{compute}} = P_{\text{peak}}$$</div>
+<div class="fe">水平线：无论 \(I\) 多高，不能超过 GPU 计算峰值</div>
+</div>
+
+<h3>5.4 第四层 · Ridge Point 的推导（为什么是 P/B）</h3>
+<p>两段屋顶的交点：斜线追上水平线的位置，即 \(I \times B_{\text{peak}} = P_{\text{peak}}\)。两边同除 \(B_{\text{peak}}\)：</p>
+<div class="fcard"><span class="fl">LAYER 4a · RIDGE POINT</span>
+<div class="fx">$$I_0=\frac{P_{\text{peak}}}{B_{\text{peak}}}$$</div>
+<div class="fe">单位检查：\(\dfrac{\text{FLOP/s}}{\text{Byte/s}} = \dfrac{\text{FLOP}}{\text{Byte}}\) ✓</div>
+</div>
+<div class="fcard"><span class="fl">LAYER 4b · ROOFLINE 总公式</span>
+<div class="fx">$$P_{\text{attain}} = \min\left( I \times B_{\text{peak}} \;,\; P_{\text{peak}} \right)$$</div>
+<div class="fe">\(I &lt; I_0\) → Memory Bound　|　\(I &gt; I_0\) → Compute Bound</div>
+</div>
+
+<h3>5.5 Roofline 形状</h3>
+<div class="svgbox">
+<svg viewBox="0 0 700 330">
+<g stroke="#2a3a6c" stroke-width="1.5"><line x1="60" y1="20" x2="60" y2="280"/><line x1="60" y1="280" x2="660" y2="280"/></g>
+<g stroke="#161c30"><line x1="60" y1="210" x2="660" y2="210"/><line x1="60" y1="140" x2="660" y2="140"/><line x1="60" y1="70" x2="660" y2="70"/><line x1="232" y1="280" x2="232" y2="20"/><line x1="404" y1="280" x2="404" y2="20"/><line x1="576" y1="280" x2="576" y2="20"/></g>
+<path d="M60,280 L375,70 L660,70" fill="none" stroke="#b39df2" stroke-width="3"/>
+<circle cx="375" cy="70" r="5" fill="#b39df2"/>
+<text x="375" y="300" fill="#a5c2ff" font-size="13" text-anchor="middle" font-family="Menlo">I₀ = P_peak / B_peak</text>
+<text x="640" y="60" fill="#d4c7fb" font-size="13" text-anchor="end" font-family="Menlo">P_peak（Compute Roof）</text>
+<text x="150" y="150" fill="#67e8f9" font-size="13" font-family="Menlo" transform="rotate(-33 150 150)">I × B_peak（Memory Roof）</text>
+<text x="180" y="255" fill="#5d6b8c" font-size="12" font-family="Menlo">← Memory-bound 区</text>
+<text x="470" y="120" fill="#5d6b8c" font-size="12" font-family="Menlo">Compute-bound 区 →</text>
+<text x="360" y="325" fill="#8d99b5" font-size="11" text-anchor="middle" font-family="Menlo">I（FLOP/Byte）→　纵轴：P（FLOP/s）</text>
+</svg>
+</div>
+
+<h3>5.6 A100 数值例题 <span class="role r-calc">CALCULATE</span></h3>
+<pre><code>A100 FP16/BF16 Tensor Core:
+  P_peak = 312 TFLOPS = 312×10¹² FLOP/s
+  B_peak = 2.039 TB/s = 2.039×10¹² Byte/s
+
+  I₀ = 312 / 2.039 ≈ 153 FLOP/Byte
+
+Kernel A:  I = 2    2 &lt; 153 → Memory Bound
+           P_attain = 2 × 2.039 ≈ 4.1 TFLOPS
+Kernel B:  I = 100  100 &lt; 153 → Memory Bound
+           P_attain = 100 × 2.039 ≈ 204 TFLOPS
+Kernel C:  I = 300  300 &gt; 153 → Compute Bound
+           P_attain = P_peak = 312 TFLOPS
+
+流程：算 I → 与 I₀ 比较 → 定瓶颈 → 得理论上限</code></pre>
+
+<div class="note c-pit"><b>🔴 Roofline 给的是上界，不是性能预测</b><br>
+$$P_{\text{actual}} \le P_{\text{attain}}$$
+实际性能还受以下因素压低：<br>
+Occupancy · 指令吞吐 · 访存效率 · cache 行为 · 依赖链 · warp 发散 · 寄存器压力 · 同步 · 指令混合 · Tensor Core 利用率。<br>
+所以"算出 204 TFLOPS"只说明<b>天花板在 204</b>，实际到多少要靠 ncu 测。</div>
+
+<h3>5.7 Roofline → NCU 指针（不是 NCU 教程）</h3>
+<div class="note c-flow"><b>🟢 Roofline 告诉你 WHAT，NCU 告诉你 WHY</b><br>
+<b>Memory-bound →</b> 看 DRAM Throughput、L2 Hit Rate、Global Load Efficiency、Memory Stall、Bytes/FLOP。<br>
+<b>Compute-bound →</b> 看 SM Throughput、TC/FP32 利用率、Issue Throughput、Dependency Stalls。</div>
+
+<div class="tool">
+<h3>📈 交互式 Roofline（对数-对数）</h3>
+<p class="tag">唯一目的：理解性能边界。切换芯片/精度/kernel，看落点与 ridge point 的相对位置。</p>
+<div class="ctl"><label>芯片</label><select id="rl_chip"><option value="a100">A100 · 2.039 TB/s</option><option value="h100">H100 SXM · 3.35 TB/s</option></select></div>
+<div class="ctl"><label>算力天花板</label><select id="rl_dtype"><option value="0">FP32 CUDA Core</option><option value="1">TF32</option><option value="2" selected>FP16/BF16 TC</option><option value="3">INT8 TC</option></select></div>
+<div class="ctl"><label>Kernel 预设</label><select id="rl_kernel"><option value="va">vector add</option><option value="dec" selected>Llama-7B decode（batch 可调）</option><option value="tile">HGEMM tile 128×256（单 CTA）</option><option value="l2">HGEMM + L2 复用</option><option value="pre">Llama prefill s=4096</option></select></div>
+<div class="ctl" id="rl_batchRow" style="display:flex"><label>batch size B</label><input type="range" id="rl_batch" min="1" max="128" step="1" value="1"><span class="val" id="rl_batchV">B=1</span></div>
+<div class="svgbox" style="border:none;padding:0;background:none;margin:0"><svg id="roofSvg" viewBox="0 0 760 440"></svg></div>
+<div class="readout" id="rl_out"></div>
+</div>
+<div class="note c-core"><b>🟣 Tensor Core 抬高 ridge point 的后果</b><br>
+天花板抬 16×（19.5→312）→ \(I_0\) 也抬 16×（9.6→153）→ <b>用上 TC 后更多"看起来 compute-bound"的 kernel 实际是 memory-bound</b>。这就是现代推理优化几乎全是内存侧技术的根本原因。</div>
+<div class="note c-pit"><b>🔴 两个面试坑</b><br>
+① A100 <b>没有 FP8</b>（Hopper 起），8-bit 走 INT8；② 官网 2× 数字（FP16 1979）是 <b>2:4 结构化稀疏</b>算力，报数字务必说明 dense/sparse。</div>
+<div class="note c-core"><b>🎯 30 秒面试回答 · Performance</b><br>
+<b>Q: memory-bound kernel 三类优化？</b> ① 减 \(B\)：fusion、量化、防 spill；② 提复用：smem tiling、L2 swizzle、broadcast；③ 提带宽利用：coalescing、float4、async 流水线。</div>
+
+<!-- ================= 06 CASE STUDIES ================= -->
+<h2 id="m06"><span class="modno">MODULE 06</span>KERNEL CASE STUDIES <span class="role r-apply">APPLY</span></h2>
+<p class="oneliner"><small>ONE LINER</small>四个案例共用同一条分析流：Problem → FLOPs → Bytes → I → Roofline → Bottleneck → Optimization → Measurement。</p>
+<div class="caseflow"><span>Problem</span><i>→</i><span>F = ?</span><i>→</i><span>B = ?</span><i>→</i><span>I = F/B</span><i>→</i><span>vs I₀</span><i>→</i><span>Bottleneck</span><i>→</i><span>Optimize</span><i>→</i><span>Measure (ncu)</span></div>
+
+<div class="case">
+<div class="cs-tag">CASE 01</div>
+<h3>Vector Add — Coalescing 与带宽</h3>
+<p class="mono">F = N（每元素 1 add）　B = 3N×4B（读 a、b，写 c）　I = N / 12N = <b>0.083 FLOP/B</b></p>
+<p>\(I \ll I_0\) → 极度 memory-bound。性能 = 有效带宽 / \(B_{\text{peak}}\)。优化空间全在带宽利用率：coalescing（100% vs 12.5% 差 8×）、float4（Little 定律）。<b>测量</b>：ncu 看 dram__bytes.sum 是否 ≈ 12N、sector/request 比。</p>
+</div>
+
+<div class="case">
+<div class="cs-tag">CASE 02 · 核心案例</div>
+<h3>Tiled GEMM — FLOPs/Bytes/I/Tiling/复用 全链</h3>
+<p class="mono">F = 2MNK　B = (MK + KN + MN) × dtype_bytes　I = 2MNK / [(MK+KN+MN)×bytes]</p>
+<p>方 tile \(T \times T\)（\(K\) 大，FP16）→ \(I = \dfrac{MN}{M+N} = \dfrac{T}{2}\)。128×256 tile 单 CTA ≈ <b>85 &lt; 153</b> → 单靠 tile 不够，还要 <b>CTA 间 L2 复用</b>（threadblock swizzle：同行 block 共享 A、同列共享 B）。</p>
+<pre><code class="language-cuda">__global__ void gemm_tiled(float *A, float *B, float *C, int M, int N, int K) {
+    __shared__ float As[TILE][TILE], Bs[TILE][TILE];
+    int row = blockIdx.y * TILE + threadIdx.y;
+    int col = blockIdx.x * TILE + threadIdx.x;
+    float sum = 0.f;
+    for (int t = 0; t &lt; K / TILE; ++t) {
+        As[threadIdx.y][threadIdx.x] = A[row * K + t * TILE + threadIdx.x];  <span class="cm">// coalesced</span>
+        Bs[threadIdx.y][threadIdx.x] = B[(t * TILE + threadIdx.y) * N + col];
+        __syncthreads();
+        for (int k = 0; k &lt; TILE; ++k)                                       <span class="cm">// 寄存器上算</span>
+            sum += As[threadIdx.y][k] * Bs[k][threadIdx.x];
+        __syncthreads();
+    }
+    C[row * N + col] = sum;
+}</code></pre>
+<p>复用次数 = tile 边长 \(T\)（不是 \(K\)），HBM 流量 \(O(N^3) \to O(N^3/T)\)。现代版：cp.async/TMA 搬入 + swizzle 防冲突 + MMA 计算 + CTA swizzle（Module 07 阶梯 L2→L5）。</p>
+</div>
+
+<div class="case">
+<div class="cs-tag">CASE 03</div>
+<h3>Llama-7B Decode — AI workload 瓶颈迁移</h3>
+<pre><code>F: 每层 ≈ attn 201M + FFN 270M ≈ 471M → 32 层 ≈ 15 GFLOPs
+   （QKV 3×2×4096²≈100M；QKᵀ/PV 各 32heads×2×128×4096≈33.5M 别漏乘 heads）
+B: 权重 (4×4096²+3×4096×11008)×2B ≈ 12.9 GB + KV 2×32×128×4096×2B×32 ≈ 2.1 GB ≈ 15 GB
+I: 13e9/15e9 ≈ 0.87 ≪ 153 → Memory Bound
+P_actual 上限 ≈ 0.87/153 × 312 ≈ 1.7 TFLOPS（~0.6%）
+Memory wall: T ≥ 15GB / 2.039 TB/s ≈ 7.4 ms/token（TPOT 物理下限）</code></pre>
+<div class="tool">
+<h3>📉 I(B) = 13B / (12.9 + 2.1B) — batch 扩展与瓶颈迁移</h3>
+<div class="ctl"><label>batch size B</label><input type="range" id="bt_b" min="1" max="128" step="1" value="1"><span class="val" id="bt_bV">B=1</span></div>
+<div class="svgbox" style="border:none;padding:0;background:none;margin:0"><svg id="batchSvg" viewBox="0 0 760 320"></svg></div>
+<div class="readout" id="bt_out"></div>
+</div>
+<div class="note c-core"><b>🟣 瓶颈迁移（面试加分）</b><br>
+合并渐近线 6.19 = 13/2.1 &lt; 153 的"悖论"→ 拆组件：<b>线性层</b>权重被 batch 摊薄 → \(I \approx \) batch，大 batch 变 compute-bound；<b>attention 读 KV</b> 摊不薄 → 永远 memory-bound。<b>大 batch 瓶颈从搬权重迁移到搬 KV cache</b>——KV 量化 / GQA/MLA / FlashDecoding 的存在理由。Prefill 对比：seq=4096 时 \(I \approx 4100\) → compute-bound（优化吃算力，看 TTFT；decode 看 TPOT）。</div>
+</div>
+
+<div class="case">
+<div class="cs-tag">CASE 04</div>
+<h3>FlashAttention — 提高有效 I（只讲思想）</h3>
+<pre><code>naive attention: S = Q·Kᵀ 物化 N×N 到 HBM → B 巨大 → I 极低
+        ↓ tiling + online softmax
+S 只存在于 SRAM，HBM 流量 O(N²) → O(N²d/M)
+        ↓
+有效 I 大幅提高，但仍是 memory-side 优化（Module 05 结论的实例）</code></pre>
+<p>实现细节（CUDA/Triton/CuTe 写法）属于下一层笔记，这里只要求能讲清"为什么它减少了 HBM traffic"。</p>
+</div>
+
+<!-- ================= 07 OPTIMIZATION WORKFLOW ================= -->
+<h2 id="m07"><span class="modno">MODULE 07</span>OPTIMIZATION WORKFLOW · 怎么优化<span class="role r-apply">APPLY</span></h2>
+<p class="oneliner"><small>ONE LINER</small>优化是一个闭环不是清单：Baseline → Profile → Roofline → Diagnose → Optimize → Measure Again，每轮只动一个变量并用 ncu 验证。</p>
+<div class="svgbox">
+<svg viewBox="0 0 760 200">
+<g font-family="Menlo" font-size="13">
+<g class="mapnode"><rect x="20" y="70" width="105" height="44" rx="8" fill="#131a30" stroke="#3a4a8c"/><text x="72" y="97" fill="#a5c2ff" text-anchor="middle">Baseline</text></g>
+<g class="mapnode"><rect x="150" y="70" width="100" height="44" rx="8" fill="#131a30" stroke="#3a4a8c"/><text x="200" y="97" fill="#67e8f9" text-anchor="middle">Profile</text></g>
+<g class="mapnode"><rect x="275" y="70" width="110" height="44" rx="8" fill="#1c1b3e" stroke="#7c5fc9"/><text x="330" y="97" fill="#d4c7fb" text-anchor="middle">Roofline</text></g>
+<g class="mapnode"><rect x="410" y="70" width="110" height="44" rx="8" fill="#131a30" stroke="#3a4a8c"/><text x="465" y="97" fill="#67e8f9" text-anchor="middle">Diagnose</text></g>
+<g class="mapnode"><rect x="545" y="70" width="100" height="44" rx="8" fill="#241b40" stroke="#7c5fc9"/><text x="595" y="97" fill="#d4c7fb" text-anchor="middle">Optimize</text></g>
+<path d="M125,92 L146,92" stroke="#4c5aa8" stroke-width="1.6" marker-end="url(#arrB)"/>
+<path d="M250,92 L271,92" stroke="#4c5aa8" stroke-width="1.6" marker-end="url(#arrB)"/>
+<path d="M385,92 L406,92" stroke="#4c5aa8" stroke-width="1.6" marker-end="url(#arrB)"/>
+<path d="M520,92 L541,92" stroke="#4c5aa8" stroke-width="1.6" marker-end="url(#arrB)"/>
+<path d="M595,114 L595,165 L72,165 L72,118" stroke="#7c5fc9" stroke-width="1.6" fill="none" marker-end="url(#arrB)"/>
+<text x="330" y="160" fill="#7c5fc9" font-size="11" text-anchor="middle">Measure Again — 闭环，每轮一个变量</text>
+</g>
+</svg>
+</div>
+
+<h3>7.1 优化阶梯（每个 Level 回答一个问题）</h3>
+<table class="ladder-tbl">
+<tr><th>Level</th><th>核心问题</th><th>典型手段</th></tr>
+<tr><td>L0</td><td>正确吗？</td><td>correctness（先对再快）</td></tr>
+<tr><td>L1</td><td>数据访问有效吗？</td><td>coalescing（32B sector）</td></tr>
+<tr><td>L2</td><td>数据有没有复用？</td><td>tiling / smem / cache</td></tr>
+<tr><td>L3</td><td>并行度够吗？</td><td>threads / blocks / occupancy</td></tr>
+<tr><td>L4</td><td>指令执行效率高吗？</td><td>vectorization / ILP</td></tr>
+<tr><td>L5</td><td>计算单元吃饱了吗？</td><td>CUDA Core / Tensor Core</td></tr>
+<tr><td>L6</td><td>等待时间能隐藏吗？</td><td>pipelining</td></tr>
+<tr><td>L7</td><td>高级硬件能用上吗？</td><td>cp.async / TMA / WGMMA / cluster（各一句话，见 Module 08）</td></tr>
+</table>
+<div class="note c-core"><b>🟣 阶梯使用方式</b><br>
+Roofline 定瓶颈 → memory-bound 从 L1-L3 下功夫 → compute-bound 看 L5+。<b>每升一级用 ncu 验证收益</b>，不凭感觉叠加。本笔记覆盖 L0-L5 的原理；L6-L7 的具体写法属于下一层（CuTe/CUTLASS 笔记），这里只建立"为什么存在"。</div>
+<div class="note c-src"><b>⚪ 实操索引（LeetCUDA）</b><br>
+<code>elementwise/</code>→L1/L3　<code>sgemm/</code>→L1-L4　<code>hgemm/</code>→L4-L6　<code>ws-hgemm/</code>→L6-L7　<code>flash-attn/</code>→L4-L7　<code>nvidia-nsight/</code>→测量工具。</div>
+
+<!-- ================= 08 MODERN CUDA ================= -->
+<h2 id="m08"><span class="modno">MODULE 08</span>MODERN CUDA · OVERVIEW<span class="role r-concept">CONCEPT</span></h2>
+<p class="oneliner"><small>ONE LINER</small>这一章只回答一个问题：这些东西为什么存在。API 与写法属于下一层笔记。</p>
+
+<h3>8.1 Software Pipeline — 核心思想：让搬运与计算重叠</h3>
+<pre><code>没有 pipeline：                有 pipeline：
+Load → Wait → Compute         Load A0
+        （SM 空闲）            Load A1
+                               Compute A0 ; Load A2
+                               Compute A1 ; Load A3
+                               ...</code></pre>
+
+<h3>8.2 六个机制，各一句话</h3>
+<table>
+<tr><th>机制</th><th>解决什么问题</th></tr>
+<tr><td class="mono">cp.async</td><td>Global → Shared 的<b>异步</b>搬运（绕过寄存器，不阻塞执行路径）</td></tr>
+<tr><td class="mono">TMA</td><td>硬件描述符驱动<b>大块 Tensor 搬运</b>，降低线程逐元素参与的开销</td></tr>
+<tr><td class="mono">mbarrier</td><td>异步阶段之间的<b>精确同步</b></td></tr>
+<tr><td class="mono">WGMMA</td><td>Hopper 上面向 warpgroup 的<b>异步矩阵计算</b></td></tr>
+<tr><td class="mono">Cluster / DSMEM</td><td>把多个 CTA 组织起来，实现<b>跨 SM 的数据共享</b></td></tr>
+<tr><td class="mono">Warp Specialization</td><td>warp 分工（搬运组/计算组），流水线的组织手段</td></tr>
+</table>
+<div class="note c-core"><b>🎯 30 秒面试回答 · Modern CUDA</b><br>
+<b>Q: "海量线程隐藏延迟"缺了哪一半？</b> 软件流水。现代 GEMM 故意低 occupancy + cp.async/TMA 异步搬运 + mbarrier/wgmma 异步计算，让 DRAM 延迟被计算时间覆盖——SM 不靠海量 warp 也能跑满。</div>
+
+<!-- ================= 09 REVIEW ================= -->
+<h2 id="m09"><span class="modno">MODULE 09</span>REVIEW · 复习层<span class="role r-recall">RECALL</span></h2>
+<p class="oneliner"><small>ONE LINER</small>公式手册 + 硬件数字 + 三类抽题 + 四级能力自评——所有数字集中在这里，正文只引用。</p>
+
+<h3>9.1 Formula Sheet（符号与 Module 05 统一）</h3>
+<div class="fsgrid">
+<div class="fcard"><span class="fl">① GEMM FLOPs</span><div class="fx">$$F = 2MNK$$</div></div>
+<div class="fcard"><span class="fl">② Arithmetic Intensity</span><div class="fx">$$I=\frac{F}{B}$$</div></div>
+<div class="fcard"><span class="fl">③ Memory Roof</span><div class="fx">$$P_{\text{mem}} = I \times B_{\text{peak}}$$</div></div>
+<div class="fcard"><span class="fl">④ Compute Roof</span><div class="fx">$$P_{\text{compute}} = P_{\text{peak}}$$</div></div>
+<div class="fcard"><span class="fl">⑤ Ridge Point</span><div class="fx">$$I_0=\frac{P_{\text{peak}}}{B_{\text{peak}}}$$</div></div>
+<div class="fcard"><span class="fl">⑥ Roofline</span><div class="fx">$$P_{\text{attain}} = \min(I \cdot B_{\text{peak}},\, P_{\text{peak}})$$</div></div>
+<div class="fcard"><span class="fl">⑦ 实际性能（上界）</span><div class="fx">$$P_{\text{actual}} \le P_{\text{attain}}$$</div></div>
+<div class="fcard"><span class="fl">⑧ Performance</span><div class="fx">$$P = \frac{F}{T}$$</div></div>
+<div class="fcard"><span class="fl">⑨ Bandwidth</span><div class="fx">$$B_{\text{eff}} = \frac{B}{T}$$</div></div>
+<div class="fcard"><span class="fl">⑩ Speedup</span><div class="fx">$$S = \frac{T_{\text{baseline}}}{T_{\text{opt}}}$$</div></div>
+</div>
+<div class="unitbox"><span class="ut">✓ 单位自动验证</span>
+② FLOP/Byte　·　③ \( \frac{\text{FLOP}}{\text{Byte}} \times \frac{\text{Byte}}{\text{s}} = \frac{\text{FLOP}}{\text{s}} \) ✓　·　⑤ \( \frac{\text{FLOP/s}}{\text{Byte/s}} = \frac{\text{FLOP}}{\text{Byte}} \) ✓　·　⑧ FLOP/s ✓　·　⑨ Byte/s ✓</div>
+
+<h3>9.2 Hardware Reference Table</h3>
+<div class="numgrid">
+<div class="numcard"><h4>GPU 基础</h4>
+<div class="row"><span class="k">warp</span><span class="v">32 threads</span></div>
+<div class="row"><span class="k">max threads / SM</span><span class="v">2048 = 64 warps</span></div>
+<div class="row"><span class="k">max blocks / SM</span><span class="v">32</span></div>
+<div class="row"><span class="k">register / SM</span><span class="v">65536 × 32-bit</span></div>
+<div class="row"><span class="k">每线程寄存器上限</span><span class="v">255</span></div>
+<div class="row"><span class="k">FP64:FP32（数据中心）</span><span class="v">1 : 2</span></div>
+</div>
+<div class="numcard"><h4>Memory</h4>
+<div class="row"><span class="k">SMEM bank</span><span class="v">32 × 4 B</span></div>
+<div class="row"><span class="k">sector / L1 line</span><span class="v">32 B / 128 B</span></div>
+<div class="row"><span class="k">延迟 smem / L2 / HBM</span><span class="v">~30 / ~200 / ~400-800 cyc（量级）</span></div>
+<div class="row"><span class="k">coalescing 错位 8B</span><span class="v">80%</span></div>
+<div class="row"><span class="k">coalescing 跨步 32B</span><span class="v">12.5%</span></div>
+</div>
+<div class="numcard"><h4>Performance（A100）</h4>
+<div class="row"><span class="k">FP16 TC / HBM</span><span class="v">312 TFLOPS / 2.039 TB/s</span></div>
+<div class="row"><span class="k">FP16 ridge point</span><span class="v">I₀ ≈ 153 FLOP/B</span></div>
+<div class="row"><span class="k">128×256 tile 单 CTA</span><span class="v">≈85 FLOP/B</span></div>
+<div class="row"><span class="k">decode I (B=1)</span><span class="v">≈0.87 FLOP/B</span></div>
+<div class="row"><span class="k">decode memory wall</span><span class="v">≈7.4 ms/token</span></div>
+</div>
+</div>
+<details><summary>▸ 完整 V100 / A100 / H100 对照表（含来源）</summary><div class="body">
+<table>
+<tr><th>指标</th><th>V100 (SM70)</th><th>A100 (SM80)</th><th>H100 SXM (SM90)</th><th>来源</th></tr>
+<tr><td>SM 数</td><td>80</td><td>108</td><td>132</td><td><span class="tag">白皮书 T1</span></td></tr>
+<tr><td>寄存器 / SM</td><td>65536</td><td>65536</td><td>65536</td><td><span class="tag">CC表</span></td></tr>
+<tr><td>L1+smem 统一池 / SM</td><td>96 KB</td><td>192 KB</td><td>256 KB</td><td><span class="tag">CC表</span></td></tr>
+<tr><td>smem/block 默认→opt-in</td><td>48→<b>96</b> KB</td><td>48→<b>163</b> KB</td><td>48→<b>227</b> KB</td><td><span class="tag">CC表</span></td></tr>
+<tr><td>L2 / HBM 容量</td><td>6 MB / 16-32 GB</td><td>40 MB / 40-80 GB</td><td>50 MB / 80 GB</td><td><span class="tag">白皮书 T1</span></td></tr>
+<tr><td>HBM 带宽</td><td>900 GB/s</td><td>2.039 TB/s</td><td>3.35 TB/s</td><td><span class="tag">白皮书 T1</span></td></tr>
+<tr><td>FP16 TC dense</td><td>125</td><td>312</td><td>989 TFLOPS</td><td><span class="tag">白皮书 T1</span></td></tr>
+<tr><td>FP32 CUDA Core</td><td>15.7</td><td>19.5</td><td>67 TFLOPS</td><td><span class="tag">白皮书 T1</span></td></tr>
+<tr><td>每 SM max warp/block</td><td>64 / 32</td><td>64 / 32</td><td>64 / 32</td><td><span class="tag">CC表</span></td></tr>
+<tr><td>延迟来源</td><td colspan="3">Wong'18 (arXiv:1804.06826, Volta)；Jia'19 (arXiv:1903.07486, <b>Turing T4</b>)；H100 无权威微基准（待验证）</td><td><span class="tag">论文</span></td></tr>
+</table>
+</div></details>
+
+<h3>9.3 Interview Quiz（概念 / 计算 / 诊断 三类抽题）</h3>
+<div class="quizbox">
+<div class="ctl" style="margin-top:0"><label>题目类别</label><select id="quizCat"><option value="all">全部</option><option value="概念">概念</option><option value="计算">计算</option><option value="诊断">诊断</option></select></div>
+<div class="qn" id="quizN">PRESS「下一题」开始</div>
+<div class="qq" id="quizQ">面试题是调用前面模块的复习层。答完再看答案。</div>
+<div class="qa" id="quizA" style="display:none"></div>
+<div class="quizctl">
+<button class="btn" onclick="nextQ()">🎲 下一题</button>
+<button class="btn" id="quizReveal" onclick="revealA()" style="display:none">👁 显示答案</button>
+</div>
+</div>
+
+<h3>9.4 Capability Checklist（四级自评，localStorage 保存）</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+<div>
+<h4>01/02 · Architecture & Execution</h4>
+<ul class="caplist" data-key="cap_exec">
+<li data-lv="1">知道 GPC→TPC→SM→Partition 层级与各部件职责</li>
+<li data-lv="2">能不看笔记讲清 warp 零开销切换的硬件原理</li>
+<li data-lv="3">能徒手算 occupancy（含 256 粒度取整：33→1280）</li>
+<li data-lv="4">给我一个 kernel，能判断 occupancy 是不是瓶颈</li>
+<li data-lv="2">能讲清 ITS 后 warp 内并发与发散的真实关系</li>
+</ul>
+<h4>03 · Memory</h4>
+<ul class="caplist" data-key="cap_mem">
+<li data-lv="1">知道 6 种地址空间与物理载体两条轴</li>
+<li data-lv="2">能解释 constant cache 与 L1 的关系</li>
+<li data-lv="3">能用 U 公式徒手算 coalescing 利用率（80% / 12.5%）</li>
+<li data-lv="3">能徒手算 bank conflict 路数并写出正确粒度的 swizzle</li>
+<li data-lv="4">能从 ncu 数据判断访存发散</li>
+</ul>
+</div>
+<div>
+<h4>04/05 · Compute & Performance</h4>
+<ul class="caplist" data-key="cap_perf">
+<li data-lv="1">知道 mma.sync tile 代际（m8n8k4→m16n8k16→wgmma）</li>
+<li data-lv="3">能从 I 出发四层推导到 min() 公式并做单位检查</li>
+<li data-lv="3">能徒手算 GEMM 强度 = MN/(M+N) 和 ridge point</li>
+<li data-lv="3">能完整推 Llama decode：F→15GB→I≈0.87→7.4ms</li>
+<li data-lv="3">能推 I(B) 并解释瓶颈迁移到 KV</li>
+<li data-lv="4">能用 Roofline 定瓶颈 + NCU 指标验证 + 给三类优化</li>
+</ul>
+<h4>07/08 · Workflow & Modern CUDA</h4>
+<ul class="caplist" data-key="cap_mod">
+<li data-lv="1">知道 L0-L7 阶梯每级回答的问题</li>
+<li data-lv="2">能按 Baseline→Profile→Roofline→Diagnose→Optimize→Measure 描述优化闭环</li>
+<li data-lv="2">能一句话说清 cp.async/TMA/mbarrier/wgmma/cluster 各解决什么</li>
+<li data-lv="2">能讲清"低 occupancy + 软件流水"为什么成立</li>
+</ul>
+</div>
+</div>
+
+<h3>9.5 参考链接</h3>
+<ul>
+<li><a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#compute-capabilities">CUDA C++ Programming Guide — Compute Capabilities（数字第一来源）</a></li>
+<li><a href="https://resources.nvidia.com/en-us-tensor-core">A100 Whitepaper</a> · <a href="https://resources.nvidia.com/en-us-hopper-architecture">Hopper Whitepaper</a> · <a href="https://resources.nvidia.com/en-us-volta-gpu-architecture">Volta Whitepaper（ITS）</a></li>
+<li><a href="https://arxiv.org/abs/1804.06826">Wong'18 Volta 微基准</a> · <a href="https://arxiv.org/abs/1903.07486">Jia'19 Turing T4 微基准</a> · <a href="https://arxiv.org/abs/0807.1228">Williams'09 Roofline</a></li>
+</ul>
+
+<div class="note c-core" style="margin-top:40px"><b>🚪 Further Reading · Advanced Kernel Programming（本笔记的出口）</b><br>
+本笔记解决：GPU 是什么 → Kernel 怎么执行 → 数据在哪 → 计算在哪 → 为什么慢 → 怎么定量判断瓶颈 → 怎么优化。<br>
+下一层知识链：CUDA execution → memory layout → tile → Tensor Core → async pipeline → synchronization → swizzle → <b>CuTe DSL / CUTLASS</b>。<br>
+一句话：<b>CuTe 的价值，是把 thread→data→instruction 的复杂 mapping 显式表达出来</b>——那是另一份笔记的职责。</div>
+
+</div>
+
+<script>
+function S(id){return document.getElementById(id);}
+function fmt(n){return n.toLocaleString('en-US');}
+function safe(fn){try{fn();}catch(e){console.error('init failed:',e);}}
+
+/* 总地图/流程图点击跳转 */
+safe(function(){
+  document.querySelectorAll('.mapnode').forEach(function(n){
+    n.addEventListener('click',function(){
+      var t=document.querySelector(n.dataset.href);
+      if(t)t.scrollIntoView({behavior:'smooth'});
+    });
+  });
+});
+
+/* 图1/图2 悬停说明 */
+var CHIP_INFO={
+ hbm:'<b>HBM</b>：板载高带宽显存。A100 80GB / 2.039 TB/s，H100 3.35 TB/s。延迟 ~400-800 cycles（量级）。B_peak 的来源。',
+ gpc:'<b>GPC</b>：最高层级处理簇。传统 kernel 不感知；Hopper cluster 的 block 组约束在同一 GPC 相邻 SM。',
+ sm:'<b>SM</b>：调度与执行基本单元，含 4 分区、Tensor Core、smem/L1。A100 108 个，每 SM 驻留上限 2048 线程。Block 永远只在一个 SM 上。',
+ l2:'<b>L2 Cache</b>：全芯片共享。A100 40MB，~200 cycles（量级），带宽约 HBM 的 2-3 倍。CTA 间 tile 复用（L2 swizzle）发生在这里。'};
+var SM_INFO={
+ part:'<b>SM Partition</b>：Maxwell 起 4 分区（GP100 例外 2 分区）。独立 scheduler + 1/4 寄存器。smem 整 SM 共享。',
+ sched:'<b>Warp Scheduler</b>：每周期每分区发射 1 条 → 全 SM 每周期最多 4 条。stall 时立即切换（0 开销）。',
+ fp32:'<b>FP32 CUDA Core</b>：Volta/Ampere 每分区 16 → warp 2 周期发射完；Hopper 32 → 1 周期。CUDA Core ≠ thread。',
+ sfu:'<b>SFU</b>：sin/cos/sqrt/exp/log，每分区 4 个，延迟高，热路径避免。',
+ tc:'<b>Tensor Core</b>：D=A×B+C 专用硬件，warp（mma.sync）或 warpgroup（wgmma）为单位。A100 FP16 dense 312 TFLOPS。',
+ reg:'<b>Register File</b>：每 SM 65536×32-bit，按 warp 256 粒度分配，每线程上限 255。上下文永驻 → 零开销切换的原因。',
+ smem:'<b>SMEM/L1 统一池</b>：整 SM 共享可配置。A100 192KB（smem ≤164KB）。~30 cycles（量级），32 bank。'};
+safe(function(){
+  [['chipSvg',CHIP_INFO,'chipInfo'],['smSvg',SM_INFO,'smInfo']].forEach(function(cfg){
+    var svg=S(cfg[0]);if(!svg)return;
+    svg.querySelectorAll('.el').forEach(function(x){
+      x.addEventListener('mouseenter',function(){S(cfg[2]).innerHTML=cfg[1][x.dataset.k];});
+      x.addEventListener('click',function(){
+        svg.querySelectorAll('.el').forEach(function(y){y.classList.remove('sel');});
+        x.classList.add('sel');S(cfg[2]).innerHTML=cfg[1][x.dataset.k];
+      });
+    });
+  });
+});
+
+/* Warp 动画 */
+var SCEN=[
+ {w:0,ins:'FFMA',note:'W0 发射 FFMA'},{w:0,ins:'FFMA',note:'W0 继续发射'},
+ {w:0,ins:'LDG↑',note:'W0 发射 LDG，接下来要等内存 ~400 cycles'},
+ {w:1,ins:'FFMA',sw:1,note:'⚡ 切换 W0→W1：0 开销！调度器只是把多路选择器从 id0 拨到 id1'},
+ {w:1,ins:'FFMA',note:'W1 执行'},{w:1,ins:'LDG↑',note:'W1 也发射 LDG 进入等待'},
+ {w:2,ins:'FFMA',sw:1,note:'⚡ 切换 W1→W2：又是 0 开销'},{w:2,ins:'FFMA',note:'W2 执行'},
+ {w:2,ins:'LDG↑',note:'W2 发射 LDG。三个 warp 都在等内存？不——'},
+ {w:0,ins:'FFMA',sw:1,note:'⚡ W0 的数据返回，切回 W0——stall 期间 SM 一直在干活'},
+ {w:3,ins:'FFMA',note:'W3 执行'},{w:3,ins:'FFMA',note:'执行单元 12 个周期没有空转一拍'}];
+var STALL={0:[3,8],1:[6,11],2:[9,11],3:[]};
+var warpIdx=0,warpTimer=null;
+function warpRender(){
+  var g=S('warpGrid'),html='<div class="wlabel"></div>',c,w;
+  for(c=0;c<12;c++)html+='<div class="wlabel" style="color:#5d6b8c">c'+c+'</div>';
+  for(w=0;w<4;w++){
+    html+='<div class="wlabel">W'+w+'</div>';
+    for(c=0;c<12;c++){
+      var cls='wcell',txt='·';
+      if(c<warpIdx){var ev=SCEN[c];
+        if(ev.w===w){txt=ev.ins;if(ev.sw){cls='wcell switch';txt=ev.ins+'⚡';}else cls='wcell exec';}
+        else{var st=STALL[w];if(st.length&&c>=st[0]&&c<=st[1]){cls='wcell stall';txt='stall';}}
+      }else cls+=' future';
+      html+='<div class="'+cls+'">'+txt+'</div>';
+    }
+  }
+  g.innerHTML=html;
+  var regs=['0x0000','0x0400','0x0800','0x0C00'],pcs=['0x7f10','0x7f34','0x7f58','0x7f7c'];
+  var active=warpIdx>0?SCEN[warpIdx-1].w:-1,ch='',w2;
+  for(w2=0;w2<4;w2++)ch+='<div class="chip2'+(w2===active?' on':'')+'">W'+w2+' · PC='+pcs[w2]+' · RegBase='+regs[w2]+(w2===active?' ◀':'')+'</div>';
+  S('wpcChips').innerHTML=ch;
+  S('warpStat').textContent=warpIdx>0?('cycle '+(warpIdx-1)+' / 11'):'就绪';
+  if(warpIdx>0&&SCEN[warpIdx-1].note)S('warpNote').innerHTML='<b style="color:#d4c7fb">c'+(warpIdx-1)+'</b>：'+SCEN[warpIdx-1].note;
+}
+function warpStep(){if(warpIdx<=12){warpRender();warpIdx++;}}
+function warpToggle(){
+  var btn=S('warpAuto');
+  if(warpTimer){clearInterval(warpTimer);warpTimer=null;btn.textContent='⟳ 自动播放';return;}
+  warpIdx=0;btn.textContent='⏸ 暂停';
+  warpTimer=setInterval(function(){if(warpIdx>12){clearInterval(warpTimer);warpTimer=null;btn.textContent='⟳ 自动播放';return;}warpRender();warpIdx++;},750);
+}
+safe(warpRender);
+
+/* Occupancy（输出对应公式 ①→④） */
+function calcOccupancy(){
+  var th=+S('c_threads').value,rg=+S('c_regs').value,sk=+S('c_smem').value;
+  S('v_threads').textContent=th;S('v_regs').textContent=rg;S('v_smem').textContent=sk+' KB';
+  var wp=th/32,raw=rg*32,rw=Math.ceil(raw/256)*256,rb=rw*wp;
+  var lR=Math.floor(65536/rb),lT=Math.floor(2048/th),lB=32,lS=sk>0?Math.floor(164/sk):Infinity;
+  var mb=Math.min(lR,lT,lB,lS),at=mb*th;
+  var mn=Math.min(lR,lT,lB,lS),bo=mn===lR?'R_SM/R_b（寄存器）':mn===lT?'T_SM/blockDim（线程）':mn===lB?'B_max（block 上限）':'S_SM/S_b（shared memory）';
+  var waste=rw>raw?('（取整浪费 '+((rw-raw)/rw*100).toFixed(0)+'%）'):'';
+  S('occ_out').textContent=
+'① W = '+wp+' warps/block;  R_w = '+raw+' → 取整 '+rw+waste+'\n'+
+'② R_b = '+fmt(rb)+' regs/block;  S_b = '+sk+' KB\n\n'+
+'③ N_b = min( R_SM/R_b='+lR+', T_SM/blockDim='+lT+', B_max='+lB+', S_SM/S_b='+(lS===Infinity?'∞':lS)+' )\n'+
+'   瓶颈: '+bo+'\n\n'+
+'④ N_b = '+mb+' blocks → active '+fmt(at)+' threads\n'+
+'   Occ = '+mb+'×'+th+' / 2048 = '+(at/2048*100).toFixed(1)+'%';
+}
+safe(function(){
+  ['c_threads','c_regs','c_smem'].forEach(function(id){S(id).addEventListener('input',calcOccupancy);});
+  calcOccupancy();
+});
+
+/* Coalescing */
+function drawCoalescing(){
+  var off=+S('v_offset').value,st=+S('v_stride').value;
+  S('vo_val').textContent=off+' B';S('vs_val').textContent=st+' B';
+  var sc={},TOTAL=128,t;
+  for(t=0;t<32;t++){var s=Math.floor((off+t*st)/32);if(s<TOTAL)sc[s]=(sc[s]||0)+1;}
+  var g=S('sectorGrid');g.innerHTML='';
+  for(var i=0;i<TOTAL;i++){var d=document.createElement('div'),c=sc[i]||0;d.className='sector'+(c?' hit':'');d.textContent=c||'';d.title='sector '+i;g.appendChild(d);}
+  var touched=Object.keys(sc).length,eff=(128/(touched*32)*100).toFixed(1);
+  var v=st===4&&off%32===0?'✓ 完美 coalescing':(st===4?'△ 连续但错位':'✗ 访存发散');
+  S('coalescing_stat').textContent='U = 有效字节 128B / (触及 sector '+touched+' × 32B = '+(touched*32)+'B)\n带宽利用率 = '+eff+'%\n'+v;
+}
+safe(function(){
+  ['v_offset','v_stride'].forEach(function(id){S(id).addEventListener('input',drawCoalescing);});
+  drawCoalescing();
+});
+
+/* Roofline 交互 */
+var NS='http://www.w3.org/2000/svg';
+function el(t,a,txt){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;return e;}
+var CHIPS={a100:{bw:2.039,ceil:[['FP32',19.5],['TF32',156],['FP16',312],['INT8',624]]},h100:{bw:3.35,ceil:[['FP32',67],['FP64TC',67],['FP16',989],['FP8',1979]]}};
+var KERNELS={va:{name:'vector add',I:0.083,dyn:false},dec:{name:'Llama-7B decode',I:0.87,dyn:true},tile:{name:'HGEMM tile 128×256',I:85,dyn:false},l2:{name:'HGEMM + L2 复用',I:250,dyn:false},pre:{name:'LLM prefill s=4096',I:4100,dyn:false}};
+var PX0=64,PX1=730,PY0=24,PY1=372;
+function xpos(I){var d=(Math.log10(I)+1)/5;return PX0+d*(PX1-PX0);}
+function ypos(T){var d=(Math.log10(T)+1)/4.35;return PY1-d*(PY1-PY0);}
+function drawRoofline(){
+  var svg=S('roofSvg');svg.innerHTML='';
+  var chip=CHIPS[S('rl_chip').value],di=+S('rl_dtype').value,kk=KERNELS[S('rl_kernel').value],B=+S('rl_batch').value;
+  var I=kk.dyn?(13*B/(12.9+2.1*B)):kk.I;
+  S('rl_batchV').textContent='B='+B;
+  S('rl_batchRow').style.display=kk.dyn?'flex':'none';
+  svg.appendChild(el('rect',{x:0,y:0,width:760,height:440,fill:'#0a0e1c',rx:10}));
+  svg.appendChild(el('line',{x1:PX0,y1:PY0,x2:PX0,y2:PY1,stroke:'#2a3a6c','stroke-width':1.5}));
+  svg.appendChild(el('line',{x1:PX0,y1:PY1,x2:PX1,y2:PY1,stroke:'#2a3a6c','stroke-width':1.5}));
+  [0.1,1,10,100,1000,10000].forEach(function(v){var x=xpos(v);
+    svg.appendChild(el('line',{x1:x,y1:PY1,x2:x,y2:PY0,stroke:'#161c30'}));
+    svg.appendChild(el('text',{x:x,y:PY1+16,fill:'#5d6b8c','font-size':10,'text-anchor':'middle','font-family':'Menlo'},v>=1?v:v.toFixed(1)));});
+  [0.1,1,10,100,1000].forEach(function(v){var y=ypos(v);
+    svg.appendChild(el('line',{x1:PX0,y1:y,x2:PX1,y2:y,stroke:'#161c30'}));
+    svg.appendChild(el('text',{x:PX0-6,y:y+4,fill:'#5d6b8c','font-size':10,'text-anchor':'end','font-family':'Menlo'},v>=1?v:v.toFixed(1)));});
+  svg.appendChild(el('text',{x:400,y:432,fill:'#8d99b5','font-size':11,'text-anchor':'middle'},'I（FLOP/Byte，log）'));
+  svg.appendChild(el('text',{x:14,y:200,fill:'#8d99b5','font-size':11,transform:'rotate(-90 14 200)','text-anchor':'middle'},'P（TFLOPS，log）'));
+  chip.ceil.forEach(function(c,idx){
+    var P=c[1],I0=P/chip.bw,sel=(idx===di);
+    var d='M '+xpos(0.1)+' '+ypos(0.1*chip.bw)+' L '+xpos(I0)+' '+ypos(P)+' L '+xpos(10000)+' '+ypos(P);
+    svg.appendChild(el('path',{d:d,fill:'none',stroke:sel?'#b39df2':'#2a3a6c','stroke-width':sel?2.5:1.2,opacity:sel?1:0.8}));
+    if(sel){
+      svg.appendChild(el('text',{x:xpos(I0)+8,y:ypos(P)-8,fill:'#d4c7fb','font-size':11,'font-family':'Menlo'},c[0]+' '+P+' TFLOPS'));
+      svg.appendChild(el('circle',{cx:xpos(I0),cy:ypos(P),r:3.5,fill:'#b39df2'}));
+      svg.appendChild(el('text',{x:xpos(I0),y:PY1+30,fill:'#7c5fc9','font-size':10,'text-anchor':'middle','font-family':'Menlo'},'I₀='+I0.toFixed(0)));
+    }});
+  var ach=Math.min(I*chip.bw,chip.ceil[di][1]);
+  var px=xpos(Math.min(Math.max(I,0.1),10000)),py=ypos(Math.min(Math.max(ach,0.1),2000));
+  svg.appendChild(el('line',{x1:px,y1:py,x2:px,y2:PY1,stroke:'#67e8f9','stroke-width':1,'stroke-dasharray':'3 3',opacity:.6}));
+  svg.appendChild(el('circle',{cx:px,cy:py,r:6,fill:'#67e8f9',stroke:'#a5f0fc','stroke-width':2}));
+  svg.appendChild(el('text',{x:px+10,y:py-8,fill:'#a5f0fc','font-size':11,'font-family':'Menlo'},kk.name+(kk.dyn?' B='+B:'')));
+  svg.appendChild(el('text',{x:xpos(1),y:PY0+40,fill:'#3a4a6c','font-size':12},'Memory-bound'));
+  svg.appendChild(el('text',{x:xpos(1000),y:ypos(chip.ceil[di][1])-30,fill:'#3a4a6c','font-size':12,'text-anchor':'end'},'Compute-bound'));
+  var util=(ach/chip.ceil[di][1]*100);
+  S('rl_out').textContent=
+'B_peak='+chip.bw+' TB/s  P_peak='+chip.ceil[di][0]+' '+chip.ceil[di][1]+' TFLOPS\n'+
+'Kernel: '+kk.name+(kk.dyn?('（B='+B+'）'):'')+'\nI = '+I.toFixed(2)+' FLOP/B\n'+
+'P_attain = min(I×B_peak, P_peak) = '+ach.toFixed(2)+' TFLOPS\n利用率 = '+util.toFixed(1)+'%（上界，P_actual ≤ P_attain）\n'+
+'→ '+(I<chip.ceil[di][1]/chip.bw?'MEMORY-BOUND（优化数据路径）':'COMPUTE-BOUND（优化计算路径）');
+}
+safe(function(){
+  ['rl_chip','rl_dtype','rl_kernel','rl_batch'].forEach(function(id){S(id).addEventListener('input',drawRoofline);});
+  drawRoofline();
+});
+
+/* Batch 曲线 */
+function drawBatch(){
+  var svg=S('batchSvg');svg.innerHTML='';
+  var B=+S('bt_b').value;
+  S('bt_bV').textContent='B='+B;
+  var X0=60,X1=700,Y0=20,Y1=260;
+  function bx(b){return X0+(b-1)/127*(X1-X0);}
+  function by(i){return Y1-(i/7)*(Y1-Y0);}
+  svg.appendChild(el('rect',{x:0,y:0,width:760,height:320,fill:'#0a0e1c',rx:10}));
+  svg.appendChild(el('line',{x1:X0,y1:Y0,x2:X0,y2:Y1,stroke:'#2a3a6c'}));
+  svg.appendChild(el('line',{x1:X0,y1:Y1,x2:X1,y2:Y1,stroke:'#2a3a6c'}));
+  [1,2,4,8,16,32,64,128].forEach(function(v){svg.appendChild(el('line',{x1:bx(v),y1:Y1,x2:bx(v),y2:Y0,stroke:'#161c30'}));svg.appendChild(el('text',{x:bx(v),y:Y1+16,fill:'#5d6b8c','font-size':10,'text-anchor':'middle','font-family':'Menlo'},v));});
+  [0,2,4,6].forEach(function(v){svg.appendChild(el('line',{x1:X0,y1:by(v),x2:X1,y2:by(v),stroke:'#161c30'}));svg.appendChild(el('text',{x:X0-6,y:by(v)+4,fill:'#5d6b8c','font-size':10,'text-anchor':'end','font-family':'Menlo'},v));});
+  svg.appendChild(el('text',{x:380,y:308,fill:'#8d99b5','font-size':11,'text-anchor':'middle'},'batch size B'));
+  svg.appendChild(el('text',{x:16,y:140,fill:'#8d99b5','font-size':11,transform:'rotate(-90 16 140)','text-anchor':'middle'},'I(B) FLOP/Byte'));
+  svg.appendChild(el('line',{x1:X0,y1:by(6.19),x2:X1,y2:by(6.19),stroke:'#f08484','stroke-width':1,'stroke-dasharray':'5 4',opacity:.7}));
+  svg.appendChild(el('text',{x:X1-4,y:by(6.19)-6,fill:'#f08484','font-size':10,'text-anchor':'end','font-family':'Menlo'},'渐近线 6.19 = 13/2.1（KV 摊不薄）'));
+  var d='',b;
+  for(b=1;b<=128;b++){var I2=13*b/(12.9+2.1*b);d+=(b===1?'M ':'L ')+bx(b)+' '+by(I2)+' ';}
+  svg.appendChild(el('path',{d:d,fill:'none',stroke:'#67e8f9','stroke-width':2.2}));
+  var I=13*B/(12.9+2.1*B);
+  svg.appendChild(el('circle',{cx:bx(B),cy:by(I),r:5.5,fill:'#b39df2',stroke:'#d4c7fb','stroke-width':2}));
+  var msg=B<8?'瓶颈：搬权重（12.9GB 被 B 摊薄中）':B<48?'权重接近摊薄完毕，KV 占比上升':'瓶颈迁移：搬 KV cache（→ KV 量化 / GQA / FlashDecoding）';
+  S('bt_out').textContent='B = '+B+'\nI(B) = 13×'+B+' / (12.9 + 2.1×'+B+') = '+I.toFixed(2)+' FLOP/B\nA100 可达上界 = '+Math.min(I*2.039,312).toFixed(2)+' TFLOPS（利用率 '+(Math.min(I*2.039,312)/312*100).toFixed(1)+'%）\n→ '+msg;
+}
+safe(function(){S('bt_b').addEventListener('input',drawBatch);drawBatch();});
+
+/* 时间轴 */
+function showArch(idx,e2){
+  document.querySelectorAll('.tl-item').forEach(function(x){x.classList.remove('active');});
+  document.querySelectorAll('.tl-detail').forEach(function(x){x.classList.remove('show');});
+  e2.classList.add('active');
+  S('tl-'+idx).classList.add('show');
+}
+safe(function(){document.querySelector('.tl-item').classList.add('active');});
+
+/* Quiz */
+var QA=[
+{c:'概念',q:'为什么 GPU 能隐藏内存延迟？局限是什么？',a:'① 零开销 warp 切换（上下文永驻寄存器，换 id 即换人）；② 64 warps 驻留保证总有就绪者。局限：寄存器需求大→驻留下降→隐藏槽填不满；且现代 GEMM 靠另一半——软件流水。'},
+{c:'概念',q:'为什么 warp size 是 32？',a:'NVIDIA 未公开动机。诚实回答：设计折中——2 的幂、与执行单元宽度匹配（Volta/Ampere 16 core→2 周期；Hopper 32→1 周期）、发散开销可控（AMD wavefront=64 更重）。'},
+{c:'概念',q:'Volta 的 ITS 改变了什么？"warp 共享一个 PC"还成立吗？',a:'不成立。Volta 起每线程独立 PC 与调用栈，warp 内可并发走不同路径（syncwarp 汇合）；但发射仍以 warp 为粒度，互斥路径仍串行——发散代价仍在。'},
+{c:'概念',q:'一个 block 会被放到哪？cluster 改变了什么？',a:'block 永远只在一个 SM 上（任何代际，因 smem/同步是 SM 本地的）。跨 SM 的是 cluster（一组 block ≤8/opt16，同一 GPC 相邻 SM，DSMEM 互读 smem）。'},
+{c:'概念',q:'smem 和 L1 是什么关系？',a:'架构相关：Fermi/Kepler 统一池→Maxwell/Pascal 分离→Volta 起重新统一（A100 192KB，smem 档 0~164KB）。smem 本身任何代都整 SM 共享。'},
+{c:'概念',q:'Hopper 为什么用 wgmma 而不是 mma.sync？',a:'① warpgroup（128 线程）更大 tile，发射开销↓；② 操作数直接从 smem 读，省寄存器带宽；③ 异步，可与 smem 拷贝重叠。'},
+{c:'概念',q:'cp.async / TMA / mbarrier / cluster 各解决什么？',a:'cp.async：global→shared 异步搬运（绕寄存器）；TMA：硬件描述符大块 Tensor 搬运，降低线程参与；mbarrier：异步阶段精确同步；cluster/DSMEM：跨 SM 数据共享。'},
+{c:'计算',q:'A100 BF16 312 TFLOPS、2.039 TB/s，ridge point？I=2 的 kernel 性能上限？',a:'I₀=312/2.039≈153。I=2<153 → memory-bound，P_attain=2×2.039≈4.1 TFLOPS（上界，P_actual≤此值）。'},
+{c:'计算',q:'M×N×K GEMM 的 FLOPs 和算术强度公式？方 tile T×T 呢？',a:'F=2MNK（2=MAC）；B=(MK+KN+MN)×bytes；I=2MNK/[(MK+KN+MN)×bytes]；方 tile T×T（K 大，FP16）→ I=T/2。'},
+{c:'计算',q:'为什么 decode 单步算术强度极低？memory wall 是多少？',a:'只算 2N FLOPs 但要读全部 FP16 权重（2N bytes）+ 全部 KV → I≈0.87。Llama-7B 单步 15GB ÷ 2.039 TB/s ≈ 7.4 ms（TPOT 物理下限）。'},
+{c:'计算',q:'每线程 33 个寄存器，一个 warp 实际占多少？为什么？',a:'33×32=1056 → 按 256 粒度向上取整 = 1280（浪费 ~21%）。寄存器按 warp 分配是硬件粒度决定的。'},
+{c:'计算',q:'错位 8B 的 128B 连续读利用率多少？步长 32B 呢？',a:'硬件按 32B sector 取数：错位 8B→5 sector→80%（不是 50%）；步长 32B→32 sector→12.5%（每线程 4B 有效/32B sector）。'},
+{c:'诊断',q:'kernel 落在 memory-bound 区，给三类优化方向并说怎么验证。',a:'① 减 B：fusion、量化、防 spill；② 提复用：smem tiling、L2 swizzle；③ 提带宽利用：coalescing、float4、async 流水线。验证：ncu 看 dram__bytes.sum、sector/request、L2 hit rate 的前后变化。'},
+{c:'诊断',q:'batch 1→16 吞吐近线性涨而单请求 TPOT 不变，为什么？大 batch 后瓶颈迁到哪？',a:'权重 12.9GB 被 16 请求摊薄（每步时间≈不变），FLOPs×16 仍 memory-bound → 吞吐≈×16。大 batch：线性层被摊薄变 compute-bound，attention 读 KV 摊不薄 → 瓶颈迁移到 KV cache 带宽（解法：KV 量化/GQA/MLA/FlashDecoding）。'},
+{c:'诊断',q:'为什么 Tensor Core 出现后 memory optimization 反而更重要？',a:'TC 抬算力天花板 16×（19.5→312）→ I₀ 也抬 16×（9.6→153）→ 更多原本 compute-bound 的 kernel 实际是 memory-bound。现代推理优化几乎全是内存侧技术。'},
+{c:'诊断',q:'128×256 tile 强度只有 ~85 < 153，GEMM 怎么打满？',a:'CTA 间 L2 复用：threadblock swizzle 重排 tile 执行顺序，同行 block 共享 A、同列共享 B。tile 复用 T 次解决单 CTA，L2 复用解决 CTA 之间。'},
+{c:'诊断',q:'某 kernel occupancy 100% 但性能差，怎么诊断？',a:'occupancy 只是必要条件。看 ncu stall 原因：若 memory stall 高→查 coalescing/复用；若 dependency/short scoreboard→查 ILP；若 long scoreboard→延迟隐藏不足需要流水线。occupancy 不是性能本身。'}];
+var qaPool=[],qaPtr=0;
+function rebuildPool(){
+  var cat=S('quizCat').value;
+  qaPool=[];
+  for(var i=0;i<QA.length;i++)if(cat==='all'||QA[i].c===cat)qaPool.push(i);
+  for(var j=qaPool.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var t=qaPool[j];qaPool[j]=qaPool[k];qaPool[k]=t;}
+  qaPtr=0;
+}
+function nextQ(){
+  if(qaPtr>=qaPool.length)rebuildPool();
+  var item=QA[qaPool[qaPtr++]];
+  S('quizN').textContent='['+item.c+'] Q · '+qaPtr+' / '+qaPool.length;
+  S('quizQ').textContent=item.q;
+  var a=S('quizA');a.textContent=item.a;a.style.display='none';
+  S('quizReveal').style.display='inline-block';
+}
+function revealA(){S('quizA').style.display='block';}
+safe(function(){S('quizCat').addEventListener('change',rebuildPool);rebuildPool();});
+
+/* Checklist */
+safe(function(){
+  document.querySelectorAll('.caplist').forEach(function(list){
+    var key='gpu_kb_'+list.dataset.key,saved={};
+    try{saved=JSON.parse(localStorage.getItem(key)||'{}');}catch(e){saved={};}
+    var items=list.querySelectorAll('li');
+    items.forEach(function(li,i){
+      if(saved[i])li.classList.add('done');
+      li.addEventListener('click',function(){
+        li.classList.toggle('done');
+        var st={};items.forEach(function(x,j){if(x.classList.contains('done'))st[j]=1;});
+        try{localStorage.setItem(key,JSON.stringify(st));}catch(e){}
+      });
+    });
+  });
+});
+</script>
+
+</body>
+</html>

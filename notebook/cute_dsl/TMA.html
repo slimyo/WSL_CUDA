@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>TMA 逻辑链路互动图解 · CuTe DSL 06</title>
+<style>
+:root{
+  --bg:#0a0e14; --panel:#111823; --panel2:#0d141d; --line:#1f2b3a; --line2:#2a3a4e;
+  --text:#dbe7f3; --dim:#8296ab; --code:#9fb4c8;
+  --amber:#f59e0b; --violet:#a78bfa; --green:#34d399; --cyan:#22d3ee; --blue:#60a5fa; --red:#f87171;
+  --mono:ui-monospace,"Cascadia Code",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:15px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+code,.mono{font-family:var(--mono)}
+code{color:var(--cyan);font-size:.92em;background:#0a1220;padding:1px 5px;border-radius:4px}
+a{color:var(--blue);text-decoration:none}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px;border-radius:4px}
+/* nav */
+nav{position:sticky;top:0;z-index:100;background:rgba(10,14,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+nav .brand{font-weight:700;color:var(--violet);margin-right:12px;font-family:var(--mono);font-size:14px}
+nav .burger{display:none;font-family:var(--mono);background:var(--panel);border:1px solid var(--line2);color:var(--text);border-radius:6px;padding:4px 10px;cursor:pointer;margin-left:auto}
+nav .links{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+nav a.nl{padding:4px 10px;border-radius:6px;color:var(--dim);font-size:12.5px;border:1px solid transparent;white-space:nowrap}
+nav a.nl:hover{color:var(--text);background:var(--panel)}
+nav a.nl.on{color:var(--violet);border-color:var(--line2);background:var(--panel)}
+@media(max-width:860px){
+  nav{flex-wrap:nowrap}
+  nav .burger{display:inline-block}
+  nav .links{display:none;flex-direction:column;align-items:stretch;width:100%;margin-top:8px}
+  nav.open .links{display:flex}
+  nav a.nl{white-space:normal;padding:7px 10px}
+}
+/* hero */
+header.hero{padding:48px 24px 36px;max-width:1080px;margin:0 auto}
+header.hero h1{font-size:30px;line-height:1.3;margin-bottom:10px}
+header.hero h1 em{color:var(--violet);font-style:normal}
+header.hero p.sub{color:var(--dim);max-width:780px}
+.thesis{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.thesis .pill{font-family:var(--mono);font-size:13px;padding:8px 16px;border-radius:999px;border:1px solid var(--line2);background:var(--panel)}
+.thesis .pill b{font-weight:700}
+.p1 b{color:var(--amber)} .p2 b{color:var(--violet)} .p3 b{color:var(--green)}
+/* layout */
+main{max-width:1080px;margin:0 auto;padding:0 24px 80px}
+section{margin-top:64px}
+section > h2{font-size:23px;margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+section > h2 .no{font-family:var(--mono);color:var(--violet);font-size:15px;border:1px solid var(--line2);border-radius:6px;padding:2px 8px}
+.lead{color:var(--dim);margin-bottom:20px;max-width:820px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+.tag{display:inline-block;font-size:11px;font-family:var(--mono);padding:2px 8px;border-radius:4px;margin-bottom:6px}
+.tag.amber{color:var(--amber);background:rgba(245,158,11,.1)}
+.tag.violet{color:var(--violet);background:rgba(167,139,250,.12)}
+.tag.cyan{color:var(--cyan);background:rgba(34,211,238,.1)}
+.tag.green{color:var(--green);background:rgba(52,211,153,.1)}
+.tag.red{color:var(--red);background:rgba(248,113,113,.1)}
+.tag.blue{color:var(--blue);background:rgba(96,165,250,.1)}
+/* belt animation */
+.beltWrap h4{margin-bottom:8px;font-size:14px}
+.beltWrap h4 .u{font-family:var(--mono);color:var(--dim);font-size:12px}
+.belt{position:relative;overflow:hidden;height:42px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);margin-bottom:6px;cursor:pointer}
+.belt .track{position:absolute;top:5px;left:0;display:flex;height:32px;will-change:transform}
+.blk{height:32px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;font-family:var(--mono);border-radius:4px;white-space:nowrap;overflow:hidden}
+.gap{flex:0 0 auto;height:32px}
+.syncm{flex:0 0 auto;height:32px;background:repeating-linear-gradient(45deg,var(--red) 0 4px,#7f1d1d 4px 8px);border-radius:3px}
+@keyframes beltL{from{transform:translateX(0)}to{transform:translateX(-240px)}}
+.belt .track{animation:beltL 4.5s linear infinite}
+.belt:hover .track,.belt.paused .track{animation-play-state:paused}
+.belt.paused{border-color:var(--violet)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--dim);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.utilbar{font-family:var(--mono);font-size:12px;margin-top:10px;color:var(--dim)}
+.utilbar b{color:var(--text)}
+.hint{font-size:11.5px;color:#55697e;margin-top:4px}
+/* cards */
+.mini{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}
+.mini h5{font-size:14px;margin-bottom:6px}
+.mini p{font-size:13px;color:var(--dim)}
+.mini:hover{border-color:var(--line2)}
+/* code block */
+.code{background:#0a1220;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:var(--mono);font-size:12.5px;line-height:1.75;overflow-x:auto;color:var(--code);white-space:pre}
+.code .k{color:var(--violet)} .code .s{color:var(--green)} .code .c{color:#5a6b7d} .code .f{color:var(--cyan)}
+.code .s.on{background:rgba(245,158,11,.18);border-radius:4px;padding:0 3px;outline:1px solid rgba(245,158,11,.4)}
+.pchip{display:inline-block;font-family:var(--mono);font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--line2);background:var(--panel2);color:var(--dim);cursor:pointer;margin:3px 4px 3px 0;transition:.15s}
+.pchip:hover{color:var(--text)}
+.pchip.on{color:var(--violet);border-color:var(--violet);background:rgba(167,139,250,.1)}
+/* §0 path lab */
+.pathlab{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.prow{position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;overflow:hidden}
+.plab{font-family:var(--mono);font-size:12px;min-width:86px;color:var(--dim)}
+.pnode{padding:4px 10px;border-radius:6px;border:1px solid var(--line2);font-family:var(--mono);font-size:11.5px}
+.pnode.g{border-color:var(--blue);color:var(--blue)} .pnode.s{border-color:var(--green);color:var(--green)}
+.pnode.r{border-color:var(--red);color:var(--red);background:rgba(248,113,113,.08)}
+.parr{color:var(--dim);font-family:var(--mono);font-size:12px}
+.pnote{flex-basis:100%;font-size:11.5px;color:var(--dim)}
+.pdot{position:absolute;top:18px;width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber);animation:travel 3.2s linear infinite}
+.pdot.v{background:var(--violet);box-shadow:0 0 8px var(--violet);animation-duration:2.2s}
+@keyframes travel{from{left:100px;opacity:0}12%{opacity:1}88%{opacity:1}to{left:calc(100% - 18px);opacity:0}}
+/* §0 group lab */
+.pendingRow{font-family:var(--mono);font-size:13px;color:var(--dim);margin:8px 0}
+.pendingRow b{color:var(--violet)}
+.groupsBar{display:flex;gap:8px;min-height:42px;flex-wrap:wrap;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.gchip{position:relative;overflow:hidden;width:54px;height:30px;border:1px solid var(--line2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;color:var(--text)}
+.gchip .gfill{position:absolute;left:0;top:0;bottom:0;background:rgba(167,139,250,.25)}
+.gchip.done{border-color:rgba(52,211,153,.5)} .gchip.done .gfill{background:rgba(52,211,153,.3)}
+.gchip span{position:relative;z-index:1}
+.gchip.done span{color:var(--green)}
+.glCtrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.glCtrl label{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.glCtrl input[type=range]{accent-color:var(--violet);width:110px}
+.glCtrl button{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px solid var(--line2);color:var(--text);border-radius:8px;padding:7px 12px;cursor:pointer}
+.glCtrl button:hover{border-color:var(--violet)}
+.glCtrl button:disabled{opacity:.4;cursor:default}
+/* §0 thread demo */
+.thrRow{display:flex;align-items:center;gap:10px;margin:8px 0;font-family:var(--mono);font-size:12px}
+.thrRow label{min-width:96px;color:var(--dim)}
+.thrTrack{flex:1;height:18px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.thrFill{height:100%;width:0%;background:var(--amber);transition:width .1s linear}
+.thrFill.ok{background:var(--green)}
+/* workorder */
+.workorder{border:1px dashed var(--line2);border-radius:10px;padding:14px;background:var(--panel2)}
+.workorder .woTitle{font-family:var(--mono);font-size:12px;color:var(--violet);margin-bottom:8px}
+.wf{display:flex;gap:10px;font-size:12.5px;padding:5px 8px;border-radius:6px;margin-bottom:3px;transition:.2s;border:1px solid transparent}
+.wf b{font-family:var(--mono);color:var(--dim);min-width:100px;font-weight:400}
+.wf.hl{border-color:var(--violet);background:rgba(167,139,250,.12)}
+.wf.hl b{color:var(--violet)}
+#paramDesc{font-size:13.5px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;min-height:64px;margin-top:12px}
+#paramDesc b{color:var(--violet)}
+/* gmem grid */
+.gmemBox{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:18px}
+.gmemGrid{position:relative;width:calc(8*38px);height:calc(6*38px);margin:0 auto;max-width:100%}
+.gcell{position:absolute;width:34px;height:34px;border-radius:4px;background:#16202e;border:1px solid #1b2736}
+.tileWin{position:absolute;width:calc(3*38px - 4px);height:calc(2*38px - 4px);border:2px solid var(--amber);border-radius:6px;background:rgba(245,158,11,.18);box-shadow:0 0 14px rgba(245,158,11,.35);transition:.25s;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--mono);color:var(--amber);font-weight:700}
+.coords{font-family:var(--mono);font-size:12px;color:var(--dim);text-align:center;margin-top:10px}
+.coords b{color:var(--amber)}
+.mvbtns{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.mvbtns button{font-family:var(--mono);background:var(--panel);border:1px solid var(--line2);color:var(--text);border-radius:6px;padding:4px 12px;cursor:pointer}
+.mvbtns button:hover{border-color:var(--amber)}
+/* mode cards */
+.modeCard{cursor:pointer;transition:.15s}
+.modeCard.sel{border-color:var(--violet);box-shadow:0 0 0 1px var(--violet)}
+.arrowRow{font-family:var(--mono);font-size:13px;display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap}
+.node{padding:5px 10px;border-radius:6px;border:1px solid var(--line2);font-size:12px}
+.node.g{border-color:var(--blue);color:var(--blue)} .node.s{border-color:var(--green);color:var(--green)}
+.arr{color:var(--dim)}
+/* multicast */
+.mgrid{display:grid;grid-template-columns:repeat(2,86px);gap:10px;justify-content:center;margin:12px 0}
+.cta{height:64px;border-radius:8px;border:2px solid var(--line2);background:var(--panel2);cursor:pointer;text-align:center;font-family:var(--mono);font-size:12px;padding-top:8px;transition:.2s;position:relative}
+.cta small{display:block;color:var(--dim);font-size:10px}
+.cta.me{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.2)}
+.cta.a{border-color:var(--amber);background:rgba(245,158,11,.12)}
+.cta.b{border-color:var(--cyan);background:rgba(34,211,238,.12)}
+.cta.ab{border-color:var(--violet);background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(34,211,238,.15))}
+.maskOut{font-family:var(--mono);font-size:13px;text-align:center;padding:10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);margin-top:6px}
+.maskOut .am{color:var(--amber)} .maskOut .bm{color:var(--cyan)}
+.bwBars{margin-top:14px}
+.bwRow{margin-bottom:10px}
+.bwRow label{font-size:12.5px;color:var(--dim);font-family:var(--mono)}
+.bwTrack{height:20px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:3px}
+.bwFill{height:100%;transition:width .6s;border-radius:5px;display:flex;align-items:center;padding-left:8px;font-size:11px;font-family:var(--mono);color:#08121c;font-weight:700;white-space:nowrap}
+/* mbarrier demo */
+.mbarDemo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.mbarDemo{grid-template-columns:1fr}}
+.byteTrack{height:26px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative;margin:12px 0}
+.byteFill{height:100%;width:0%;background:linear-gradient(90deg,var(--violet),var(--blue));transition:width .12s;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-family:var(--mono);font-size:11px;color:#fff}
+.mbarState{font-family:var(--mono);font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid var(--line2);text-align:center;margin-top:10px;transition:.3s}
+.mbarState.blocked{color:var(--red);border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.08)}
+.mbarState.pass{color:var(--green);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.1)}
+button.act{font-family:var(--mono);font-size:13px;background:var(--panel);border:1px solid var(--line2);color:var(--text);border-radius:8px;padding:8px 16px;cursor:pointer;transition:.15s}
+button.act:hover{border-color:var(--violet);color:var(--violet)}
+button.act:disabled{opacity:.4;cursor:default}
+/* pipeline sim */
+.simCtrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.simCtrl label{font-size:12px;color:var(--dim);font-family:var(--mono)}
+.simCtrl select{accent-color:var(--violet);background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:6px;padding:4px 8px;font-family:var(--mono)}
+.simCtrl button{background:var(--panel);border:1px solid var(--line2);color:var(--text);border-radius:8px;padding:6px 14px;cursor:pointer;font-family:var(--mono);font-size:13px}
+.simCtrl button:hover{border-color:var(--violet)}
+.simCtrl button.primary{border-color:var(--violet);color:var(--violet)}
+.simEst{font-family:var(--mono);font-size:12px;color:var(--dim);margin-bottom:12px}
+.simEst b{color:var(--violet)}
+.kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--dim)}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.ro{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:12.5px}
+.ro .t{font-size:11px;color:var(--dim);margin-bottom:4px}
+.ro .v{font-size:14px}
+.ro .v.amber{color:var(--amber)} .ro .v.cyan{color:var(--cyan)} .ro .v.violet{color:var(--violet)}
+.bufRing{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.bufBox{width:120px;height:74px;border:2px solid var(--line2);border-radius:10px;background:var(--panel2);position:relative;overflow:hidden;transition:border-color .25s;padding:6px 8px;font-family:var(--mono);font-size:11px}
+.bufBox .bn{color:var(--dim)}
+.bufBox .bs{font-size:12px;font-weight:700;margin-top:2px}
+.bufBox .fillbar{position:absolute;bottom:0;left:0;height:5px;width:0%;background:var(--violet);transition:width .2s}
+.bufBox.free{border-color:#2a3a4e} .bufBox.free .bs{color:var(--dim)}
+.bufBox.filling{border-color:var(--violet)} .bufBox.filling .bs{color:var(--violet)}
+.bufBox.ready{border-color:var(--green)} .bufBox.ready .bs{color:var(--green)}
+.bufBox.busy{border-color:var(--cyan)} .bufBox.busy .bs{color:var(--cyan)}
+.ganttWrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.grow{display:flex;align-items:center;height:24px;border-bottom:1px solid #131c28}
+.glabel{position:sticky;left:0;z-index:3;flex:0 0 108px;font-family:var(--mono);font-size:10.5px;color:var(--dim);background:var(--panel2);height:100%;display:flex;align-items:center;padding-left:8px;border-right:1px solid var(--line)}
+.gcells{display:flex}
+.gc{flex:0 0 30px;height:100%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9.5px;border-right:1px solid #101822;color:var(--dim)}
+.gc.tnum{font-size:9px;color:#55697e}
+.gc.i{background:rgba(245,158,11,.55);color:#161006;font-weight:700}
+.gc.b{background:rgba(248,113,113,.22);color:var(--red);border-left:2px solid var(--red)}
+.gc.d{color:#3a4c60}
+.gc.m{background:rgba(34,211,238,.45);color:#04222a;font-weight:700}
+.gc.w{color:#3f7f8f}
+.gc.r{background:rgba(52,211,153,.35);color:#03271b;font-weight:700}
+.gc.sy{background:repeating-linear-gradient(45deg,rgba(248,113,113,.28) 0 3px,transparent 3px 6px);color:var(--red);font-weight:700}
+.gc.f-free{background:#131c28}
+.gc.f-filling{background:rgba(167,139,250,.45)}
+.gc.f-ready{background:rgba(52,211,153,.6)}
+.gc.f-busy{background:rgba(34,211,238,.55)}
+.gcap{font-size:11.5px;color:#55697e;margin-top:6px;font-family:var(--mono)}
+.logbox{background:#0a1220;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:11.5px;max-height:170px;overflow-y:auto;line-height:1.9}
+.logbox .ev-tma{color:var(--violet)} .logbox .ev-arrive{color:var(--green)} .logbox .ev-mma{color:var(--cyan)} .logbox .ev-block{color:var(--red)} .logbox .ev-rel{color:var(--green)}
+.statline{font-family:var(--mono);font-size:12.5px;color:var(--dim);margin-top:12px}
+.statline b{color:var(--green)}
+.doneBanner{display:none;margin-top:12px;padding:10px 14px;border-radius:8px;border:1px solid rgba(52,211,153,.4);background:rgba(52,211,153,.08);color:var(--green);font-family:var(--mono);font-size:13px}
+/* warpspec */
+.warpList{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.warpRow{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;transition:.15s}
+.warpRow:hover{border-color:var(--line2)}
+.warpRow.lock{border-color:var(--violet);background:rgba(167,139,250,.06)}
+.warpRow .wn{font-family:var(--mono);font-size:12px;color:var(--dim);min-width:80px}
+.warpRow .role{font-size:12px;font-weight:600;min-width:120px}
+.warpRow .role.mma{color:var(--cyan)} .warpRow .role.dma{color:var(--amber)} .warpRow .role.mix{color:var(--dim)}
+.regbar{flex:1;height:16px;background:#0a1220;border-radius:5px;overflow:hidden;border:1px solid var(--line);min-width:80px}
+.regfill{height:100%;transition:width .6s;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-family:var(--mono);font-size:10px;color:#04121c;font-weight:700}
+.regfill.c{background:var(--cyan)} .regfill.a{background:var(--amber)} .regfill.g{background:var(--dim)}
+.regn{font-family:var(--mono);font-size:11px;color:var(--dim);min-width:110px;text-align:right}
+.code .hlLine{display:block;border-radius:4px;transition:.2s;border:1px solid transparent}
+.code .hlLine.on{background:rgba(34,211,238,.1);border-color:rgba(34,211,238,.35)}
+.code .hlLine.on2{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35)}
+/* epilogue */
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0}
+.stp{padding:7px 12px;border:1px solid var(--line2);border-radius:999px;font-family:var(--mono);font-size:12px;cursor:pointer;color:var(--dim);transition:.15s}
+.stp:hover{color:var(--text)}
+.stp.on{color:var(--violet);border-color:var(--violet);background:rgba(167,139,250,.1)}
+.stepDetail{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13.5px;min-height:80px}
+.stepDetail b{color:var(--violet)}
+.pathCmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media(max-width:860px){.pathCmp{grid-template-columns:1fr}}
+.pathBox{border-radius:10px;padding:12px;font-size:12.5px}
+.pathBox.bad{border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.06)}
+.pathBox.good{border:1px solid rgba(52,211,153,.4);background:rgba(52,211,153,.06)}
+.pathBox .pit{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(248,113,113,.3);color:var(--dim);font-size:12px}
+.callout{border:1px solid rgba(245,158,11,.4);background:rgba(245,158,11,.07);border-radius:10px;padding:12px 14px;font-size:13px;margin-top:12px}
+.callout b{color:var(--amber)}
+/* api table */
+.apiFilter{width:100%;max-width:420px;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);padding:8px 12px;font-family:var(--mono);font-size:13px;margin-bottom:12px}
+table.api{width:100%;border-collapse:collapse;font-size:12.5px}
+table.api th{text-align:left;color:var(--dim);font-weight:400;border-bottom:1px solid var(--line2);padding:7px 10px;font-family:var(--mono);font-size:11.5px}
+table.api td{padding:7px 10px;border-bottom:1px solid #131c28}
+table.api td.mono{font-family:var(--mono);font-size:11.5px;color:var(--cyan)}
+table.api tr:hover td{background:rgba(167,139,250,.05)}
+.footnote{font-size:12px;color:#55697e;margin-top:10px}
+/* quiz */
+details.q{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:10px}
+details.q summary{cursor:pointer;font-weight:600;font-size:14px}
+details.q[open] summary{color:var(--violet)}
+details.q p{margin-top:10px;color:var(--dim);font-size:13.5px}
+details.q p b{color:var(--text)}
+.recap ol{margin-left:22px;color:var(--dim)}
+.recap li{margin-bottom:6px}
+.recap li b{color:var(--text)}
+footer{text-align:center;color:#55697e;font-size:12px;padding:30px;font-family:var(--mono)}
+</style>
+</head>
+<body>
+
+<nav id="topnav">
+  <span class="brand">TMA·MAP</span>
+  <button class="burger" id="navBurger" aria-expanded="false" aria-label="展开导航">☰ 目录</button>
+  <div class="links">
+    <a class="nl" href="#s0">⓪ cp.async 前置</a>
+    <a class="nl" href="#s1">① 问题链路</a>
+    <a class="nl" href="#s2">② Descriptor</a>
+    <a class="nl" href="#s3">③ 三类模式</a>
+    <a class="nl" href="#s4">④ mbarrier</a>
+    <a class="nl" href="#s5">⑤ Pipeline模拟器</a>
+    <a class="nl" href="#s6">⑥ WarpSpec</a>
+    <a class="nl" href="#s7">⑦ Epilogue</a>
+    <a class="nl" href="#s8">⑧ API速查</a>
+    <a class="nl" href="#s9">⑨ 回顾</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1>TMA 不是一个更快的 Load 指令，<br>而是一套<em>硬件级异步 bulk-copy 系统</em></h1>
+  <p class="sub">互动式梳理 CuTe DSL 06 篇：cp.async 手写多级流水（前置）→ TMA 解决什么问题 → Descriptor 工单 → 三类搬运模式 → mbarrier 字节计数 → Pipeline 状态机 → Warp Specialization → Epilogue。点击、拖动、单步执行每一个链路。</p>
+  <div class="thesis">
+    <span class="pill p1"><b>cp.async</b> 多线程各自搬（SM80）</span>
+    <span class="pill p2"><b>1 个线程</b> 发 1 条 TMA 指令</span>
+    <span class="pill p3"><b>自动 arrive mbarrier</b> 通知完成</span>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ 0 cp.async 前置 ============ -->
+<section id="s0">
+  <h2><span class="no">00</span>前置 · cp.async —— 手写多级流水的基石（SM80）</h2>
+  <p class="lead">SM80 引入 <code>cp.async</code>：把 <code>LDG+STS</code> 合二为一，数据从 GMEM <b>直通</b> SMEM、不经过寄存器中转，配合 <code>commit_group / wait_group</code> 软件组计数实现多级流水。SM90+ 有 TMA 后生产级 Mainloop 优先用 TMA，但 cp.async 仍是<b>不规则形状、Epilogue、小批量搬运</b>的利器——先理解它，才能看清 TMA 砍掉了哪些开销。</p>
+
+  <div class="panel">
+    <h4 style="font-size:15px">数据通路对比：寄存器去哪儿了</h4>
+    <div class="pathlab">
+      <div class="prow" role="img" aria-label="LDG加STS路径：GMEM经L2到寄存器堆再到SMEM，需两次指令且阻塞">
+        <span class="pdot" aria-hidden="true"></span>
+        <span class="plab">LDG + STS</span>
+        <span class="pnode g">GMEM</span><span class="parr">→</span><span class="pnode">L2</span><span class="parr">→</span><span class="pnode r">寄存器堆 R0</span><span class="parr">→</span><span class="pnode s">SMEM</span>
+        <span class="pnote">LDG 阻塞等数据返回 → 中间寄存器暂存（污染寄存器堆）→ 再发 STS 写 SMEM。2N 条指令、2 次同步。</span>
+      </div>
+      <div class="prow" role="img" aria-label="cp.async路径：GMEM经L2直通SMEM，绕过寄存器">
+        <span class="pdot v" aria-hidden="true"></span>
+        <span class="plab">cp.async</span>
+        <span class="pnode g">GMEM</span><span class="parr">→</span><span class="pnode">L2</span><span class="parr">→</span><span class="pnode s">SMEM</span>
+        <span class="pnote" style="color:var(--green)">L1/TEX 单元内部的物理直通通路：<b style="color:var(--green)">零寄存器占用</b>，异步发射后线程即离开。对 FA 这类寄存器吃紧的场景至关重要。</span>
+      </div>
+    </div>
+    <div class="grid3" style="margin-top:12px">
+      <div class="mini"><span class="tag red">痛点一 · 指令开销</span><h5>2N 条 → N 条</h5><p>128 线程各发 LDG+STS 数百条；cp.async 合并为一条异步指令。</p></div>
+      <div class="mini"><span class="tag red">痛点二 · 阻塞</span><h5>同步式 → 异步式</h5><p>LDG 必须等数据到寄存器；cp.async 发完即走，去干别的。</p></div>
+      <div class="mini"><span class="tag amber">遗留 · 同步</span><h5>组级软同步</h5><p>仍需 <code>commit_group + wait_group + sync_threads</code>——TMA 用 mbarrier 把这些全免了。</p></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h4 style="font-size:15px">🎮 commit_group / wait_group 组计数实验台</h4>
+      <p style="font-size:12.5px;color:var(--dim)">cp.async 没有 mbarrier 字节计数，靠<b style="color:var(--text)">组提交计数</b>：commit 把未完成的 cp.async 打成"组"（书签）；<code>wait_group(N)</code> 阻塞到未完成组 ≤ N。每组约 2.4 秒硬件完成。手动玩，或一键演示 3 级流水。</p>
+      <div class="pendingRow">未完成组 = <b id="glPending">0</b> ｜ 已完成组 = <b id="glDone">0</b>（wait_group 只认"未完成组数"）</div>
+      <div class="groupsBar" id="groupsBar" role="img" aria-label="组队列可视化"></div>
+      <div class="glCtrl">
+        <button id="glCommit">cp.async ×N + commit_group()</button>
+        <label>wait_group(N) N=<span id="glNv">2</span></label><input type="range" id="glN" min="0" max="4" value="2" aria-label="wait group 参数 N">
+        <button id="glWait">wait_group(N)</button>
+        <button id="glDemo">▶ 演示：3 级流水</button>
+        <button id="glReset">↺ 重置</button>
+      </div>
+      <div class="mbarState" id="glState" aria-live="polite">空闲</div>
+      <div class="logbox" id="glLog" style="margin-top:10px"><span style="color:#55697e">// 事件日志…</span></div>
+    </div>
+    <div class="panel">
+      <h4 style="font-size:15px">CuTe DSL API 与主循环骨架</h4>
+      <div class="code" style="font-size:11.5px"><span class="c"># ① 构造异步 CopyAtom（cp_async=True）</span>
+op = cute.nvgpu.<span class="f">CopyUniversalOp</span>(cp_async=<span class="k">True</span>)
+g2s_atom = cute.<span class="f">make_copy_atom</span>(op, dtype,
+                               num_bits_per_copy=<span class="s">128</span>)  <span class="c"># 128-bit → cp.async.cg 最高效</span>
+<span class="c"># ② SMEM 加 stage 维度： → (BM, BK, num_stages)</span>
+num_stages = 3
+sA_layout = cute.<span class="f">make_layout</span>((BM, BK, num_stages))
+sA = smem_allocator.<span class="f">allocate_tensor</span>(dtype, sA_layout)
+<span class="c"># ③ 组同步三件套</span>
+cute.arch.<span class="f">cp_async_commit_group</span>()     <span class="c"># 攒组（书签）</span>
+cute.arch.<span class="f">cp_async_wait_group</span>(N)        <span class="c"># 等未完成组 ≤ N</span>
+cute.arch.<span class="f">sync_threads</span>()               <span class="c"># CTA 级硬同步（必需！）</span></div>
+      <div class="code" style="font-size:11.5px;margin-top:10px"><span class="c"># Prolog：预发 num_stages-1 块</span>
+<span class="k">for</span> k <span class="k">in</span> range(num_stages - 1):
+    cute.<span class="f">copy</span>(tiled_copy_A, tAgA[..., k], sA[..., k % num_stages])
+    cute.arch.<span class="f">cp_async_commit_group</span>()
+<span class="c"># Main loop：边搬边算</span>
+<span class="k">for</span> k <span class="k">in</span> range(k_tile_count):
+    stage = k % num_stages
+    <span class="k">if</span> k + num_stages - 1 &lt; k_tile_count:      <span class="c"># 预取第 k+S-1 块</span>
+        cute.<span class="f">copy</span>(tiled_copy_A, tAgA[..., k + num_stages - 1], sA[..., stage])
+        cute.arch.<span class="f">cp_async_commit_group</span>()
+    cute.arch.<span class="f">cp_async_wait_group</span>(num_stages - 1) <span class="c"># 最老组必已完成</span>
+    cute.arch.<span class="f">sync_threads</span>()                    <span class="c"># 各线程各自搬 → CTA 硬同步</span>
+    cute.<span class="f">copy</span>(s2r_atom, sA[stage], tCrA)         <span class="c"># SMEM → 寄存器</span>
+    cute.<span class="f">gemm</span>(tiled_mma, tCrC, tCrA, tCrB, tCrC)
+cute.arch.<span class="f">cp_async_wait_group</span>(0)              <span class="c"># 尾部清空</span></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h4 style="font-size:15px">🎮 为什么 wait_group 之后必须 sync_threads</h4>
+      <p style="font-size:13px;color:var(--dim)">cp.async 是<b style="color:var(--text)">每个线程各自搬各自的一小块</b>。<code>wait_group</code> 只等"本线程"发出的组——线程 0 通过了，不代表线程 127 搬完了！（这正是练习 3：删掉 sync 后结果错乱的原因。）</p>
+      <div class="thrRow"><label>线程 0 的搬运</label><div class="thrTrack"><div class="thrFill" id="sdT0" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="线程 0 的 cp.async 搬运进度"></div></div></div>
+      <div class="thrRow"><label>线程 127 的搬运</label><div class="thrTrack"><div class="thrFill" id="sdT127" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="线程 127 的 cp.async 搬运进度"></div></div></div>
+      <div class="mbarState" id="sdState" aria-live="polite">—</div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+        <button class="act" id="sdOk">运行（保留 sync_threads）</button>
+        <button class="act" id="sdBad">运行（删掉 sync_threads）</button>
+      </div>
+      <p style="font-size:12.5px;margin-top:10px" id="sdRes"></p>
+    </div>
+    <div class="panel">
+      <h4 style="font-size:15px">cp.async vs TMA：手写流水 vs 硬件托管</h4>
+      <table class="api">
+        <thead><tr><th>维度</th><th>cp.async + wait_group</th><th>TMA + mbarrier</th></tr></thead>
+        <tbody>
+          <tr><td class="mono" style="color:var(--dim)">线程占用</td><td>128 线程各自发指令</td><td>1 线程发指令，其余去算</td></tr>
+          <tr><td class="mono" style="color:var(--dim)">同步粒度</td><td>组计数（只数几个组完成）</td><td>字节计数（精确到字节数）</td></tr>
+          <tr><td class="mono" style="color:var(--dim)">流水线控制</td><td>程序员手写 commit/wait</td><td>PipelineTmaAsync 自动管理</td></tr>
+          <tr><td class="mono" style="color:var(--dim)">Warp Spec 友好度</td><td>差（大家都要发指令，无法解耦）</td><td>极好（DMA warp 专职发指令）</td></tr>
+          <tr><td class="mono" style="color:var(--dim)">CTA 级 sync</td><td style="color:var(--red)">必须 sync_threads</td><td style="color:var(--green)">不需要</td></tr>
+          <tr><td class="mono" style="color:var(--dim)">适用场景</td><td>规则形状、Epilogue、非 TMA 场景</td><td>生产级大块 GEMM Mainloop</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><b>关键差异：sync_threads 的存在</b><br>wait_group 返回只代表<b>本线程</b>的搬运完成，必须 bar.sync 做一次 CTA 级硬同步才能保证全 CTA 数据就位——这是 cp.async 无法彻底解耦计算与访存的根本原因。TMA 单线程 issue、硬件保证整块搬完才 arrive mbarrier，所以 <code>consumer_wait</code> 后<b>不需要</b> sync_threads。<br><span style="color:var(--dim);font-size:12px">底层细节：commit_group 不是 PTX 指令，而是编译器内置函数，翻译为对 MIO 状态寄存器的标记——在硬件异步操作队列里打"书签"。</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h4 style="font-size:15px">本篇练习（cp.async 部分）</h4>
+    <ol style="margin-left:22px;color:var(--dim);font-size:13px">
+      <li>跑通基线：本地跑 <code>ampere/tensorop_gemm.py</code>，观察多级流水结构。</li>
+      <li>改 Stage 数：num_stages 2→3/4，观察 SMEM 容量溢出报错与性能波动。</li>
+      <li>删去 sync_threads：用上面的演示预演，再在真机上验证结果错乱。</li>
+      <li>API 练习：照骨架手写一个基于 cp.async 的 G2S kernel。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 1 问题链路 ============ -->
+<section id="s1">
+  <h2><span class="no">01</span>为什么要 TMA —— 访存链路对比</h2>
+  <p class="lead">朴素版与 TMA 版的计算侧完全相同（SMEM → ldmatrix → Register → mma.sync），区别只在 <b>GMEM → SMEM</b> 这一步。cp.async 的手写流水（commit/wait_group）已在第⓪节展开；这里看它与朴素 LDG、与 TMA 的整体差距。传送带是<b>稳态时间轴</b>（横向 = 时间）：</p>
+
+  <div class="grid2">
+    <div class="panel beltWrap">
+      <h4>🐢 朴素版 <span class="u">LDG / cp.async</span></h4>
+      <div style="font-size:12px;color:var(--dim);font-family:var(--mono);margin-bottom:4px">GMEM→SMEM 轨道（128 线程各搬一小块）</div>
+      <div class="belt" role="img" aria-label="朴素版传送带动画：LDG搬运后接bar.sync硬停，MMA轨道大量空转"><div class="track" id="beltNaiveMem"></div></div>
+      <div style="font-size:12px;color:var(--dim);font-family:var(--mono);margin:8px 0 4px">Tensor Core 轨道</div>
+      <div class="belt" role="img" aria-label="朴素版计算轨道：等待后短暂MMA"><div class="track" id="beltNaiveCmp"></div></div>
+      <div class="legend"><span><i style="background:var(--amber)"></i>LDG×128 搬运</span><span><i style="background:repeating-linear-gradient(45deg,var(--red) 0 4px,#7f1d1d 4px 8px)"></i>bar.sync / wait_group+sync 全线程硬停</span><span><i style="background:var(--cyan)"></i>MMA</span></div>
+      <div class="utilbar">Tensor Core 占空比 ≈ <b style="color:var(--red)">50%</b>（搬数据时完全空转，还叠加 CTA 级硬同步）</div>
+      <div class="hint">💡 鼠标悬停或点击传送带可暂停细看</div>
+    </div>
+    <div class="panel beltWrap">
+      <h4>🚀 TMA 版 <span class="u">单线程 issue + 硬件引擎</span></h4>
+      <div style="font-size:12px;color:var(--dim);font-family:var(--mono);margin-bottom:4px">GMEM→SMEM 轨道（TMA 引擎后台搬运）</div>
+      <div class="belt" role="img" aria-label="TMA版传送带动画：TMA引擎持续搬运"><div class="track" id="beltTmaMem"></div></div>
+      <div style="font-size:12px;color:var(--dim);font-family:var(--mono);margin:8px 0 4px">Tensor Core 轨道</div>
+      <div class="belt" role="img" aria-label="TMA版计算轨道：MMA持续满载"><div class="track" id="beltTmaCmp"></div></div>
+      <div class="legend"><span><i style="background:var(--violet)"></i>TMA 引擎搬运 buf<sub>k+1</sub></span><span><i style="background:var(--cyan)"></i>MMA 计算 buf<sub>k</sub></span><span>← 两轨稳态重叠</span></div>
+      <div class="utilbar">Tensor Core 占空比 ≈ <b style="color:var(--green)">94%</b>（搬运 buf<sub>k+1</sub> 与计算 buf<sub>k</sub> 并行，无需 CTA 级 barrier）</div>
+      <div class="hint">💡 鼠标悬停或点击传送带可暂停细看</div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="mini"><span class="tag red">困境一 · 指令开销</span><h5>数百条指令</h5><p>128 线程 × 多条 LDG/STS，占用 SM 的 issue slot，挤压 MMA 指令发射。TMA：<b style="color:var(--text)">1 条</b>。</p></div>
+    <div class="mini"><span class="tag red">困境二 · 地址发散</span><h5>非合并访存</h5><p>线程布局稍不 coalesced，L2 带宽利用率骤降（最差 1/32）。TMA：硬件保证最优访问模式。</p></div>
+    <div class="mini"><span class="tag red">困境三 · 同步开销</span><h5>CTA 级硬停</h5><p>cp.async 的 wait_group 只是线程级等待，跨线程仍要 bar.sync。TMA：硬件搬完自动 arrive mbarrier。</p></div>
+  </div>
+  <p class="lead" style="margin-top:14px;font-size:13.5px">💡 即使手写 <code>cp.async</code>，也只是把 LDG+STS 合并成一条异步指令——本质仍是"128 个线程各搬各的"，<b>指令数↓ 但多线程争抢带宽的本质没变</b>。破局思路是把搬运全权移交独立硬件引擎。</p>
+</section>
+
+<!-- ============ 2 Descriptor ============ -->
+<section id="s2">
+  <h2><span class="no">02</span>TMA Descriptor —— 给硬件引擎的"搬运工单"</h2>
+  <p class="lead">LDG 只需要一个地址；TMA 引擎需要<b>整张张量的元信息</b>才能自主导航。点击下方参数芯片，看它填充工单的哪些字段（代码行会同步高亮）：</p>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="code"><span class="c"># CuTe DSL：Descriptor 构造 + CopyAtom 合二为一</span>
+tma_atom_a, tma_tensor_a = <span class="f">cute.nvgpu.cpasync.make_tiled_tma_atom</span>(
+    <span class="s" id="codeP1">① tma_op</span>,         <span class="c"># 搬运方向</span>
+    <span class="s" id="codeP2">② mA</span>,               <span class="c"># 整张 gmem 张量（全局地图）</span>
+    <span class="s" id="codeP3">③ smem_layout</span>,      <span class="c"># SMEM 目的布局（含 swizzle）</span>
+    <span class="s" id="codeP4">④ cta_tiler</span>,        <span class="c"># 单次块形状 (BM, BK)</span>
+    <span class="s" id="codeP5">⑤ num_multicast</span>,    <span class="c"># 多播目标 CTA 数</span>
+)</div>
+      <div style="margin-top:12px">
+        <span class="pchip on" data-p="op" tabindex="0" role="button">① tma_op</span><span class="pchip" data-p="A" tabindex="0" role="button">② mA（整张 gmem 张量）</span><span class="pchip" data-p="smem" tabindex="0" role="button">③ smem_layout</span><span class="pchip" data-p="tiler" tabindex="0" role="button">④ cta_tiler</span><span class="pchip" data-p="mcast" tabindex="0" role="button">⑤ num_multicast</span>
+      </div>
+      <div id="paramDesc" aria-live="polite"></div>
+      <div class="code" style="margin-top:12px"><span class="c"># 返回值</span>
+<span class="k">tma_atom_a</span>    <span class="c"># CopyAtom：封装 TMA 指令硬件语义</span>
+<span class="k">tma_tensor_a</span>  <span class="c"># 绑定 Descriptor 的逻辑 gmem 视图（≠原始 mA！）</span>
+<span class="c"># 后续 local_tile / 坐标索引必须基于 tma_tensor_a：</span>
+<span class="c"># 坐标要映射进 Descriptor 的维度映射表，硬件才知道物理地址</span></div>
+    </div>
+    <div>
+      <div class="workorder panel" style="padding:14px">
+        <div class="woTitle">┌──────── TMA Descriptor（工单）────────</div>
+        <div class="wf" data-f="dir"><b>搬运方向:</b><span>G2S / S2G / Multicast</span></div>
+        <div class="wf" data-f="A"><b>张量维度:</b><span>3D (M, K, L)</span></div>
+        <div class="wf" data-f="A"><b>各维大小:</b><span>(4096, 4096, 1)</span></div>
+        <div class="wf" data-f="A"><b>各维 stride:</b><span>(1, 4096, 16777216) 元素</span></div>
+        <div class="wf" data-f="A"><b>数据类型:</b><span>Float16 (2 bytes)</span></div>
+        <div class="wf" data-f="smem"><b>swizzle 模式:</b><span>128B XOR</span></div>
+        <div class="wf" data-f="smem"><b>smem 布局:</b><span>(64,64):(1,64) col-major</span></div>
+        <div class="wf" data-f="tiler"><b>单次块大小:</b><span>(BM, BK) = (64, 64)</span></div>
+        <div class="wf" data-f="mcast"><b>多播目标数:</b><span>1（单播）/ N（多播）</span></div>
+        <div class="woTitle" style="margin-top:8px">└──────────────────────────────────────┘</div>
+      </div>
+      <div class="panel">
+        <div style="font-size:13px;color:var(--dim);margin-bottom:6px">🎮 <b style="color:var(--text)">为什么必须传"整张张量"？</b> 工单是硬件的<b style="color:var(--violet)">全局地图</b>——软件只给一个 (tile_m, tile_k) 坐标，引擎自己反推物理地址、做越界检查和 swizzle 变换。试着移动取数窗口：</div>
+        <div class="gmemBox">
+          <div class="gmemGrid" id="gmemGrid">
+            <div class="tileWin" id="tileWin">CTA tile</div>
+          </div>
+          <div class="coords">软件输入坐标：<b id="coordOut">(m=0, k=0)</b> ← TMA 引擎自动导航到 gmem 对应区域</div>
+          <div class="mvbtns">
+            <button data-dx="-1" aria-label="m 减一">◀ m</button><button data-dx="1" aria-label="m 加一">m ▶</button>
+            <button data-dy="-1" aria-label="k 减一">▲ k</button><button data-dy="1" aria-label="k 加一">k ▼</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 三类模式 ============ -->
+<section id="s3">
+  <h2><span class="no">03</span>三类搬运模式 + Multicast 交互</h2>
+  <p class="lead">三种 Op 对应三条 PTX 指令（<code>cp.async.bulk.tensor.*</code>），底层都是同一个 TMA 引擎。点击卡片查看链路：</p>
+
+  <div class="grid3" id="modeCards">
+    <div class="mini modeCard sel" data-m="g2s" tabindex="0" role="button"><span class="tag blue">G2S · 最常用</span><h5>CopyBulkTensorTileG2SOp</h5>
+      <div class="arrowRow"><span class="node g">GMEM</span><span class="arr">──▶</span><span class="node s">本 CTA SMEM</span></div>
+      <p id="md-g2s">Mainloop 加载 A/B tile。mbarrier <b style="color:var(--green)">字节计数</b>通知：搬完 8KB 自动 arrive。</p></div>
+    <div class="mini modeCard" data-m="s2g" tabindex="0" role="button"><span class="tag green">S2G · Epilogue</span><h5>CopyBulkTensorTileS2GOp</h5>
+      <div class="arrowRow"><span class="node s">本 CTA SMEM</span><span class="arr">──▶</span><span class="node g">GMEM</span></div>
+      <p id="md-s2g">结果写回。smem_layout 描述的是<b style="color:var(--text)">源</b>（G2S 描述的是目的）。通知走<b style="color:var(--cyan)">提交计数</b>（PipelineTmaStore）。</p></div>
+    <div class="mini modeCard" data-m="mcast" tabindex="0" role="button"><span class="tag violet">Multicast · Cluster</span><h5>CopyBulkTensorTileG2SMulticastOp</h5>
+      <div class="arrowRow"><span class="node g">GMEM</span><span class="arr">──▶</span><span class="node s">N 个 CTA SMEM</span></div>
+      <p id="md-mcast">一搬多收：A 沿 N 多播、B 沿 M 多播（同一个 A tile 被不同 N 列的 CTA 重复使用）。特有参数 <code>num_multicast</code> + <code>mcast_mask</code>。</p></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h4 style="font-size:15px">🎮 Multicast 掩码计算器 <span style="font-size:12px;color:var(--dim)">cluster_shape=(2,2,1) · 点击任意 CTA</span></h4>
+      <div style="font-size:12.5px;color:var(--dim)">横轴 = M tile，纵轴 = N tile。同一<b style="color:var(--amber)">列</b>（同 m）共享同一份 A tile → A 多播组；同一<b style="color:var(--cyan)">行</b>（同 n）共享 B tile → B 多播组。</div>
+      <div class="mgrid" id="mgrid"></div>
+      <div class="maskOut" id="maskOut" aria-live="polite"></div>
+    </div>
+    <div class="panel">
+      <h4 style="font-size:15px">带宽收益</h4>
+      <label style="font-size:13px;cursor:pointer"><input type="checkbox" id="mcastOn" style="accent-color:var(--violet)"> 启用 Multicast（勾选 / 取消）</label>
+      <div class="bwBars">
+        <div class="bwRow"><label>GMEM 读取量（4 个 CTA 各需 A、B tile）</label>
+          <div class="bwTrack"><div class="bwFill" id="bwFill" style="background:var(--blue)" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="8" aria-label="GMEM 读取量，单位为 tile 份"></div></div></div>
+        <div style="font-size:13px;color:var(--dim)" id="bwText"></div>
+      </div>
+      <div class="code" style="margin-top:12px"><span class="c"># mask 是位掩码：bit i = 1 → CTA i 接收</span>
+cute.<span class="f">copy</span>(tma_atom_a, src, dst,
+    tma_bar_ptr=...,
+    mcast_mask=a_mcast_mask)  <span class="c"># 通常由 make_layout_image_mask 自动算出</span></div>
+      <p style="font-size:12.5px;color:var(--dim);margin-top:8px">不做 multicast：每个 CTA 各自加载 → 4×(A+B)；做了：每个 A tile 只加载 1 次同时写进 2 个 CTA 的 SMEM → <b style="color:var(--green)">2A+2B，省 50%</b>。Cluster 越大省得越多。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 mbarrier ============ -->
+<section id="s4">
+  <h2><span class="no">04</span>mbarrier —— 为什么必须用"字节计数"</h2>
+  <p class="lead">TMA 是<b>单线程 issue、硬件后台完成</b>的：发指令的线程早就"到达"了，但数据还在路上。传统 bar.sync 数"到达次数"会放行过早；cp.async 的组计数也只保证本线程（见第⓪节）。点击按钮亲身体验两种机制的区别（tile = 64×64 fp16 = <code class="mono">tx_count = 8192B</code>）：</p>
+
+  <div class="mbarDemo">
+    <div class="panel">
+      <h4 style="font-size:15px;color:var(--red)">❌ 用 bar.sync（到达计数）</h4>
+      <p style="font-size:13px;color:var(--dim)">线程发完 TMA 指令立刻"到达"屏障 —— 但 TMA 引擎还在搬！</p>
+      <div class="byteTrack"><div class="byteFill" id="badFill" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="错误示范：数据实际搬运进度百分比"></div></div>
+      <div class="mbarState blocked" id="badState" aria-live="polite">consumer 已通过 barrier，开始读 SMEM…</div>
+      <div style="text-align:center;margin-top:12px"><button class="act" id="btnBad">发起 TMA（错误示范）</button></div>
+      <p style="font-size:12.5px;color:var(--red);margin-top:10px" id="badResult">⚠️ 结果：读到未完成的数据。</p>
+    </div>
+    <div class="panel">
+      <h4 style="font-size:15px;color:var(--green)">✅ 用 mbarrier（事务字节计数）</h4>
+      <p style="font-size:13px;color:var(--dim)">软件预设 <code class="mono">tx_count=8192</code>；TMA 引擎每写完一段自动 arrive 并携带字节数。</p>
+      <div class="byteTrack"><div class="byteFill" id="goodFill" role="progressbar" aria-valuemin="0" aria-valuemax="8192" aria-valuenow="0" aria-label="mbarrier 字节计数进度，单位字节"><span id="goodBytes">0B</span></div></div>
+      <div class="mbarState blocked" id="goodState" aria-live="polite">consumer_wait 阻塞中…（等待字节计数达标）</div>
+      <div style="text-align:center;margin-top:12px"><button class="act" id="btnGood">发起 TMA（mbarrier）</button></div>
+      <p style="font-size:12.5px;color:var(--dim);margin-top:10px">累计字节 ≥ tx_count 才放行 → <b style="color:var(--green)">数据必然完整</b>。这就是 05 篇 "consumer_wait 等的是 tx_count 而非到达次数" 的底层原因。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 Pipeline 模拟器 ============ -->
+<section id="s5">
+  <h2><span class="no">05</span>Pipeline 状态机模拟器 <span style="font-size:13px;color:var(--dim)">（练习 2 互动版 · 双模式）</span></h2>
+  <p class="lead">把流水线完整跑起来，<b>单步执行</b>观察每一步。切换<b>TMA 模式</b>（acquire → issue → arrive → wait → MMA → release）与<b>cp.async 模式</b>（issue → commit → wait_group → <span style="color:var(--red)">bar.sync</span> → MMA），直观对比后者每个 tile 多出的 1 个 bar.sync tick。</p>
+
+  <div class="panel">
+    <div class="simCtrl">
+      <label>模式</label><select id="cfgMode" aria-label="搬运模式"><option value="tma" selected>TMA + mbarrier</option><option value="cpasync">cp.async + wait_group</option></select>
+      <label>级数 num_stages</label><select id="cfgStages" aria-label="流水线级数"><option>2</option><option selected>3</option><option>4</option></select>
+      <label>搬运耗时</label><select id="cfgTma" aria-label="搬运耗时"><option>2</option><option selected>3</option><option>4</option><option>6</option></select>
+      <label>MMA耗时</label><select id="cfgMma" aria-label="MMA耗时"><option>2</option><option>3</option><option selected>4</option><option>8</option></select>
+      <label>k_tiles</label><select id="cfgK" aria-label="K块数量"><option>4</option><option selected>5</option><option>8</option><option>10</option></select>
+      <label>速度</label><select id="cfgSpd" aria-label="播放速度"><option value="600">慢</option><option value="300" selected>中</option><option value="120">快</option></select>
+      <button class="primary" id="btnPlay">▶ 播放</button>
+      <button id="btnStep">单步 ⏭</button>
+      <button id="btnReset">↺ 重置</button>
+    </div>
+    <div class="simEst">预计总时长 ≈ <b id="estTicks">—</b> tick ｜ 键盘：<span class="kbd">空格</span> 播放/暂停 · <span class="kbd">→</span> 单步 · <span class="kbd">R</span> 重置</div>
+
+    <div class="readout" aria-live="polite">
+      <div class="ro"><div class="t" id="roProdT">DMA warp（Producer）</div><div class="v amber" id="roProd">—</div><div class="t" id="roProdSub">—</div></div>
+      <div class="ro"><div class="t" id="roTmaT">TMA 引擎（后台）</div><div class="v violet" id="roTma">—</div><div class="t" id="roTmaSub">完成后自动 arrive mbarrier</div></div>
+      <div class="ro"><div class="t" id="roConsT">MMA warp（Consumer）</div><div class="v cyan" id="roCons">—</div><div class="t" id="roConsSub">—</div></div>
+      <div class="ro"><div class="t">进度</div><div class="v" id="roProg">—</div><div class="t">t = <span id="roTick">0</span></div></div>
+    </div>
+
+    <div class="bufRing" id="bufRing"></div>
+
+    <div class="ganttWrap"><div class="grow"><span class="glabel" id="glabTick">tick</span><div class="gcells" id="gTicks"></div></div>
+      <div class="grow"><span class="glabel" id="glabDma">DMA warp</span><div class="gcells" id="gDma"></div></div>
+      <div class="grow"><span class="glabel" id="glabMma">MMA warp</span><div class="gcells" id="gMma"></div></div>
+      <div id="gBufs"></div>
+    </div>
+    <div class="gcap">时间轴每 2 tick 标注一次刻度（列宽固定，可横向滚动）。图例：🟧 issue ｜ 🟥 acquire 阻塞 ｜ <span style="color:var(--red)">斜纹</span> bar.sync（仅 cp.async 模式，每 tile 恰 1 格）｜ 🟦 MMA ｜ 🟩 release ｜ buffer 行：🟪填充中 → 🟩就绪 → 🟦读取中</div>
+
+    <div class="statline" id="simStats">点击"单步"或"播放"开始模拟。</div>
+    <div class="doneBanner" id="doneBanner"></div>
+
+    <div class="logbox" id="simLog"><span style="color:#55697e">// 事件日志…</span></div>
+  </div>
+
+  <div class="panel">
+    <h4 style="font-size:15px">📌 流水线 API 的完整闭环（TMA 模式）</h4>
+    <div class="code"><span class="c"># Producer 侧（DMA warp）——注意：没有任何 sync_threads / consumer_wait</span>
+pipeline.<span class="f">producer_acquire</span>(state)      <span class="c"># 等 buffer 空闲（consumer release 过）</span>
+cute.<span class="f">copy</span>(tma_atom, src, dst,
+        tma_bar_ptr=pipeline.<span class="f">producer_get_barrier</span>(state))  <span class="c"># 告诉引擎完成后 arrive 哪个 mbarrier</span>
+pipeline.<span class="f">producer_commit</span>(state)      <span class="c"># TMA 场景 = no-op（硬件自动 arrive）</span>
+state.<span class="f">advance</span>()                       <span class="c"># index = (index+1) % num_stages</span>
+
+<span class="c"># Consumer 侧（MMA warp）</span>
+pipeline.<span class="f">consumer_wait</span>(state)         <span class="c"># 等 mbarrier 字节计数达标（tx_count）</span>
+cute.<span class="f">copy</span>(s2r_copy, sA[state.index], tCrA)  <span class="c"># ldmatrix：SMEM → Register</span>
+cute.<span class="f">gemm</span>(tiled_mma, tCrC, tCrA, tCrB, tCrC) <span class="c"># mma.sync</span>
+pipeline.<span class="f">consumer_release</span>(state)      <span class="c"># "这块我读完了，你可以覆盖了"</span>
+state.<span class="f">advance</span>()</div>
+    <p style="font-size:12.5px;color:var(--dim);margin-top:10px">关键时序（3 级流水）：t1 时 TMA 引擎在搬 buf1，Tensor Core 在算 buf0 —— <b style="color:var(--text)">这就是流水线隐藏访存延迟的本质</b>。切到 cp.async 模式重跑：每个 tile 恰好多 1 个 bar.sync 斜纹格（甘特图与完成统计口径一致），且 issue/MMA 由同一批线程兼职（无 Warp Spec）。Prolog 预发第一块 / Epilog 处理最后一块的模式见笔记 §4.5。</p>
+  </div>
+</section>
+
+<!-- ============ 6 WarpSpec ============ -->
+<section id="s6">
+  <h2><span class="no">06</span>Warp Specialization —— TMA 的终极搭档</h2>
+  <p class="lead">Pipeline 解决了"搬运与计算重叠"，还剩一个问题：<b>谁去发搬运指令？</b>cp.async 模式下 128 个线程都得发指令、无法解耦（见第⓪节对比表）；TMA 只需 1 个线程 issue，于是可以专职分工：5 个 warp = 4 MMA + 1 DMA，配合寄存器<b>非对称分配</b>（<code class="mono">setmaxregister</code>，SM90+ 特性：同一 CTA 内不同 warp 可有不同寄存器上限）。切换开关看变化：</p>
+
+  <div class="grid2">
+    <div class="panel">
+      <div style="text-align:center;margin-bottom:6px"><button class="act" id="btnWs">切换：Warp Spec 状态</button></div>
+      <div class="warpList" id="warpList"></div>
+      <p style="font-size:12.5px;color:var(--dim);margin-top:10px">总寄存器预算不变，但 MMA 侧拿到 232 个寄存器 → 减少 fragment 溢出 → 提升性能；DMA 侧只发 TMA 指令，40 个够用。<span style="color:var(--violet)">悬停预览 / 点击锁定</span> warp 行，高亮对应代码分支（再点一次解锁，兼容触屏）。</p>
+    </div>
+    <div class="panel">
+      <div class="code" style="font-size:12px">warp_idx = cute.arch.<span class="f">warp_idx</span>()
+warp_idx = cute.arch.<span class="f">make_warp_uniform</span>(warp_idx)
+<span class="hlLine" id="codeMma">if warp_idx &lt; self.num_mma_warps:        <span class="c"># warp 0~3：MMA（232 regs）</span>
+    cute.arch.<span class="f">setmaxregister_increase</span>(232)
+    <span class="c"># consumer：wait → ldmatrix → mma.sync → release</span></span>
+<span class="hlLine" id="codeDma">elif warp_idx == self.num_mma_warps:    <span class="c"># warp 4：DMA（40 regs）</span>
+    cute.arch.<span class="f">setmaxregister_decrease</span>(40)
+    <span class="c"># producer：acquire → issue TMA → advance</span></span>
+<span class="c"># DMA warp 侧没有任何 sync_threads / consumer_wait：</span>
+<span class="c"># 搬运完成的通知由 TMA 引擎自动完成，DMA warp 不需要等</span></div>
+      <div class="mini" style="margin-top:12px"><span class="tag cyan">两套 Pipeline 并行</span>
+        <p style="font-size:12.5px"><b style="color:var(--cyan)">Mainloop</b>：GMEM→SMEM(A/B)，Producer=DMA warp，Consumer=4 MMA warp，TmaAsync（字节计数）。<br><b style="color:var(--amber)">Epilogue</b>：SMEM→GMEM(C)，Producer=MMA warp，Consumer=DMA warp(TMA store)，TmaStore（提交计数）。交叉阶段用 NamedBarrier 组间同步。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 Epilogue ============ -->
+<section id="s7">
+  <h2><span class="no">07</span>TMA Epilogue —— 为什么要中间过一次 SMEM</h2>
+  <p class="lead">Tensor Core 寄存器里的排布是<b>为 MMA 优化的交错布局</b>，直接写 GMEM 会非合并访存。点击每个节点看细节：</p>
+
+  <div class="panel">
+    <div class="steps" id="epiSteps"></div>
+    <div class="stepDetail" id="epiDetail" aria-live="polite"></div>
+    <div class="pathCmp">
+      <div class="pathBox bad"><b style="color:var(--red)">✗ 直写路径（05 篇反例）</b><br><span class="mono" style="font-size:11.5px">Register(MMA交错排布) → autovec → GMEM</span><br>相邻线程写地址不连续 → 非合并访存。
+        <div class="pit">📌 05 篇踩坑实测现象：acc fragment 里的元素散落在不相邻地址，每个 32B 写 sector 只携带少量有效数据，全局写带宽利用率掉到<b style="color:var(--red)">个位数百分比</b>量级；ncu 的 sectors/request、写合并率指标显著劣化。</div></div>
+      <div class="pathBox good"><b style="color:var(--green)">✓ 生产级路径</b><br><span class="mono" style="font-size:11.5px">Acc(FP32) → cast → D(FP16) → stmatrix → SMEM(重排+swizzle) → fence → TMA S2G → GMEM</span><br>SMEM 是"布局转换站"：stmatrix 专做寄存器→SMEM 重排，之后 TMA 整块合并写回。</div>
+    </div>
+    <div class="code" style="margin-top:14px"><span class="c"># ⑤ fence + barrier（StMatrix 写完才能让 TMA 读）</span>
+cute.arch.<span class="f">fence_proxy</span>(<span class="s">"async.shared"</span>, space=<span class="s">"cta"</span>)
+self.epilog_sync_barrier.<span class="f">arrive_and_wait</span>()
+<span class="c"># ⑥ TMA Store：SMEM → GMEM（只需 1 个线程发射）</span>
+<span class="k">if</span> warp_idx == 0:
+    cute.<span class="f">copy</span>(tma_atom_c, bSG_sD[...], bSG_gD[...])
+    tma_store_pipeline.<span class="f">producer_commit</span>()   <span class="c"># 提交计数（区别于 G2S 的字节计数）</span></div>
+  </div>
+</section>
+
+<!-- ============ 8 API 速查 ============ -->
+<section id="s8">
+  <h2><span class="no">08</span>API 链路速查 + 架构边界</h2>
+  <input class="apiFilter" id="apiFilter" placeholder="🔍 输入关键词过滤（如 tma、pipeline、mcast、cp_async、copy…）" aria-label="过滤 API 表">
+  <div class="panel" style="overflow-x:auto">
+    <table class="api" id="apiTable">
+      <thead><tr><th>API</th><th>链路阶段</th><th>作用</th></tr></thead>
+      <tbody id="apiBody"></tbody>
+    </table>
+  </div>
+  <div class="panel">
+    <h4 style="font-size:15px">架构边界</h4>
+    <table class="api">
+      <thead><tr><th>GPU</th><th>架构</th><th>cp.async</th><th>TMA</th><th>流水线方案</th><th>FP16 GEMM 峰值*</th></tr></thead>
+      <tbody>
+        <tr><td>RTX 2060</td><td class="mono">SM75</td><td>❌</td><td>❌</td><td>手写 LDG+STS ping-pong</td><td class="mono">~26 TFLOPS</td></tr>
+        <tr><td>A100</td><td class="mono">SM80</td><td>✅</td><td>❌</td><td>cp.async + 手写 commit/wait</td><td class="mono">~312 TFLOPS</td></tr>
+        <tr><td>H100 SXM</td><td class="mono">SM90</td><td>✅</td><td>✅</td><td>TMA + PipelineTmaAsync</td><td class="mono">~990 TFLOPS</td></tr>
+        <tr><td><b>RTX 5070 Ti</b></td><td class="mono"><b>SM120</b></td><td><b>✅</b></td><td><b>✅</b></td><td><b>TMA + PipelineTmaAsync</b></td><td class="mono">~176 TFLOPS</td></tr>
+      </tbody>
+    </table>
+    <p class="footnote">* 口径说明：FP16 输入 / FP16 累加、<b>稠密</b>（不含 2:4 稀疏加速）、理想频率下的理论峰值，仅作数量级参考。不同资料若采用 FP32 累加或稀疏口径，数字可能相差 2 倍以上（如 RTX 2060 稀疏口径可达 50+ TFLOPS 量级）。引用时请注明口径。</p>
+    <p style="font-size:12.5px;color:var(--dim);margin-top:10px">架构演进链：SM75 手写 LDG+STS ping-pong → SM80 cp.async（多线程各自搬 + 组计数）→ SM90/SM120 TMA（单线程 issue + 硬件全局通知）。SM120 完整继承 TMA 与 mbarrier，本篇所有代码可在本地跑通（对照 <code>examples/python/CuTeDSL/blackwell_geforce/dense_gemm.py</code>）。</p>
+  </div>
+</section>
+
+<!-- ============ 9 回顾 ============ -->
+<section id="s9">
+  <h2><span class="no">09</span>要点回顾 + 面试快问快答</h2>
+  <div class="panel recap">
+    <ol>
+      <li><b>cp.async</b>（SM80+）：硬件直通 GMEM→SMEM，零寄存器占用；commit_group 攒批 + wait_group(N) 定量等待——但只保证<b>本线程</b>，跨线程仍需 sync_threads。</li>
+      <li>TMA 是<b>硬件级 DMA 引擎</b>：单线程 issue、硬件自动搬、自动通知 mbarrier。</li>
+      <li>Descriptor 是给硬件的<b>工单</b>：必须传整张 gmem 张量（全局地图），而非某个 tile。</li>
+      <li>三类模式：<b>G2S / S2G / Multicast</b>，对应三条 PTX 指令，同一引擎。</li>
+      <li>mbarrier 用<b>字节计数</b>（tx_count），区别于 bar.sync 的到达次数、cp.async 的组计数。</li>
+      <li>Pipeline 闭环：acquire → issue（带 bar_ptr）→ commit(no-op) → advance ↔ wait → MMA → release → advance。</li>
+      <li>SMEM 布局必须<b>带 swizzle</b>：让 TMA 写入与 ldmatrix 读取在同一坐标系，消 bank conflict。</li>
+      <li>Warp Spec：4 MMA + 1 DMA + <b>寄存器非对称分配</b>（232/40）——cp.async 因多线程发指令无法做到。</li>
+      <li>Epilogue = <b>StMatrix → SMEM → TMA S2G</b>（提交计数），SMEM 是布局转换站。</li>
+      <li>架构边界：SM75 无 cp.async 无 TMA；SM80 有 cp.async 无 TMA；SM90/SM120 两者皆有，生产级优先 TMA。</li>
+    </ol>
+  </div>
+  <div id="quizBox"></div>
+</section>
+
+</main>
+<footer>TMA Interactive Map · CuTe DSL 06 · 单文件零依赖 ｜ 快捷键：空格 = 播放/暂停 · → = 单步 · R = 重置（模拟器）</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+/* ========== 通用 a11y：div 型交互元素支持回车/空格触发 ========== */
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const t=e.target;
+  if(!t||!t.classList)return;
+  if(t.classList.contains('pchip')||t.classList.contains('modeCard')||t.classList.contains('cta')||t.classList.contains('warpRow')||t.classList.contains('stp')){
+    e.preventDefault(); t.click();
+  }
+});
+function a11y(el,label){ el.setAttribute('tabindex','0'); el.setAttribute('role','button'); if(label)el.setAttribute('aria-label',label); }
+
+/* ========== 汉堡导航 ========== */
+$('#navBurger').addEventListener('click',()=>{
+  const nav=$('#topnav'), open=nav.classList.toggle('open');
+  $('#navBurger').setAttribute('aria-expanded',open);
+});
+$$('nav a.nl').forEach(a=>a.addEventListener('click',()=>$('#topnav').classList.remove('open')));
+
+/* ========== §1 传送带 ========== */
+function buildBelt(el, pattern){
+  let html=''; for(let r=0;r<7;r++) pattern.forEach(p=>{ html+=`<div class="blk ${p.cls||''}" style="width:${p.w}px;${p.bg?`background:${p.bg};`:''}${p.txt?`color:${p.txt};`:''}">${p.label||''}</div>`; });
+  el.innerHTML=html;
+}
+buildBelt($('#beltNaiveMem'),[{w:110,bg:'var(--amber)',txt:'#161006',label:'LDG ×128'},{w:10,cls:'syncm'},{w:120,cls:'gap'}]);
+buildBelt($('#beltNaiveCmp'),[{w:110,cls:'gap'},{w:10,cls:'syncm'},{w:120,bg:'var(--cyan)',txt:'#04222a',label:'mma.sync'}]);
+buildBelt($('#beltTmaMem'), [{w:224,bg:'var(--violet)',txt:'#140b2a',label:'TMA 引擎搬运 buf(k+1)'},{w:16,cls:'gap'}]);
+buildBelt($('#beltTmaCmp'), [{w:224,bg:'var(--cyan)',txt:'#04222a',label:'MMA 计算 buf(k)'},{w:16,cls:'gap'}]);
+$$('.belt').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('paused')));
+
+/* ========== §0 组计数实验台 ========== */
+const GL_LOAD_MS=2400;
+const GL={groups:[],nextId:0,waiting:false,waitN:2,demoRunning:false};
+const glPending=()=>GL.groups.filter(g=>!g.done).length;
+function glLog(txt,cls){ const l=$('#glLog'); l.insertAdjacentHTML('beforeend',`<div><span class="${cls||''}">${txt}</span></div>`); l.scrollTop=l.scrollHeight; }
+function glStateSet(t,mode){ const s=$('#glState'); s.className='mbarState'+(mode?' '+mode:''); s.textContent=t; }
+function glRender(){
+  const bar=$('#groupsBar'); const now=Date.now();
+  bar.innerHTML = GL.groups.length? '' : '<span style="color:#55697e;font-size:11px">// 还没有组：点 commit_group 发起一个</span>';
+  GL.groups.slice(-10).forEach(g=>{
+    const p = g.done?1:Math.min((now-g.born)/GL_LOAD_MS,1);
+    bar.insertAdjacentHTML('beforeend',`<div class="gchip ${g.done?'done':''}"><div class="gfill" style="width:${(p*100).toFixed(1)}%"></div><span>${g.done?'✓':''}g${g.id}</span></div>`);
+  });
+  $('#glPending').textContent=glPending();
+  $('#glDone').textContent=GL.groups.filter(g=>g.done).length;
+}
+function glCommitAct(label){
+  GL.groups.push({id:GL.nextId++,born:Date.now(),done:false});
+  if(GL.groups.length>12){ const i=GL.groups.findIndex(g=>g.done); if(i>=0)GL.groups.splice(i,1); }
+  glLog(`${label}：cp.async ×N + commit_group() → 未完成组=${glPending()}`,'ev-tma');
+  glRender();
+}
+function glResolve(){
+  if(GL.waiting && glPending()<=GL.waitN){
+    GL.waiting=false;
+    glLog(`wait_group(${GL.waitN}) 放行 ✓（未完成组=${glPending()}）→ 可安全计算`,'ev-rel');
+    glStateSet(`✓ wait_group(${GL.waitN}) 放行：未完成组=${glPending()}`,'pass');
+  } else if(GL.waiting){
+    glStateSet(`wait_group(${GL.waitN}) 阻塞中：还差 ${glPending()-GL.waitN} 组完成…`,'blocked');
+  }
+}
+setInterval(()=>{ const now=Date.now(); 
+  GL.groups.forEach(g=>{ if(!g.done&&now-g.born>=GL_LOAD_MS){ g.done=true; glLog(`组 g${g.id} 硬件完成（数据落地 SMEM）`,'ev-arrive'); } });
+  glResolve(); glRender();
+},150);
+$('#glCommit').onclick=()=>{ if(GL.demoRunning)return; glCommitAct('手动'); };
+$('#glN').addEventListener('input',()=>{ $('#glNv').textContent=$('#glN').value; });
+$('#glWait').onclick=()=>{ if(GL.demoRunning)return;
+  const n=+$('#glN').value;
+  if(glPending()<=n){ glLog(`wait_group(${n}) 立即通过（未完成组=${glPending()} ≤ ${n}）`,'ev-rel'); glStateSet(`✓ 立即通过`,'pass'); }
+  else { GL.waiting=true; GL.waitN=n; glLog(`wait_group(${n})：阻塞，等未完成组 ≤ ${n}…`,'ev-block'); glResolve(); }
+};
+$('#glReset').onclick=()=>{ if(GL.demoRunning)return;
+  GL.groups=[];GL.nextId=0;GL.waiting=false;
+  $('#glLog').innerHTML='<span style="color:#55697e">// 事件日志…</span>';
+  glStateSet('空闲'); glRender();
+};
+$('#glDemo').onclick=async()=>{
+  if(GL.demoRunning)return; GL.demoRunning=true; const btn=$('#glDemo'); btn.disabled=true;
+  GL.groups=[];GL.nextId=0;GL.waiting=false;
+  $('#glLog').innerHTML=''; glRender(); glStateSet('演示开始…');
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const waitLE=async n=>{ while(glPending()>n) await sleep(120); };
+  glLog('── 3 级流水演示：Prolog 预发 3 组 ──','ev-tma');
+  glCommitAct('Stage0'); await sleep(450);
+  glCommitAct('Stage1'); await sleep(450);
+  glCommitAct('Stage2');
+  for(let k=0;k<3;k++){
+    GL.waiting=true; GL.waitN=2; glLog(`wait_group(2)：等最老组（Stage${k}）完成…`,'ev-block');
+    await waitLE(2);
+    if(GL.waiting){ GL.waiting=false; glLog(`wait_group(2) 放行 ✓（未完成组=${glPending()}）`,'ev-rel'); glStateSet(`✓ 放行`,'pass'); }
+    glLog(`→ 计算 Stage${k}（此时 SMEM 数据就位）`,'ev-mma');
+    await sleep(700);
+    glCommitAct(`Stage${k+3}（覆盖 stage${k%3} 的 SMEM buffer）`);
+    await sleep(350);
+  }
+  glLog('── 演示结束：commit 攒批 + wait 定量等待 = 手写多级流水 ──','ev-rel');
+  GL.demoRunning=false; btn.disabled=false;
+};
+glRender();
+
+/* ========== §0 sync_threads 双线程演示 ========== */
+let sdTimer=null;
+function sdResetBars(){
+  [['#sdT0',0],['#sdT127',0]].forEach(([id])=>{ const f=$(id); f.style.width='0%'; f.classList.remove('ok'); f.setAttribute('aria-valuenow','0'); });
+  $('#sdRes').textContent=''; $('#sdRes').removeAttribute('data-shown');
+  $('#sdState').className='mbarState'; $('#sdState').textContent='—';
+}
+function sdRun(correct){
+  if(sdTimer)return; sdResetBars();
+  const t0f=$('#sdT0'), t127f=$('#sdT127'), res=$('#sdRes'), st=$('#sdState');
+  const t0Dur=1600, t127Dur=3200; let t0done=false,t127done=false;
+  st.className='mbarState blocked';
+  st.textContent = correct
+    ? 'wait_group 通过（线程 0 视角）→ bar.sync 等全 CTA 落地…'
+    : 'wait_group 通过（线程 0 视角）→ 立即读取 SMEM！';
+  const start=Date.now();
+  sdTimer=setInterval(()=>{
+    const el=Date.now()-start;
+    const p0=Math.min(el/t0Dur*100,100), p127=Math.min(el/t127Dur*100,100);
+    t0f.style.width=p0+'%'; t127f.style.width=p127+'%';
+    t0f.setAttribute('aria-valuenow',Math.round(p0));
+    t127f.setAttribute('aria-valuenow',Math.round(p127));
+    if(el>=t0Dur&&!t0done){t0done=true;t0f.classList.add('ok');}
+    if(el>=t127Dur&&!t127done){t127done=true;t127f.classList.add('ok');}
+    if(!correct && t0done && !res.dataset.shown){
+      res.dataset.shown='1';
+      res.innerHTML='<b style="color:var(--red)">⚠️ 线程 127 的 cp.async 还没落地</b> → MMA 读到未初始化/旧数据 → <b style="color:var(--red)">计算结果错乱</b>（练习 3 的复现）。';
+      st.textContent='❌ 读到未完成的数据（线程 127 仍在搬运）';
+    }
+    if(correct && t127done && !res.dataset.shown){
+      res.dataset.shown='1';
+      res.innerHTML='<b style="color:var(--green)">✓ bar.sync 保证 128 线程的搬运全部落地</b> → MMA 安全读取。代价：全 CTA 硬停一个周期。';
+      st.className='mbarState pass'; st.textContent='✓ 全 CTA 数据就位，可安全读取';
+    }
+    if(el> t127Dur+900){ clearInterval(sdTimer); sdTimer=null; }
+  },80);
+}
+$('#sdOk').onclick=()=>sdRun(true);
+$('#sdBad').onclick=()=>sdRun(false);
+
+/* ========== §2 Descriptor ========== */
+const PARAM_INFO={
+  op:{f:['dir'],code:'codeP1',t:'<b>① tma_op</b> —— 搬运操作类型：G2S（加载）/ S2G（写回）/ Multicast（一搬多收）。选择工单的"搬运方向"字段，对应不同 PTX <code>cp.async.bulk.tensor.*</code> 指令。'},
+  A:{f:['A'],code:'codeP2',t:'<b>② mA（整张 gmem 张量）</b> —— 提供"全局地图"：维度、各维大小、stride、dtype 全部写进 Descriptor。<b>为什么必须传整张而非 tile？</b>因为 TMA 引擎是硬件级的，要自己根据软件坐标反推物理地址、做越界检查和 swizzle 变换——只知道当前 tile 地址无法导航。'},
+  smem:{f:['smem'],code:'codeP3',t:'<b>③ smem_layout</b> —— 告诉引擎数据搬进 SMEM 后按什么布局摆放（含 swizzle）。G2S 里它是<b>目的</b>，S2G 里它是<b>源</b>。若传不带 swizzle 的纯线性 layout，TMA 写入没问题，但后续 ldmatrix 读取会撞 bank conflict——所以 swizzle 必须在构造时定死，让搬运和读取在同一坐标系。'},
+  tiler:{f:['tiler'],code:'codeP4',t:'<b>④ cta_tiler</b> —— 单次搬运的 tile 形状（如 (BM, BK)=(64,64)）：从 gmem 取多大一块。必须是 gmem 张量维度的子集。'},
+  mcast:{f:['mcast'],code:'codeP5',t:'<b>⑤ num_multicast</b> —— Cluster 多播目标 CTA 数。1=单播；>1 时配合 <code>mcast_mask</code> 位掩码指定哪些 CTA 的 SMEM 接收这份数据。'}};
+function selParam(p){ $$('.pchip').forEach(c=>c.classList.toggle('on',c.dataset.p===p));
+  $$('.wf').forEach(f=>f.classList.toggle('hl',PARAM_INFO[p].f.includes(f.dataset.f)));
+  ['codeP1','codeP2','codeP3','codeP4','codeP5'].forEach(id=>$('#'+id).classList.remove('on'));
+  const c=$('#'+PARAM_INFO[p].code); if(c)c.classList.add('on');
+  $('#paramDesc').innerHTML=PARAM_INFO[p].t; }
+$$('.pchip').forEach(c=>c.addEventListener('click',()=>selParam(c.dataset.p)));
+selParam('A');
+/* gmem 窗口 */
+(function(){ const W=6,H=4; let m=0,k=0;
+  const g=$('#gmemGrid'); let cells='';
+  for(let y=0;y<6;y++)for(let x=0;x<8;x++)cells+=`<div class="gcell" style="left:${x*38}px;top:${y*38}px"></div>`;
+  g.innerHTML=cells+'<div class="tileWin" id="tileWin">CTA tile</div>';
+  const win=$('#tileWin'), out=$('#coordOut');
+  function upd(){ win.style.left=(m*38+2)+'px'; win.style.top=(k*38+2)+'px'; out.textContent=`(m=${m}, k=${k})`; }
+  $$('.mvbtns button').forEach(b=>b.addEventListener('click',()=>{
+    m=Math.max(0,Math.min(W-1,m+ +b.dataset.dx)); k=Math.max(0,Math.min(H-1,k+ +b.dataset.dy)); upd(); }));
+  upd();
+})();
+
+/* ========== §3 模式卡片 + Multicast ========== */
+$$('#modeCards .modeCard').forEach(c=>c.addEventListener('click',()=>{ $$('#modeCards .modeCard').forEach(x=>x.classList.remove('sel')); c.classList.add('sel'); }));
+const CTAS=[{id:0,m:0,n:0},{id:1,m:1,n:0},{id:2,m:0,n:1},{id:3,m:1,n:1}];
+let selCta=0;
+function renderMgrid(){ const g=$('#mgrid'); g.innerHTML='';
+  CTAS.forEach(c=>{ const d=document.createElement('div');
+    let cls=['me']; if(c.id!==selCta){ const sameM=c.m===CTAS[selCta].m, sameN=c.n===CTAS[selCta].n;
+      if(sameM&&sameN)cls=['ab']; else if(sameM)cls=['a']; else if(sameN)cls=['b']; else cls=['']; }
+    d.className='cta '+cls.join(' ');
+    d.innerHTML=`CTA ${c.id}<small>(m${c.m},n${c.n})</small>` + (c.id===selCta?'<small style="color:#fff">◆ 点击源</small>':'');
+    a11y(d,`CTA ${c.id}，坐标 m${c.m} n${c.n}，点击设为多播源`);
+    d.onclick=()=>{selCta=c.id;renderMgrid();}; g.appendChild(d); });
+  const aG=CTAS.filter(c=>c.m===CTAS[selCta].m), bG=CTAS.filter(c=>c.n===CTAS[selCta].n);
+  const aM=aG.reduce((s,c)=>s|c.id,0), bM=bG.reduce((s,c)=>s|c.id,0);
+  $('#maskOut').innerHTML=
+    `A tile（同 m 列共享）→ <span class="am">mask = 0b${aM.toString(2).padStart(4,'0')} (0x0${aM.toString(16)})</span>：CTA ${aG.map(c=>c.id).join(',')} 接收<br>`+
+    `B tile（同 n 行共享）→ <span class="bm">mask = 0b${bM.toString(2).padStart(4,'0')} (0x0${bM.toString(16)})</span>：CTA ${bG.map(c=>c.id).join(',')} 接收`;
+}
+renderMgrid();
+function updBW(){ const on=$('#mcastOn').checked;
+  const units = on?4:8; // 2A+2B vs 4A+4B
+  const f=$('#bwFill');
+  f.style.width=(units/8*100)+'%';
+  f.setAttribute('aria-valuenow',units);
+  f.textContent = on? '2A + 2B（省 50%）' : '4A + 4B';
+  $('#bwText').innerHTML = on? '每个 A/B tile 只从 GMEM 读 1 次，同时写进 2 个 CTA 的 SMEM（硬件多播）。':'每个 CTA 各自 TMA 加载同一份 tile → GMEM 带宽 ×2 浪费。';
+}
+$('#mcastOn').addEventListener('change',updBW); updBW();
+
+/* ========== §4 mbarrier 演示 ========== */
+let badTimer=null;
+$('#btnBad').onclick=()=>{ if(badTimer)return; let t=0; const bad=$('#badFill'),st=$('#badState'),res=$('#badResult');
+  bad.style.width='0%'; bad.setAttribute('aria-valuenow','0');
+  st.className='mbarState blocked'; st.textContent='线程已 issue TMA 并 arrive bar.sync → consumer 放行！'; res.textContent='⚠️ 正在读 SMEM…';
+  badTimer=setInterval(()=>{ t++; const pct=Math.min(t*2,100); bad.style.width=pct+'%'; bad.setAttribute('aria-valuenow',Math.round(pct));
+    if(t===6){ res.innerHTML='<b>❌ 读到未完成的数据！</b>bar.sync 只数"到达线程数"，issue 线程到了 ≠ 数据搬完了。'; }
+    if(t>=25){ clearInterval(badTimer); badTimer=null; bad.style.width='100%'; bad.setAttribute('aria-valuenow','100'); res.textContent='…此时数据才真正到齐（但 consumer 早就读走了脏数据）。'; } },90);
+};
+$('#btnGood').onclick=e=>{ const btn=e.target; btn.disabled=true; let bytes=0; const total=8192;
+  const f=$('#goodFill'),b=$('#goodBytes'),st=$('#goodState');
+  f.style.width='0%'; f.setAttribute('aria-valuenow','0');
+  st.className='mbarState blocked'; st.textContent='consumer_wait 阻塞中…';
+  const iv=setInterval(()=>{ bytes+=Math.floor(280+Math.random()*380); if(bytes>=total)bytes=total;
+    f.style.width=(bytes/total*100)+'%'; b.textContent=bytes+'B / '+total+'B'; f.setAttribute('aria-valuenow',bytes);
+    if(bytes>=total){ clearInterval(iv); st.className='mbarState pass'; st.textContent='✓ tx_count 达标 → mbarrier 放行，consumer_wait 返回'; btn.disabled=false; } },110);
+};
+
+/* ========== §5 Pipeline 模拟器（双模式） ========== */
+/* 消费者状态机：'wait' →（数据就绪）→ cp.async: bar.sync 占用当前 1 tick 后进入 'mma'；TMA: 直接 'mma' */
+let sim=null, cfg=null, playTimer=null;
+function cfgRead(){ return { mode:$('#cfgMode').value, stages:+$('#cfgStages').value, tmaT:+$('#cfgTma').value, mmaT:+$('#cfgMma').value, k:+$('#cfgK').value, spd:+$('#cfgSpd').value }; }
+function estTicks(c){
+  const per = c.mode==='cpasync' ? Math.max(c.tmaT, c.mmaT+1) : Math.max(c.tmaT,c.mmaT);
+  const tail = c.mode==='cpasync' ? c.mmaT+1 : c.mmaT;
+  return c.tmaT + c.stages + (c.k-1)*per + tail;
+}
+function resetSim(){ cfg=cfgRead(); stopPlay();
+  const est=estTicks(cfg);
+  sim={tick:0,prodIdx:0,prodCount:0,consIdx:0,consCount:0,consPhase:'wait',mmaLeft:0,
+       bufs:Array.from({length:cfg.stages},()=>({state:'free',fillLeft:0})),
+       issued:0,done:0,finished:false,overlap:0,mmaTicks:0,tmaTicks:0,syncTicks:0,wasBlocked:false,
+       maxTicks:Math.max(160,est+60)};
+  $('#estTicks').textContent='~'+est;
+  const cp = cfg.mode==='cpasync';
+  $('#glabDma').textContent = cp?'issue · 128线程':'DMA warp';
+  $('#glabMma').textContent = cp?'MMA · 同批128线程':'MMA warp';
+  $('#roProdT').textContent = cp?'128 线程（兼职 Producer）':'DMA warp（Producer · 1 线程）';
+  $('#roConsT').textContent = cp?'同一批 128 线程（兼职 Consumer）':'MMA warp（Consumer · 4 warp）';
+  $('#roTmaT').textContent = cp?'搬运完成检测（组计数）':'TMA 引擎（后台）';
+  $('#roTmaSub').textContent = cp?'wait_group 只保证本线程视角':'完成后自动 arrive mbarrier';
+  const ring=$('#bufRing'); ring.innerHTML='';
+  sim.bufs.forEach((b,i)=>{ ring.insertAdjacentHTML('beforeend',
+    `<div class="bufBox free" id="buf${i}"><div class="bn">buf${i}</div><div class="bs">free</div><div class="fillbar"></div></div>`); });
+  const gb=$('#gBufs'); gb.innerHTML='';
+  sim.bufs.forEach((b,i)=>{ gb.insertAdjacentHTML('beforeend',
+    `<div class="grow"><span class="glabel">buf${i}</span><div class="gcells" id="gb${i}"></div></div>`); });
+  ['gDma','gMma','gTicks'].forEach(id=>$('#'+id).innerHTML='');
+  $('#simLog').innerHTML='<span style="color:#55697e">// 事件日志…</span>';
+  $('#doneBanner').style.display='none';
+  updRO(); $('#simStats').textContent='就绪：'+(cp?'cp.async':'TMA')+' · '+cfg.stages+' 级 · 搬运='+cfg.tmaT+' tick · MMA='+cfg.mmaT+' tick · k_tiles='+cfg.k;
+}
+function cell(rowId,cls,txt){ const c=document.createElement('div'); c.className='gc '+cls; c.textContent=txt||''; $('#'+rowId).appendChild(c); }
+function stepSim(){ if(sim.finished)return; const ev=[]; const cp=cfg.mode==='cpasync';
+  // 1) 搬运推进（每个 filling buffer 独立倒计时）
+  sim.bufs.forEach((b,i)=>{ if(b.state==='filling'){ b.fillLeft--;
+    if(b.fillLeft<=0){ b.state='ready';
+      ev.push(['ev-arrive', cp
+        ? `t=${sim.tick}: buf${i} 的 cp.async 组硬件完成（数据落地，但只有组内各线程自己知道）`
+        : `t=${sim.tick}: TMA 完成 buf${i} → 自动 arrive mbarrier（+8192B）`]); } } });
+  const tmaActive=sim.bufs.some(b=>b.state==='filling');
+  // 2) Producer
+  let dmaTxt='·', dmaCls='d';
+  if(sim.issued<cfg.k){
+    if(sim.bufs[sim.prodIdx].state==='free'){
+      const i=sim.prodIdx; sim.bufs[i]={state:'filling',fillLeft:cfg.tmaT};
+      ev.push(['ev-tma', cp
+        ? `t=${sim.tick}: 128 线程 issue cp.async → buf${i} + commit_group（攒组）`
+        : `t=${sim.tick}: DMA issue TMA → buf${i}（producer_commit = no-op）`]);
+      sim.issued++; sim.prodIdx=(sim.prodIdx+1)%cfg.stages; sim.prodCount++;
+      sim.wasBlocked=false; dmaCls='i'; dmaTxt='T→'+i;
+    } else { dmaCls='b'; dmaTxt='acq⏳'+sim.prodIdx;
+      if(!sim.wasBlocked){ ev.push(['ev-block', cp
+        ? `t=${sim.tick}: 缓冲不足：需等消费者读完 buf${sim.prodIdx} 才能覆盖（无 acquire/release，靠循环顺序）`
+        : `t=${sim.tick}: producer_acquire(buf${sim.prodIdx}) 阻塞：等 consumer release`]); sim.wasBlocked=true; } }
+  } else { dmaTxt='✓'; }
+  // 3) Consumer：wait → (cp.async: bar.sync 占本 tick) → mma → release
+  let mmaTxt='·', mmaCls='d';
+  if(sim.consPhase==='wait'){
+    if(sim.bufs[sim.consIdx].state==='ready'){
+      const i=sim.consIdx; sim.bufs[i].state='busy';
+      if(cp){
+        // bar.sync 与状态转换合并为同一 tick：甘特图 1 格 = 统计 1 次
+        sim.syncTicks++; sim.consPhase='mma'; sim.mmaLeft=cfg.mmaT;
+        ev.push(['ev-mma',`t=${sim.tick}: wait_group(${cfg.stages-1}) 通过 → bar.sync 占用本 tick（CTA 硬同步）→ 下一 tick 开始 MMA`]);
+        mmaCls='sy'; mmaTxt='bar.sync';
+      } else {
+        sim.consPhase='mma'; sim.mmaLeft=cfg.mmaT;
+        ev.push(['ev-mma',`t=${sim.tick}: consumer_wait 放行（buf${i} 字节计数达标）→ 开始 MMA`]);
+        mmaCls='m'; mmaTxt='MMA'+i;
+      }
+    } else { mmaCls='w'; mmaTxt='w⏳'+sim.consIdx; }
+  } else { // mma
+    const i=sim.consIdx; sim.mmaLeft--;
+    if(sim.mmaLeft<=0){ sim.bufs[i].state='free';
+      ev.push(['ev-rel', cp
+        ? `t=${sim.tick}: MMA 完成 buf${i} → buffer 可被下一轮覆盖`
+        : `t=${sim.tick}: MMA 完成 buf${i} → consumer_release（buf${i} 可覆盖）`]);
+      sim.consIdx=(sim.consIdx+1)%cfg.stages; sim.consCount++; sim.done++; sim.consPhase='wait';
+      mmaCls='r'; mmaTxt='↩'+i;
+    } else { mmaCls='m'; mmaTxt='MMA'+i; }
+  }
+  const mmaActive = mmaCls==='m';
+  if(mmaActive) sim.mmaTicks++; if(tmaActive) sim.tmaTicks++;
+  if(mmaActive&&tmaActive) sim.overlap++;
+  // 4) gantt
+  cell('gTicks','tnum',(sim.tick%2===0)?('t'+sim.tick):'');
+  cell('gDma',dmaCls,dmaTxt); cell('gMma',mmaCls,mmaTxt);
+  sim.bufs.forEach((b,i)=>cell('gb'+i,'f-'+b.state,''));
+  const gw=$('.ganttWrap'); gw.scrollLeft=gw.scrollWidth;
+  // 5) 日志
+  const lg=$('#simLog');
+  ev.forEach(([cls,txt])=>lg.insertAdjacentHTML('beforeend',`<div><span class="${cls}">${txt}</span></div>`));
+  lg.scrollTop=lg.scrollHeight;
+  sim.tick++;
+  if(sim.done>=cfg.k){ sim.finished=true; stopPlay();
+    const banner=$('#doneBanner'); banner.style.display='block';
+    banner.textContent=`✓ 流水线完成：${cfg.k} 个 tile，用时 ${sim.tick} tick ｜ 搬运/计算重叠 ${sim.overlap}（${Math.round(sim.overlap/sim.tick*100)}%）｜ MMA 活跃 ${Math.round(sim.mmaTicks/sim.tick*100)}%`+
+      (cfg.mode==='cpasync'?` ｜ bar.sync ×${sim.syncTicks} = 每 tile 1 tick（TMA 版为 0）`:'');
+  }
+  if(sim.tick>=sim.maxTicks){ sim.finished=true; stopPlay(); $('#simStats').textContent='⚠️ 达到演示 tick 上限（按当前参数动态估算），已停止。'; }
+  updRO();
+}
+function updRO(){
+  const p=$('#roProd'); if(!sim)return; const cp=cfg.mode==='cpasync';
+  p.textContent = sim.issued<cfg.k
+    ? (sim.bufs[sim.prodIdx] && sim.bufs[sim.prodIdx].state!=='free'
+        ? (cp?`buf${sim.prodIdx} 未释放 ⏳等消费者`:`acquire(buf${sim.prodIdx}) ⏳阻塞`)
+        : (cp?`可 issue → buf${sim.prodIdx} ✓`:`acquire(buf${sim.prodIdx}) ✓ 可写`))
+    : '全部 issue 完成 ✓';
+  $('#roProdSub').textContent=`index=${sim.prodIdx} · count=${sim.prodCount} · issued ${sim.issued}/${cfg.k}`;
+  const filling=sim.bufs.map((b,i)=>b.state==='filling'?`buf${i}(${b.fillLeft}/${cfg.tmaT})`:null).filter(Boolean);
+  $('#roTma').textContent = cp
+    ? (filling.length?`未完成组 ×${filling.length}：${filling.join(' ')}`:'无未完成组')
+    : (filling.length?filling.join('  '):'空闲');
+  $('#roCons').textContent = sim.consPhase==='mma'?`MMA(buf${sim.consIdx}) 剩 ${sim.mmaLeft} tick`
+    : (sim.done<cfg.k?(cp?`wait_group 等 buf${sim.consIdx}`:`consumer_wait(buf${sim.consIdx})`):'完成 ✓');
+  $('#roConsSub').textContent=`index=${sim.consIdx} · count=${sim.consCount} · done ${sim.done}/${cfg.k}`;
+  $('#roProg').textContent=`issue ${sim.issued}/${cfg.k} · done ${sim.done}/${cfg.k}`;
+  $('#roTick').textContent=sim.tick;
+  sim.bufs.forEach((b,i)=>{ const el=$('#buf'+i); if(!el)return;
+    el.className='bufBox '+b.state;
+    el.querySelector('.bs').textContent={free:'free',filling:'filling…',ready:'ready ✓',busy:'MMA 读取中'}[b.state];
+    el.querySelector('.fillbar').style.width = b.state==='filling'?((1-b.fillLeft/cfg.tmaT)*100)+'%':'0%'; });
+  if(sim.tick>0&&!sim.finished){
+    $('#simStats').innerHTML=`重叠 <b>${sim.overlap}/${sim.tick}</b> tick ｜ MMA 占空比 <b>${Math.round(sim.mmaTicks/sim.tick*100)}%</b> ｜ 搬运活跃 <b>${Math.round(sim.tmaTicks/sim.tick*100)}%</b>`+
+      (cp?` ｜ bar.sync ×<b>${sim.syncTicks}</b>（每 tile 恰 1 tick）`:''); }
+}
+function stopPlay(){ if(playTimer){clearInterval(playTimer);playTimer=null;} $('#btnPlay').textContent='▶ 播放'; }
+function startPlay(){ if(playTimer||sim.finished)return; playTimer=setInterval(stepSim,cfg.spd); $('#btnPlay').textContent='⏸ 暂停'; }
+$('#btnPlay').onclick=()=>playTimer?stopPlay():startPlay();
+$('#btnStep').onclick=stepSim;
+$('#btnReset').onclick=resetSim;
+$$('.simCtrl select').forEach(s=>s.addEventListener('change',resetSim));
+resetSim();
+/* 全局快捷键 */
+document.addEventListener('keydown',e=>{
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='select'||tag==='textarea'||tag==='button'||tag==='a')return;
+  if(e.target.getAttribute&&e.target.getAttribute('role')==='button')return;
+  if(e.code==='Space'){ e.preventDefault(); playTimer?stopPlay():startPlay(); }
+  else if(e.key==='ArrowRight'){ e.preventDefault(); stepSim(); }
+  else if(e.key==='r'||e.key==='R'){ resetSim(); }
+});
+
+/* ========== §6 WarpSpec ========== */
+let wsOn=true, warpLock=null;
+function clearWarpHl(){ $('#codeMma').classList.remove('on'); $('#codeDma').classList.remove('on2');
+  $$('.warpRow').forEach(r=>r.classList.remove('lock')); }
+function setWarpHl(code){ if(code==='codeMma')$('#codeMma').classList.add('on'); if(code==='codeDma')$('#codeDma').classList.add('on2'); }
+function renderWarps(){ const l=$('#warpList'); l.innerHTML=''; warpLock=null; clearWarpHl();
+  const rows = wsOn
+    ? [0,1,2,3].map(i=>({n:`warp ${i}`,role:'MMA warp',rc:'mma',reg:232,cf:'c',code:'codeMma'}))
+       .concat([{n:'warp 4',role:'DMA warp (TMA)',rc:'dma',reg:40,cf:'a',code:'codeDma'}])
+    : [0,1,2,3,4].map(i=>({n:`warp ${i}`,role:'混合（搬运+计算）',rc:'mix',reg:104,cf:'g',code:null}));
+  rows.forEach(r=>{ const d=document.createElement('div'); d.className='warpRow';
+    d.innerHTML=`<span class="wn">${r.n}</span><span class="role ${r.rc}">${r.role}</span>
+      <div class="regbar"><div class="regfill ${r.cf}" style="width:${Math.min(r.reg/255*100,100)}%">${r.reg} regs</div></div>
+      <span class="regn">${wsOn?(r.rc==='mma'?'setmaxregister ↑':'setmaxregister ↓'):'统一配额'}</span>`;
+    a11y(d,`${r.n}，${r.role}，${r.reg} 寄存器，点击高亮代码分支`);
+    d.addEventListener('mouseenter',()=>{ if(!warpLock){clearWarpHl();setWarpHl(r.code);} });
+    d.addEventListener('mouseleave',()=>{ if(!warpLock)clearWarpHl(); });
+    d.addEventListener('click',()=>{
+      if(warpLock===d){ warpLock=null; clearWarpHl(); }
+      else { clearWarpHl(); setWarpHl(r.code); d.classList.add('lock'); warpLock=d; } });
+    l.appendChild(d); });
+  $('#btnWs').textContent = wsOn?'当前：✅ Warp Spec 开启（点击关闭）':'当前：❌ 关闭（所有 warp 干一样的活）';
+}
+$('#btnWs').onclick=()=>{wsOn=!wsOn;renderWarps();}; renderWarps();
+
+/* ========== §7 Epilogue ========== */
+const EPI=[
+ ['Acc (FP32)','<b>累加器</b>：Tensor Core 寄存器里的结果，布局为 MMA 优化——<b>不规整的交错排布</b>，直接写 GMEM 会非合并。'],
+ ['cast → D (FP16)','<b>类型转换</b>：<code>tRS_rD_out.store(tRS_rD.load().to(self.c_dtype))</code>，FP32 累加结果转成输出 dtype。'],
+ ['stmatrix','<b>StMatrix 指令</b>：专做"寄存器→SMEM 的布局重排"。用 TiledMma 的线程布局构造 <code>make_tiled_copy_C_atom(StMatrix8x8x16bOp,...)</code>，复用 MMA 线程分工。'],
+ ['SMEM (重排+swizzle)','<b>布局转换站</b>：把 MMA 交错排布摆成 GMEM 里连续、合并的布局。TMA 构造时就定下 swizzle，写入与读取同坐标系。'],
+ ['fence_proxy','<b>为什么必须 fence？</b>stmatrix 是普通 proxy 写，TMA S2G 是 async proxy 读——不同代理的内存操作需要 <code>fence_proxy("async.shared", space="cta")</code> 建立可见性顺序。不加 → TMA 可能读到还没落地的脏数据。之后 <code>NamedBarrier.arrive_and_wait()</code> 做组间同步。'],
+ ['TMA S2G → GMEM','<b>整块合并写回</b>：只需 warp 0 的 1 个线程发射。完成通知走<b>提交计数</b>：<code>producer_commit()</code>=写回请求已提交；<code>producer_acquire()</code>=等上一 stage 的 store 完成（GMEM 已写入、SMEM 可覆盖）。区别于 G2S 的字节计数——GMEM 总能写，不需要等"数据到位"。']];
+let epiSel=4;
+function renderEpi(){ const s=$('#epiSteps'); s.innerHTML='';
+  EPI.forEach((e,i)=>{ const d=document.createElement('span'); d.className='stp'+(i===epiSel?' on':''); d.textContent=(i+1)+'. '+e[0];
+    a11y(d,'Epilogue 步骤 '+(i+1)+'：'+e[0]);
+    d.onclick=()=>{epiSel=i;renderEpi();}; s.appendChild(d);
+    if(i<EPI.length-1)s.insertAdjacentHTML('beforeend','<span style="color:var(--dim)" aria-hidden="true">→</span>'); });
+  $('#epiDetail').innerHTML=EPI[epiSel][1];
+}
+renderEpi();
+
+/* ========== §8 API 表 ========== */
+const APIS=[
+ ['cute.nvgpu.CopyUniversalOp(cp_async=True)','构造·cp.async','选择异步拷贝；配 num_bits_per_copy=128 → cp.async.cg 128-bit（SM80+）'],
+ ['cute.arch.cp_async_commit_group()','流水·cp.async','把未完成的 cp.async 指令打成一个"组"（MIO 队列书签）'],
+ ['cute.arch.cp_async_wait_group(N)','流水·cp.async','阻塞到未完成组 ≤ N；只保证本线程，跨线程需 sync_threads'],
+ ['cute.arch.sync_threads()','流水·cp.async','CTA 级硬同步：cp.async 流水必需，TMA 流水不需要'],
+ ['cute.nvgpu.cpasync.CopyBulkTensorTileG2SOp()','构造·G2S','选择 gmem→smem 搬运类型，返回 Op 对象'],
+ ['cute.nvgpu.cpasync.CopyBulkTensorTileS2GOp()','构造·S2G','选择 smem→gmem 写回类型（epilogue 用）'],
+ ['cute.nvgpu.cpasync.CopyBulkTensorTileG2SMulticastOp()','构造·Multicast','选择一搬多收模式'],
+ ['cute.nvgpu.cpasync.make_tiled_tma_atom(op, gmem_tensor, smem_layout, tiler, num_multicast)','构造·核心','构造 TMA Descriptor + CopyAtom，返回'],
+ ['cute.nvgpu.cpasync.prefetch_descriptor(atom)','构造','预取 TMA Descriptor 到 L1'],
+ ['cute.nvgpu.cpasync.tma_partition(...)','构造','对 TMA 张量做线程级分区，返回'],
+ ['cute.copy(tma_atom, src, dst, tma_bar_ptr=..., mcast_mask=...)','搬运','发起 TMA 搬运；bar_ptr 指定完成通知的 mbarrier'],
+ ['cute.make_layout_image_mask(cta_layout, coord, mode)','搬运·mcast','自动计算 multicast 位掩码（bit i=1 → CTA i 接收）'],
+ ['cute.arch.fence_proxy("async.shared", space="cta")','搬运·fence','异步 SMEM fence（stmatrix 写完才能被 TMA 读）'],
+ ['pipeline.PipelineTmaAsync.create(num_stages, producer_group, consumer_group, tx_count, barrier_storage, cta_layout_vmnk)','Pipeline','创建 G2S 流水线（字节计数 mbarrier）'],
+ ['pipeline.PipelineTmaStore.create(num_stages, producer_group)','Pipeline','创建 S2G 写回流水线（提交计数）'],
+ ['pipeline.make_pipeline_state(user_type, num_stages)','Pipeline','创建 Producer/Consumer 状态（index 循环 + count 计数）'],
+ ['pipeline.producer_acquire(state)','Pipeline·P','等 buffer 空闲（上一轮 consumer 已 release）'],
+ ['pipeline.producer_get_barrier(state)','Pipeline·P','获取 mbarrier 指针，传给 TMA 作完成通知目标'],
+ ['pipeline.producer_commit(state)','Pipeline·P','提交搬运请求；TMA 场景 = no-op（硬件自动 arrive）'],
+ ['pipeline.producer_tail(state)','Pipeline·P','生产者尾部处理'],
+ ['pipeline.consumer_wait(state)','Pipeline·C','等 mbarrier 字节计数达 tx_count（数据完整到位）'],
+ ['pipeline.consumer_release(state)','Pipeline·C','告知 producer：本 buffer 读完了，可覆盖'],
+ ['pipeline.NamedBarrier(barrier_id, num_threads)','Pipeline','命名屏障：组间同步（如 epilog 阶段 MMA/DMA 交叉）'],
+ ['cute.arch.setmaxregister_increase / decrease','WarpSpec','同一 CTA 内不同 warp 的寄存器上限非对称分配'],
+ ['cute.nvgpu.warp.StMatrix8x8x16bOp','Epilogue','寄存器→SMEM 布局重排指令，配 make_tiled_copy_C_atom 使用']];
+const ab=$('#apiBody');
+APIS.forEach(a=>ab.insertAdjacentHTML('beforeend',`<tr data-s="${(a[0]+a[1]+a[2]).toLowerCase()}"><td class="mono">${a[0]}</td><td class="mono" style="color:var(--dim)">${a[1]}</td><td>${a[2]}</td></tr>`));
+$('#apiFilter').addEventListener('input',e=>{ const q=e.target.value.toLowerCase();
+  $$('#apiBody tr').forEach(tr=>tr.style.display=tr.dataset.s.includes(q)?'':'none'); });
+
+/* ========== §9 Quiz ========== */
+const QUIZ=[
+ ['Q0 · cp.async 和 LDG+STS 的本质区别？','cp.async 把 LDG+STS 合二为一：数据从 GMEM <b>直通 SMEM、零寄存器占用</b>（L1/TEX 内部物理通路），指令数 2N→N，且异步发射后线程即离开。同步从 bar.sync 换成 commit_group + wait_group 组级软同步。'],
+ ['Q0+ · 为什么 wait_group 之后必须 sync_threads？','wait_group 只等<b>本线程</b>发出的组——线程 0 通过 ≠ 线程 127 搬完。cp.async 是 128 个线程各自搬各自的一小块，必须 bar.sync 做 CTA 级硬同步。TMA 单线程 issue、硬件保证整块完成才 arrive，所以不需要——这是 TMA 能彻底解耦计算与访存的根本原因。'],
+ ['Q0++ · commit_group/wait_group 如何实现多级流水？','Prolog 预发 num_stages-1 组；循环内 issue 下一块 + commit（未完成组回到 S），再 wait_group(S-1)——由组先完成后完成的 FIFO 性质，保证最老组（即将计算的组）必已完成。攒批 + 定量等待，无需 mbarrier。'],
+ ['Q1 · TMA 和 cp.async 的本质区别？','cp.async 仍是"每线程一条异步指令"，指令数与线程数成正比，多线程争抢带宽本质未变，且需 CTA 级 sync；TMA 是<b>单线程发 1 条 bulk 指令、专用硬件引擎整块搬运</b>，硬件自动 arrive mbarrier（字节计数），支持 Warp Spec 彻底解耦。'],
+ ['Q2 · 为什么 Descriptor 需要整张张量的全局信息？','TMA 引擎是硬件级的，要自己根据软件坐标反推物理地址。只知道当前 tile 地址无法做越界检查、swizzle 变换和跨维度地址映射。Descriptor 编码整张矩阵的维度/stride/dtype/swizzle，相当于给引擎一份<b>全局地图</b>让它自主导航。'],
+ ['Q3 · mbarrier 的字节计数机制为什么必要？','TMA 单线程 issue、硬件后台异步完成——issue 线程到达 ≠ 数据搬完。mbarrier 让引擎在数据真正写完后自动 arrive 并携带字节数；软件预设 <code>tx_count</code>=单次搬运字节数，累计达标才放行，保证 consumer 不会读未完成数据。'],
+ ['Q4 · Warp Specialization 的寄存器非对称分配？','SM90+ 允许同一 CTA 内不同 warp 有不同寄存器上限：MMA warp 232 个，DMA warp 40 个。总预算不变，减少 MMA 侧寄存器溢出。由 <code>setmaxregister_increase/decrease</code> 实现。cp.async 因多线程发指令无法做到这种解耦。'],
+ ['Q5 · Multicast 能省多少带宽？','cluster=(2,2,1) 时：不做 multicast 总需求 4×(A+B)；做了降为 2A+2B，<b>省 50%</b>。Cluster 越大省得越多。'],
+ ['Q6 · Epilogue 为什么过一次 SMEM？','MMA 寄存器布局不规整，直写 GMEM 非合并、带宽利用率极低（05 篇实测掉到个位数百分比量级）。SMEM 是<b>布局转换站</b>：stmatrix 重排 + TMA S2G 整块合并写回。'],
+ ['Q7 · producer_commit 对 TMA 为什么是 no-op？','完成通知由硬件引擎在数据真正写入 SMEM 后自动 arrive mbarrier，无需软件确认。commit 存在是为了让统一接口兼容 cp.async 等需要显式 commit_group 的方式——语义必须、硬件 no-op。']];
+QUIZ.forEach(q=>$('#quizBox').insertAdjacentHTML('beforeend',
+ `<details class="q"><summary>${q[0]}</summary><p>${q[1]}</p></details>`));
+
+/* ========== nav scroll spy ========== */
+const secs=$$('main section');
+window.addEventListener('scroll',()=>{ let cur=secs[0];
+  secs.forEach(s=>{ if(window.scrollY+120>=s.offsetTop)cur=s; });
+  $$('nav a.nl').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur.id)); },{passive:true});
+</script>
+</body>
+</html>

@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CuTe DSL: Parameter Propagation Graph — API Parameters to Hardware Mapping</title>
+<style>
+:root{
+  --f-sans:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --f-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --tx1:#1f2329;--tx2:#646a73;--tx3:#8f959e;--tx4:#bbbfc4;
+  --bd:#dee0e3;--sf:#fff;--sf2:#fff;
+  --c1:#2f6fed;--c2:#e5484d;--c3:#30a46c;--c4:#8e4ec6;--wn:#e88c30;--ld:#0f8a8a;
+}
+@media (prefers-color-scheme:dark){
+  :root{--tx1:#e8eaed;--tx2:#b6bac1;--tx3:#8f959e;--tx4:#5f6368;--bd:#3c4043;--sf:#1e1f20;--sf2:#2a2b2d}
+}
+html{color-scheme:light dark}
+body{margin:24px auto;max-width:1180px;padding:0 16px;font-family:var(--f-sans);color:var(--tx1);line-height:1.5;background:var(--sf)}
+button{font:inherit}
+input,select{font:inherit}
+svg text{font-family:var(--f-sans)}
+.mono{font-family:var(--f-mono)}
+h1{font-size:20px;font-weight:500;margin:0 0 6px}
+h2.band{font-size:15px;font-weight:600;margin:26px 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2.band .bn{font-family:var(--f-mono);font-size:12px;color:var(--tx3)}
+h2.band small{font-size:12px;color:var(--tx3);font-weight:400}
+.note{font-size:12.5px;color:var(--tx2);line-height:19px;margin-top:6px}
+.tbl{border-collapse:collapse;width:100%;font-size:12px}
+.tbl th,.tbl td{border:1px solid var(--bd);padding:3px 8px;text-align:left;font-weight:400;vertical-align:top}
+.tbl th{color:var(--tx3);font-size:11px;background:color-mix(in srgb,var(--tx4) 10%,transparent)}
+.badge{font-size:10px;padding:0 5px;border-radius:4px;border:1px solid;white-space:nowrap}
+.badge.d{color:var(--c3);border-color:var(--c3)}
+.badge.s{color:var(--wn);border-color:var(--wn)}
+.badge.i{color:var(--tx3);border-color:var(--tx3);border-style:dashed}
+.badge.in{color:var(--c1);border-color:var(--c1)}
+.badge.fx{color:var(--c4);border-color:var(--c4)}
+.badge.ld{color:var(--ld);border-color:var(--ld)}
+.bandbox{border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin-top:8px;background:var(--sf)}
+.bandbox h4{margin:0 0 8px;font-size:11.5px;font-weight:600;letter-spacing:.05em;color:var(--tx2)}
+.mpBody{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.mpBody label{font-size:10.5px;color:var(--tx3);display:block;margin-bottom:2px;letter-spacing:.04em}
+.mpBody input{font:inherit;font-size:12px;padding:2px 4px;background:var(--sf);color:var(--tx1);border:1px solid var(--c1);border-radius:5px;width:58px}
+.qbtn{padding:3px 10px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:var(--tx2);cursor:pointer;font-family:var(--f-mono);font-size:12px}
+.qbtn:hover{border-color:var(--tx2);color:var(--tx1)}
+.qbtn.on{border:2px solid var(--tx1);color:var(--tx1);font-weight:500}
+.qbtn.acc{color:var(--c3)}
+.qbtn.pf.on{border-color:var(--c1);color:var(--c1);box-shadow:0 0 2px color-mix(in srgb,var(--c1) 25%,transparent)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-top:10px}
+.ctl label{font-size:10.5px;color:var(--tx3);display:block;margin-bottom:2px;letter-spacing:.04em}
+.ctl select{font:inherit;font-size:12px;padding:2px 4px;background:var(--sf);color:var(--tx1);border:1px solid var(--bd);border-radius:5px}
+.navbar{display:flex;gap:6px;align-items:center;margin-top:14px}
+.navbar .nt{font-size:10.5px;color:var(--tx3);letter-spacing:.06em;margin-right:4px}
+.apiCard{font-family:var(--f-mono);font-size:11.5px;line-height:19px;background:color-mix(in srgb,var(--tx4) 6%,transparent);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;margin-top:6px}
+.apiCard .ln{display:block;padding:1px 4px;border-radius:4px}
+.apiCard .ln .cm{color:var(--tx3)}
+.apiCard .kw{color:var(--c4)}
+.apiCard .kwC{color:var(--c3)}
+.apiCard b{color:var(--tx1)}
+[data-params].pfHit{background:color-mix(in srgb,var(--c1) 14%,transparent);outline:1.5px solid var(--c1)}
+[data-params].pfDim{opacity:.35}
+#whyBox{border:1px solid var(--c4);background:color-mix(in srgb,var(--c4) 5%,transparent);border-radius:8px;padding:10px 12px;min-height:150px}
+#whyBox h5{margin:0 0 6px;font-size:11px;letter-spacing:.06em;color:var(--c4)}
+#whyBox .wy{font-family:var(--f-mono);font-size:11.5px;line-height:18px}
+#whyBox .wy .step{display:block;padding:1px 4px 1px calc(6px + var(--ind,0)*14px)}
+#whyBox .wy .step.src{color:var(--tx3)}
+#whyBox .wy .step.note{color:var(--wn)}
+#whyBox .wy .res{background:color-mix(in srgb,var(--c4) 16%,transparent);outline:1.5px solid var(--c4);font-weight:600;border-radius:4px;display:inline-block;padding:1px 6px;margin:4px 0 0}
+.hRow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.hCol{flex:1 1 300px;min-width:280px}
+#macroPanel{border:1px solid var(--bd);border-radius:10px;padding:10px 14px;background:var(--sf)}
+#chainText{margin-top:8px;font-family:var(--f-mono);font-size:11px;line-height:17px;border-top:1px dashed var(--bd);padding-top:6px;min-height:20px}
+#ctaDetail,#warpDetail,#atomDetail{margin-top:6px;font-family:var(--f-mono);font-size:11px;line-height:17px;border-top:1px dashed var(--bd);padding-top:6px}
+#pipeDetail{line-height:19px}
+#pipeDetail .kw{color:var(--c4);font-weight:600}
+#pipeDetail .kwC{color:var(--c3);font-weight:600}
+#pipeDetail .cm{color:var(--tx3)}
+tr.pipeRow{cursor:pointer}
+tr.pipeRow:hover td{background:color-mix(in srgb,var(--c1) 6%,transparent)}
+tr.pipeRow.on td{background:color-mix(in srgb,var(--c1) 14%,transparent);outline:1.5px solid var(--c1)}
+.bottom{display:flex;gap:14px;align-items:flex-start;margin-top:10px;flex-wrap:wrap}
+.panel{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:12px;background:var(--sf)}
+.panel h4{margin:0 0 8px;font-size:11.5px;font-weight:600;letter-spacing:.05em;color:var(--tx2)}
+.chain{font-family:var(--f-mono);font-size:11.5px;line-height:17px}
+.chain .arr{color:var(--tx4);margin:1px 0}
+.insblk{border-top:1px dashed var(--bd);padding-top:6px;margin-top:6px;font-family:var(--f-mono);font-size:11px;line-height:16px}
+.insblk .h{font-family:var(--f-sans);font-size:10.5px;color:var(--tx3);letter-spacing:.05em}
+.rf{display:grid;grid-template-columns:1fr 1fr;gap:3px;font-family:var(--f-mono);font-size:10px}
+.rfL{display:flex;gap:2px;align-items:center}
+.rfL .lab{cursor:pointer;color:var(--tx2);width:26px}
+.rfB{flex:1;padding:1px 0;border:1px solid var(--bd);border-radius:4px;background:transparent;cursor:pointer;font-family:var(--f-mono);font-size:10px;color:var(--tx3)}
+.rfB.on{background:color-mix(in srgb,var(--c1) 25%,transparent);border-color:var(--c1);color:var(--c1);font-weight:600}
+.rfB.onC{border:2px solid var(--c2);color:var(--c2);font-weight:600}
+.drow{font-family:var(--f-mono);font-size:11px;line-height:16px;padding:3px 6px;border-radius:5px;margin-top:3px;transition:background .2s}
+.drow .dk{display:inline-block;width:64px;color:var(--tx3);font-family:var(--f-sans);font-size:10.5px}
+.drow.trOn{background:color-mix(in srgb,var(--c1) 22%,transparent);outline:1.5px solid var(--c1)}
+#cmpLbl{cursor:pointer}
+#cmpLbl:hover{text-decoration:underline}
+#microStrip{border:1px solid var(--c1);background:color-mix(in srgb,var(--c1) 4%,transparent)}
+#microStrip h4{color:var(--c1)}
+.microChain{font-family:var(--f-mono);font-size:12px;line-height:19px;word-break:break-all}
+.microChain .seg{padding:1px 5px;border-radius:5px;margin-right:2px;display:inline-block}
+.microChain .seg.hot{background:color-mix(in srgb,var(--c1) 18%,transparent);outline:1.5px solid var(--c1);font-weight:600}
+.microChain .seg.lv{background:color-mix(in srgb,var(--c3) 12%,transparent);border:1px dashed var(--c3)}
+.microChain .arr{color:var(--tx4)}
+#tip{position:fixed;display:none;z-index:60;max-width:340px;font-size:11px;line-height:16px;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.15);font-family:var(--f-mono);white-space:pre;color:var(--tx1)}
+#tip b{color:var(--c1)}
+details{border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-top:10px}
+summary{cursor:pointer;font-size:14px;font-weight:500;list-style:none}
+summary::before{content:"▸ ";color:var(--tx3)}
+details[open] summary::before{content:"▾ "}
+summary small{font-weight:400;color:var(--tx3)}
+.tbtn{width:100%;padding:2px 0;border:1px solid var(--bd);border-radius:6px;background:transparent;color:var(--tx2);font-size:11px;font-family:var(--f-mono);cursor:pointer}
+.tbtn.on{border:2px solid var(--tx1);color:var(--tx1);font-weight:500}
+.tbtn.cmp{border:2px solid var(--c2);color:var(--c2);font-weight:500}
+footer{margin:26px 0 10px;border-top:1px solid var(--bd);padding-top:12px}
+footer .big{font-size:13px;font-weight:500}
+footer .cn{font-size:12px;color:var(--tx2);margin-top:4px}
+footer .bound{font-size:10.5px;color:var(--tx3);margin-top:8px;font-family:var(--f-mono)}
+#main [data-s],#main [data-n]{transition:opacity .3s}
+body:not([data-stage="full"]) #main [data-s]{opacity:.15}
+body[data-stage="tile"] #main [data-s="tile"],
+body[data-stage="view"] #main [data-s="view"],
+body[data-stage="copy"] #main [data-s="exec"],
+body[data-stage="register"] #main [data-s="view"],
+body[data-stage="mma"] #main [data-s="exec"]{opacity:1}
+body[data-nav="shape"] #main [data-n],
+body[data-nav="layout"] #main [data-n],
+body[data-nav="exec"] #main [data-n]{opacity:.15}
+body[data-nav="shape"] #main [data-n="shape"],
+body[data-nav="layout"] #main [data-n="layout"],
+body[data-nav="exec"] #main [data-n="exec"]{opacity:1}
+#gsvg .gnode{cursor:pointer}
+#gsvg .gnode rect{transition:opacity .2s}
+#gsvg .gnode.pfHit rect{stroke-width:2.4}
+#gsvg .gnode.pfDim{opacity:.3}
+#gsvg .layerBox rect{transition:stroke .15s}
+#gsvg .layerBox:hover>rect.lbox{stroke:var(--tx2)}
+#gsvg .layerBox:hover>rect.ebox{stroke:var(--c4)}
+/* ---- ⑥ Playground（整合自独立页面，样式接入主题变量） ---- */
+.pgSub{font-size:12px;color:var(--tx2);margin:2px 0 4px}
+.pgRow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-top:12px}
+.pgRow:first-of-type{margin-top:4px}
+.pg-panel{background:color-mix(in srgb,var(--tx4) 5%,transparent);border:1px solid var(--bd);border-radius:10px;padding:12px}
+.pg-panel h3{margin:0 0 8px;font-size:12.5px;color:var(--c1)}
+.pg-panel canvas{background:#0d1117;border:1px solid var(--bd);border-radius:6px;display:block}
+.pg-controls{display:grid;grid-template-columns:auto auto;gap:6px 10px;font-size:12.5px;align-items:center}
+.pg-controls input{width:64px;background:var(--sf);border:1px solid var(--bd);color:var(--tx1);border-radius:5px;padding:3px 6px;font-family:var(--f-mono);font-size:12px}
+.pg-controls .grp{grid-column:1/3;border-top:1px dashed var(--bd);padding-top:6px;margin-top:4px;font-weight:600;color:var(--tx2);font-size:10.5px;letter-spacing:.04em}
+.pg-panel button{background:var(--c1);border:none;color:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:12px;font-family:var(--f-mono)}
+.pg-panel button:hover{filter:brightness(1.15)}
+.pg-presets button{margin:2px}
+#pgDerived,#pgCopyInfo{font-size:12px;line-height:1.7;white-space:pre;font-family:var(--f-mono)}
+.pg-warn{color:var(--c2);font-size:11.5px;max-width:280px;margin-top:8px}
+#tooltip{position:fixed;pointer-events:none;background:rgba(0,0,0,.9);padding:8px 10px;border:1px solid #4a6a94;border-radius:6px;font-size:12px;display:none;z-index:70;line-height:1.5;color:#dfe6f0;font-family:var(--f-mono)}
+.pg-legend{font-size:11.5px;color:var(--tx2);margin-top:6px;max-width:340px;line-height:1.6}
+.math{font-family:var(--f-mono);background:#0d1117;padding:10px;border-radius:8px;font-size:11.5px;color:#a8d08d;white-space:pre;margin-top:8px}
+#regInfo{font-size:12px;line-height:1.6;margin-top:8px;color:var(--tx2)}
+</style>
+</head>
+<body data-stage="full" data-nav="all">
+
+<h1>CuTe DSL: Parameter Propagation Graph — API Parameters to Hardware Mapping</h1>
+<div class="note" style="margin-top:0">全页由<b>一个统一依赖图</b>驱动。<b>③ 图默认折叠为 7 个层方框</b>；点击展开——空间切分层（L2/L3/L4）为"切分示意图 + 数值节点"混合布局，数值层（L0/L1/L5/L6）为拓扑分列 DAG。<b>③ 图中 L3 的 warpsM/warpsN 为 atom_layout_mnk 的 EXAMPLE 模拟值</b>（真实 kernel 中由用户显式传入 <span class="mono">make_tiled_mma(..., atom_layout_mnk, permutation_mnk)</span>）。<b>⑥ Playground</b> 提供两个 API 的可交互实验区。</div>
+
+<!-- ============ 术语速查 ============ -->
+<details>
+<summary>术语速查（首次看不懂点开）<small>CuTe 官方 API 术语 15 条 · 默认收起不占空间</small></summary>
+<table class="tbl" style="margin-top:8px">
+<tr><td style="width:190px"><b>TiledCopy / TiledMma</b></td><td><span class="mono">make_tiled_copy</span> / <span class="mono">make_tiled_mma</span> 的返回值：编译期定长的“线程→职责”调度表。<b>TiledMma</b> 由 <span class="mono">make_tiled_mma(op_or_atom, atom_layout_mnk, permutation_mnk)</span> 产生，描述 Atom 被线程布局 + 值布局平铺后整个 CTA 内的分工。</td></tr>
+<tr><td><b>atom_layout_mnk</b></td><td><span class="mono">make_tiled_mma(..., atom_layout_mnk, ...)</span> 的参数：描述 Atom 在线程上的 tiling（决定 warps 数量与 M/N 排布）。本页用可切换 EXAMPLE 模拟，⑥ Playground 可实时调整。</td></tr>
+<tr><td><b>permutation_mnk</b></td><td><span class="mono">make_tiled_mma(..., permutation_mnk)</span> 的参数：对 M/N/K 值坐标的 Tiler/permutation，用于布局优化。③④ 依赖图未建模；⑥ Playground 提供简化模拟（沿 M/N/K 的 value 重复倍数）。</td></tr>
+<tr><td><b>make_tiled_copy_A</b></td><td><span class="mono">make_tiled_copy</span> 的特化构造：直接复用 MMA 侧的 A-Layout 构造 Copy 轨道，保证 copy 写入的寄存器标签与 mma 读取的完全对齐——是 <span class="mono">tSrA ⇄ tCrA</span> 免搬运 retile 的前提。</td></tr>
+<tr><td><b>make_tiled_copy_tv</b></td><td>直接显式给出 thread_layout 与 value_layout 的 TiledCopy 构造（相对 <span class="mono">make_tiled_copy(atom, tiler, thr_layout)</span> 由 atom 推导 value 布局；当默认推导不满足 swizzle/向量化要求时用 _tv 版本手动指定）。交互演示见 ⑥ Playground。</td></tr>
+<tr><td><b>ThrCopy / ThrMma</b></td><td><span class="mono">get_slice(tid)</span> 从调度表中为<b>某一个具体线程</b>切出来的切片视图；后续所有 <span class="mono">partition_*</span> 都基于它取子集。</td></tr>
+<tr><td><b>get_slice(tid)</b></td><td>查表动作：输入静态 <span class="mono">TiledCopy</span>/<span class="mono">TiledMma</span> + 运行时 <span class="mono">thread_idx</span>，输出该线程的 <span class="mono">ThrCopy</span>/<span class="mono">ThrMma</span>（纯运行时查表，无新编译期数值）。</td></tr>
+<tr><td><b>partition_S / partition_D</b></td><td>Copy 语境：按源（Source）/ 目的（Destination）端点切分数据，得到 <span class="mono">tSsA</span>（源视角）/ <span class="mono">tSrA</span>（目的视角）。</td></tr>
+<tr><td><b>partition_A / B / C</b></td><td>MMA 语境：按操作数角色 A/B/C 切分数据，得到 <span class="mono">tCsA</span> → <span class="mono">tCrA</span> 等 fragment 视图。</td></tr>
+<tr><td><b>retile_D</b></td><td>把已切好的视图<b>换一套坐标标签</b>（mode 重排），不搬任何数据。常与 <span class="mono">make_tiled_copy_A</span> 配合，保证 <span class="mono">tSrA ⇄ tCrA</span> 同一存储。</td></tr>
+<tr><td><b>tCrA / tSrA</b></td><td>同一块寄存器存储的两套逻辑坐标：MMA 视角叫 <span class="mono">tCrA</span>（C=consumer），Copy 视角叫 <span class="mono">tSrA</span>。View ≠ 数据。</td></tr>
+<tr><td><b>ldmatrix.x4</b></td><td>SMEM→寄存器的专用加载指令，一次搬 4 个 8×8 矩阵（q0–q3 象限），每线程报 1 个 16B 地址、数据按硬件表广播。</td></tr>
+<tr><td><b>mma.sync m16n8k16</b></td><td>Tensor Core 指令：A 16×16 × B 16×8 → C 16×8 f32 累加；Shape_MNK 由硬件 ISA 固定。</td></tr>
+<tr><td><b>cp.async / TMA</b></td><td>GMEM→SMEM 的异步拷贝指令族（Ampere cp.async / Hopper TMA），与 ldmatrix 同属 Copy 轨道，只是作用在另一段路径上。</td></tr>
+<tr><td><b>k-block 16×16</b></td><td>A 侧的基本数据块：32 线程 × 8 值 = 256 = 16×16，恰被一个 MMA Atom 的 K=16 一次吃满。</td></tr>
+</table>
+</details>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center;font-size:11.5px;color:var(--tx2)">
+  <b style="letter-spacing:.05em;font-size:10.5px;color:var(--tx3)">参数类别：</b>
+  <span class="badge in">INPUT 用户可改</span>
+  <span class="badge fx">HARDWARE FIXED 硬件固定</span>
+  <span class="badge d">API-DERIVED 由参数直接算出</span>
+  <span class="badge ld">LAYOUT-DERIVED 由 CuTe Layout 推出</span>
+  <span class="badge i">EXAMPLE 为可视化人为指定</span>
+  <span class="badge s">NOT DERIVED 未推导</span>
+</div>
+
+<div class="navbar">
+  <span class="nt">MAIN CANVAS FOCUS</span>
+  <button class="qbtn" data-nav="shape">SHAPE · WHERE</button>
+  <button class="qbtn" data-nav="layout">LAYOUT · HOW</button>
+  <button class="qbtn" data-nav="exec">EXECUTION · WHY</button>
+</div>
+
+<!-- ============ ① PARAMETERS ============ -->
+<h2 class="band"><span class="bn">①</span>PARAMETERS <small>Layer1 · 唯一可编辑的入口（PROBLEM / TILING / LAUNCH）</small></h2>
+<div class="bandbox">
+  <div class="hRow">
+    <div style="flex:0 0 auto">
+      <div class="mpBody">
+        <div><label>M <span class="badge in">PROBLEM</span></label><input id="inM" type="number" step="16" min="16" value="1024"></div>
+        <div><label>N <span class="badge in">PROBLEM</span></label><input id="inN" type="number" step="8" min="8" value="1024"></div>
+        <div><label>K <span class="badge in">PROBLEM</span></label><input id="inK" type="number" step="16" min="16" value="1024"></div>
+        <div><label>BM <span class="badge in">TILING</span></label><input id="inBM" type="number" step="16" min="16" value="128"></div>
+        <div><label>BN <span class="badge in">TILING</span></label><input id="inBN" type="number" step="8" min="8" value="128"></div>
+        <div><label>BK <span class="badge in">TILING</span></label><input id="inBK" type="number" step="16" min="16" value="64"></div>
+        <div><label>THREADS/CTA <span class="badge in">LAUNCH</span></label><input id="inT" type="number" step="32" min="32" value="256"></div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">
+        <button class="qbtn" data-preset="small">Small</button>
+        <button class="qbtn" data-preset="medium">Medium</button>
+        <button class="qbtn" data-preset="large">Large</button>
+        <button class="qbtn" id="randProb">Random Problem</button>
+      </div>
+      <div style="margin-top:10px">
+        <div style="font-size:10.5px;color:var(--tx3);letter-spacing:.04em;margin-bottom:4px">PARAMETER → CONSEQUENCE（点击后：受影响的<b>层方框描边变蓝</b>；展开层内节点高亮）</div>
+        <div id="paramChips" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+        <div id="chainText">点击参数芯片，查看它在依赖图中的全部下游。</div>
+      </div>
+    </div>
+    <div class="hCol" style="flex:1 1 380px">
+      <div style="font-size:10.5px;color:var(--tx3);letter-spacing:.05em;margin-bottom:2px">API LAYER · kernel.launch</div>
+      <div class="apiCard" id="launchCard"></div>
+      <div class="note" style="margin-top:6px"><span class="badge d">grid</span> API-DERIVED ← PROBLEM + TILING　<span class="badge in">block.x</span> INPUT　<span class="badge d">warps</span> = block.x ÷ warp size</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ② GRID LAYER ============ -->
+<h2 class="band"><span class="bn">②</span>GRID LAYER <small>Grid → 选中 CTA 的 M/N/K range（该选择成为下游 warp/atom/global 坐标的输入）</small></h2>
+<div class="bandbox">
+  <div class="hRow">
+    <div class="hCol">
+      <div style="font-size:10.5px;color:var(--tx3);letter-spacing:.05em;margin-bottom:4px">CTA GRID（点击选中，其 range 成为 ③④⑤ 的坐标输入）</div>
+      <div id="ctaMini"></div>
+    </div>
+    <div class="hCol">
+      <div id="ctaDetail"></div>
+      <div class="apiCard" id="kchain" style="margin-top:6px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ③ PARAMETER PROPAGATION GRAPH ============ -->
+<h2 class="band"><span class="bn">③</span>PARAMETER PROPAGATION GRAPH <small>折叠 = 7 层方框；展开 = 切分示意图 + 拓扑 DAG（官方术语对齐）</small></h2>
+<div class="bandbox">
+  <div class="hRow">
+    <div style="flex:1 1 640px;min-width:560px">
+      <svg id="gsvg" viewBox="0 0 950 480" width="100%"></svg>
+      <div class="note"><b>空间切分层</b>（L2 GRID / L3 SPLIT / L4 ATOM）：左侧为按当前参数实际比例绘制的切分示意图，右侧为拓扑分列的数值节点。<b>数值层</b>（L0/L1/L5/L6）为纯 DAG：层内无依赖者第 0 列，依赖者右移一列；箭头一律左→右。L3 的 warpsM/warpsN 节点 = <b>atom_layout_mnk 的 EXAMPLE 模拟</b>（hover 节点可见说明；交互调整见 ⑥ Playground）。</div>
+    </div>
+    <div class="hCol" style="flex:0 0 300px">
+      <div id="whyBox"><h5>REVERSE TRACE · 反向追踪</h5><div class="wy" id="whyContent">展开某层后点击节点，或点主画布的“追溯至 API”，这里显示完整来源链。</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ④ TILE SPLITTER + ATOM INSPECTOR ============ -->
+<h2 class="band"><span class="bn">④</span>TILE SPLITTER &amp; ATOM INSPECTOR <small>CTA → Warp → Atom 的二维切分；make_mma_atom / make_tiled_mma 的参数流动</small></h2>
+<div class="bandbox">
+  <div class="hRow">
+    <div class="hCol" style="flex:0 0 340px">
+      <div style="font-size:10.5px;color:var(--tx3);letter-spacing:.05em;margin-bottom:4px">SPLIT 1 · CTA → WARP（点击 W 块）</div>
+      <div id="splitWarpSvg"></div>
+      <div id="warpDetail"></div>
+    </div>
+    <div class="hCol" style="flex:0 0 300px">
+      <div style="font-size:10.5px;color:var(--tx3);letter-spacing:.05em;margin-bottom:4px">SPLIT 2 · WARP TILE → MMA ATOM（点击 atom）</div>
+      <div id="splitAtomSvg"></div>
+      <div id="atomDetail"></div>
+    </div>
+    <div class="hCol" style="flex:1 1 300px">
+      <div style="font-size:10.5px;color:var(--tx3);letter-spacing:.05em;margin-bottom:4px">API INSPECTOR · make_mma_atom / make_tiled_mma</div>
+      <div class="apiCard" id="atomApi"></div>
+      <div class="apiCard" id="tiledApi" style="margin-top:8px"></div>
+      <div class="note" style="margin-top:8px"><b>API 对应关系</b>：本页 EXAMPLE 的 warp 排布 ≈ <span class="mono">make_tiled_mma(..., atom_layout_mnk=(warpsM, warpsN, 1))</span>。<br>真实 kernel 中该参数由用户显式传入；<span class="mono">permutation_mnk</span> 在依赖图中未建模（简化模拟见 ⑥ Playground）。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ⑤ PIPELINE ============ -->
+<h2 class="band"><span class="bn">⑤</span>COPY vs MMA API PIPELINE <small>Step 编号为本表内部序号（与页面级 ①–⑧ 无关）· 点击行展开细节</small></h2>
+<div class="bandbox">
+  <table class="tbl">
+    <thead><tr><th style="width:110px">步骤</th><th>Copy 链路（SMEM → RMEM）</th><th>MMA 链路（寄存器 → Tensor Core）</th></tr></thead>
+    <tbody id="pipeBody"></tbody>
+  </table>
+  <div class="apiCard" id="pipeDetail">点击任意行，展开该步骤在当前参数下实际吃进/吐出的形状。</div>
+</div>
+
+<!-- ============ ⑥ INTERACTIVE PLAYGROUND ============ -->
+<h2 class="band"><span class="bn">⑥</span>INTERACTIVE PLAYGROUND <small>make_tiled_mma / make_tiled_copy_tv 的可交互实验区 · 上：计算划分　下：搬运划分　· 大 GEMM：C(M×N) = A(M×K) · B(K×N)</small></h2>
+<div class="bandbox" id="pgBox">
+
+  <!-- ---- ⑥.1 TiledMMA ---- -->
+  <div class="pgRow">
+    <div class="pg-panel">
+      <h3>TiledMMA 参数</h3>
+      <div class="pg-presets" style="margin-bottom:10px">
+        <button id="pgP1">Preset 1 · 基础 (2,2,1)</button>
+        <button id="pgP2">Preset 2 · 沿K平铺 (2,2,2)</button>
+        <button id="pgP3">Preset 3 · permutation 扩展</button>
+      </div>
+      <div class="pg-controls">
+        <span class="grp">大矩阵维度（画布范围）</span>
+        <label>M</label><input id="M" type="number" value="64">
+        <label>N</label><input id="N" type="number" value="64">
+        <label>K</label><input id="K" type="number" value="64">
+        <span class="grp">Atom 形状（如 m16n8k16）</span>
+        <label>atom_m</label><input id="am0" type="number" value="16">
+        <label>atom_n</label><input id="an0" type="number" value="8">
+        <label>atom_k</label><input id="ak0" type="number" value="16">
+        <span class="grp">atom_layout_mnk → atom 个数（线程数）</span>
+        <label>沿 M 复制</label><input id="am" type="number" value="2">
+        <label>沿 N 复制</label><input id="an" type="number" value="2">
+        <label>沿 K 复制</label><input id="ak" type="number" value="1">
+        <span class="grp">permutation_mnk → value 扩展，0 = 不使用（简化模拟）</span>
+        <label>perm M</label><input id="pm" type="number" value="0">
+        <label>perm N</label><input id="pn" type="number" value="0">
+        <label>perm K</label><input id="pk" type="number" value="0">
+      </div>
+      <div style="margin-top:10px">
+        <button id="pgPlay">▶ 播放 K 步骤</button>
+      </div>
+      <div class="pg-warn" id="pgWarn"></div>
+    </div>
+    <div class="pg-panel">
+      <h3>C (M×N) — 累加器，与 K 无关</h3>
+      <canvas id="cC" width="300" height="300"></canvas>
+      <div class="pg-legend">同色 = 同一组 (i,j) atom 负责的 C 子块。沿 K 的多个 atom（描边不同）写<b>同一块</b>区域，结果 <b>+= 累加</b>。</div>
+    </div>
+    <div class="pg-panel">
+      <h3>A (M×K)</h3>
+      <canvas id="cA" width="300" height="300"></canvas>
+      <div class="pg-legend">每个 atom 读 A 的 (atom_m × atom_k) 小块。沿 K 排列的 atom 各取<b>不同 K 切片</b>。</div>
+    </div>
+    <div class="pg-panel">
+      <h3>B (K×N)</h3>
+      <canvas id="cB" width="300" height="300"></canvas>
+      <div class="pg-legend">每个 atom 读 B 的 (atom_k × atom_n) 小块。</div>
+    </div>
+    <div class="pg-panel">
+      <h3>推导结果</h3>
+      <div id="pgDerived"></div>
+      <div class="math" id="pgCodeEq"></div>
+    </div>
+  </div>
+
+  <!-- ---- ⑥.2 TiledCopy ---- -->
+  <h4 style="margin:20px 0 2px;font-size:12px;color:var(--tx2)">cute.make_tiled_copy_tv(copy_atom, thread_layout, value_layout) — 数据搬运划分</h4>
+  <div class="pgRow">
+    <div class="pg-panel">
+      <h3>TiledCopy 参数</h3>
+      <div class="pg-presets" style="margin-bottom:10px">
+        <button id="pgCP1">Preset 1 · 32线程×4值</button>
+        <button id="pgCP2">Preset 2 · 16线程×8值</button>
+        <button id="pgCP3">Preset 3 · 细条纹（对比）</button>
+      </div>
+      <div class="pg-controls">
+        <span class="grp">thread_layout = (×,×)　→ 线程在 tile 上的排布</span>
+        <label>线程沿 M (Tm)</label><input id="Tm" type="number" value="4">
+        <label>线程沿 K (Tk)</label><input id="Tk" type="number" value="8">
+        <span class="grp">value_layout = (×,×)　→ 每线程的 value 排布</span>
+        <label>值沿 M (Vm)</label><input id="Vm" type="number" value="4">
+        <label>值沿 K (Vk)</label><input id="Vk" type="number" value="1">
+      </div>
+      <div class="pg-warn" id="pgCopyWarn"></div>
+      <div class="pg-legend" style="max-width:280px">
+        颜色 = 线程 tid（色相随机取）。注意每个线程拿到的是<b>按步长散布的条纹</b>，不是连续小块——这是 <span class="mono">thr_layout ⊗ val_layout</span> 组合的结果，正是处理 swizzle / 向量化时的关键自由度。<br>
+        鼠标悬停查看线程详情；右侧显示该线程 value 的排列顺序。
+      </div>
+      <div class="math" id="pgCopyCode"></div>
+    </div>
+    <div class="pg-panel">
+      <h3>源 tile (TM × TK)，如 A 的一次搬运块</h3>
+      <canvas id="cS" width="340" height="340"></canvas>
+      <div class="pg-legend">tile 形状由布局<b>推导</b>：TM = Tm×Vm，TK = Tk×Vk（即 thr_layout ⊗ val_layout）。</div>
+    </div>
+    <div class="pg-panel">
+      <h3>选中线程的 value_layout（寄存器视角）</h3>
+      <canvas id="cV" width="200" height="200"></canvas>
+      <div id="regInfo"></div>
+      <div class="pg-legend">格内数字 = value 线性序号（进寄存器的顺序）。<span class="mono">partition_S</span> 返回的 fragment 就按此序排列。</div>
+    </div>
+    <div class="pg-panel">
+      <h3>对应 CuTe 代码</h3>
+      <div class="math" id="pgCopyRealCode"></div>
+      <div class="pg-legend" style="max-width:300px">
+        <b>make_tiled_copy_tv</b> 直接给出 thr/val 两个 layout；<br>
+        <b>make_tiled_copy(atom, tiler, thr_layout)</b> 则让 value 布局由 atom 的原子 tile + tiler 推导。当默认推导不符合 swizzle 要求时，就要用 _tv 版本手动指定。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ⑦ DERIVED ============ -->
+<h2 class="band"><span class="bn">⑦</span>DERIVED QUANTITIES <small>由依赖图自动生成——同一份数据，不再手工重复</small></h2>
+<div id="macroPanel" style="margin-top:8px">
+  <table class="tbl"><thead><tr><th>量</th><th>运算</th><th>值</th><th>类别</th><th>层</th></tr></thead><tbody id="tabG"></tbody></table>
+</div>
+
+<!-- ============ ⑧ MAIN CANVAS ============ -->
+<h2 class="band"><span class="bn">⑧</span>ONE ELEMENT · lifecycle <small>数据层显微镜：反向可经 ③ 一直追到 make_mma_atom / make_tiled_mma</small></h2>
+<div class="ctl">
+  <div><label>STAGE</label>
+    <select id="selStage">
+      <option value="full">Full Flow</option><option value="tile">Tile · WHERE</option>
+      <option value="view">Layout · HOW</option><option value="copy">Copy</option>
+      <option value="register">Register</option><option value="mma">MMA · WHY</option>
+    </select></div>
+  <div><label>ROW</label><select id="selRow"></select></div>
+  <div><label>COL</label><select id="selCol"></select></div>
+  <div><button class="qbtn acc" id="goElem" style="margin-bottom:1px">Go A[m,k]</button></div>
+  <div><label>THREAD</label><select id="selLane"><option value="-1">Auto</option></select></div>
+  <div style="display:flex;gap:5px;flex-wrap:wrap">
+    <button class="qbtn" data-q="0,0">A[0,0]</button><button class="qbtn" data-q="0,1">A[0,1]</button>
+    <button class="qbtn" data-q="1,0">A[1,0]</button><button class="qbtn" data-q="1,1">A[1,1]</button>
+    <button class="qbtn" id="randBtn">Random</button><button class="qbtn" id="clrBtn">Clear</button>
+  </div>
+  <div style="display:flex;gap:5px;align-items:center">
+    <button class="qbtn" id="playBtn">▶ Play Dataflow</button>
+    <button class="qbtn acc" id="traceBtn">▶ Trace Layout</button>
+    <button class="qbtn" id="resetBtn">↺ Reset</button>
+    <span class="mono" id="stepLbl" style="font-size:11px;color:var(--tx3)">STEP –</span>
+  </div>
+</div>
+<svg id="main" viewBox="0 0 980 1130" width="100%" style="display:block;margin-top:6px"></svg>
+
+<div class="panel" id="microStrip" style="margin-top:10px">
+  <h4>INSPECT THE SELECTED ELEMENT · 显微镜　<button class="qbtn" id="microTrace" style="float:right">⇱ 追溯至 API（make_mma_atom → make_tiled_mma → 参数）</button></h4>
+  <div id="microChain" class="microChain">点击主画布或下方 16×16 矩阵中的任意 element 开始。</div>
+</div>
+
+<div class="bottom">
+  <div style="flex:0 0 262px;display:flex;flex-direction:column;gap:12px">
+    <div class="panel"><h4>LAYOUT DECOMPOSER　<span id="dcTitle" style="font-weight:400"></span></h4><div id="decomp"><div class="note">逐步分解，见上方显微镜摘要。</div></div></div>
+    <div class="panel"><h4>RELATIONSHIP PANEL</h4><div id="relPanel" class="chain">点击一个 element / lane / register 开始追踪。</div></div>
+  </div>
+  <div class="panel" style="flex:0 0 508px">
+    <h4>INTERACTIVE MAPPING · 16×16 k-block　<span id="cmpLbl" style="font-weight:400;color:var(--c2)"></span></h4>
+    <div style="display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap" id="modeBtns">
+      <button class="qbtn on" data-m="matrix">Matrix</button><button class="qbtn" data-m="thread">Thread</button>
+      <button class="qbtn" data-m="register">Register</button><button class="qbtn" data-m="bank">SMEM Bank</button>
+      <button class="qbtn" data-m="offset">Phys Offset</button>
+    </div>
+    <svg id="matrix" viewBox="0 0 500 480" width="100%"></svg>
+    <div class="note" style="margin:2px 0 8px">线程选择器　<span class="mono" id="tdecomp"></span>　（点击 lane = 反向追踪）</div>
+    <div id="selwrap" style="display:grid;grid-template-columns:auto repeat(4,52px);gap:3px;align-items:center"></div>
+    <div class="note" id="laneNote" style="margin-top:8px"></div>
+  </div>
+  <div style="flex:1 1 280px;min-width:270px;display:flex;flex-direction:column;gap:12px">
+    <div class="panel"><h4>MAPPING DETAIL　<span id="detTitle" style="font-weight:400"></span></h4><div id="detTbl"></div></div>
+    <div class="panel"><h4>MEMORY INSPECTOR</h4><div id="memIns"><div class="note">选择一个 element。</div></div></div>
+    <div class="panel"><h4>REGISTER INSPECTOR</h4><div id="regIns"><div class="note">选择一个 element / lane / register。</div></div></div>
+    <div class="panel"><h4>REGISTER FILE · warp 0（ldmatrix 物理视角 r0–r3，b32）</h4><div class="rf" id="regFile"></div></div>
+  </div>
+</div>
+
+<footer>
+  <div class="big">One dependency graph · forward propagation · reverse trace · down to one element.</div>
+  <div class="cn">改一个参数 → 整张图变化 → 点击任意结果 → 反向追到参数/API → 再定位到具体 element / thread / register。</div>
+  <div class="bound">warp arrangement is determined by atom_layout_mnk of make_tiled_mma (API parameter) but shown here as EXAMPLE — real value must be supplied by the user when constructing the TiledMma · B operand placeholder only · detailed views fix one warp / one 16×16 k-block · addresses = base + offset (swizzle omitted) · r0–r3 are logical b32 grouping, not SASS regnum · not a runtime register dump · permutation_mnk simplified only in the Playground section (value repetition), not in the dependency graph.</div>
+</footer>
+
+<div id="tip"></div>
+<div id="tooltip"></div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<marker id="mG" markerWidth="10" markerHeight="10" refX="8.5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="var(--c3)"/></marker>
+<marker id="mK" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--tx2)"/></marker>
+<marker id="mD" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--tx4)"/></marker>
+<marker id="mP" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--c4)"/></marker>
+<marker id="gArr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="var(--tx3)"/></marker>
+<marker id="gArrB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--c1)"/></marker>
+</defs></svg>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+function E(t,a,p,txt){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+function $(id){return document.getElementById(id)}
+function h(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function fmt(n){if(n>=1e9)return (n/1e9).toFixed(2)+' G';if(n>=1e6)return (n/1e6).toFixed(n>=1e7?0:2)+' M';return n.toLocaleString('en-US')}
+function fmtB(n){if(n>=1048576)return (n/1048576).toFixed(1)+' MB';if(n>=1024)return (n/1024).toFixed(n%1024?1:0)+' KB';return n+' B'}
+
+/* ================================================================
+   UNIFIED DEPENDENCY GRAPH · G（官方术语对齐版）
+   layer: 0 PARAMETER / 1 API / 2 GRID / 3 SPLIT / 4 ATOM / 5 LAYOUT / 6 DATA
+   ================================================================ */
+var G={}, ORDER=[];
+var CATLBL={INPUT:'INPUT',HW:'HW FIXED',D:'API-DERIVED',L:'LAYOUT-DERIVED',EX:'EXAMPLE'};
+var CATCLS={INPUT:'in',HW:'fx',D:'d',L:'ld',EX:'i'};
+var EX_NOTE='※ 最终由 make_tiled_mma 的 atom_layout_mnk 决定；此处为可视化 EXAMPLE（真实值由用户显式传入）。';
+var LAYER_LABEL=['L0 · PARAMETER（用户/API 输入）','L1 · API · kernel.launch','L2 · GRID（Grid / k-stage / k-block）','L3 · SPLIT（atom_layout_mnk → Warp Tile）','L4 · ATOM（MMA Atom 与重复）','L5 · LAYOUT（LayoutA → thread）','L6 · DATA（资源与指令量）'];
+var SPLIT_VISUAL_LAYERS={2:true,3:true,4:true};
+function def(id,cat,layer,label,deps,op,compute){
+  G[id]={id:id,cat:cat,layer:layer,label:label,deps:deps,op:op,compute:compute,val:null,x:0,y:0,_pos:false};
+  ORDER.push(id);
+}
+/* L0 PARAMETER */
+def('M','INPUT',0,'Problem M',[],'INPUT',function(m){return m.M});
+def('N','INPUT',0,'Problem N',[],'INPUT',function(m){return m.N});
+def('K','INPUT',0,'Problem K',[],'INPUT',function(m){return m.K});
+def('BM','INPUT',0,'CTA tile BM',[],'INPUT',function(m){return m.BM});
+def('BN','INPUT',0,'CTA tile BN',[],'INPUT',function(m){return m.BN});
+def('BK','INPUT',0,'CTA tile BK',[],'INPUT',function(m){return m.BK});
+def('tpc','INPUT',0,'threads/CTA',[],'INPUT',function(m){return m.tpc});
+/* L1 API */
+def('warpsize','HW',1,'warp size',[],'HARDWARE',function(){return 32});
+def('warps','D',1,'warps / CTA',['tpc','warpsize'],'div',function(m,g){return g('tpc')/g('warpsize')});
+/* L2 GRID */
+def('gridM','D',2,'Grid M',['M','BM'],'ceil_div',function(m,g){return Math.ceil(g('M')/g('BM'))});
+def('gridN','D',2,'Grid N',['N','BN'],'ceil_div',function(m,g){return Math.ceil(g('N')/g('BN'))});
+def('grid','D',2,'Grid (gx × gy)',['gridM','gridN'],'pair',function(m,g){return g('gridM')+' × '+g('gridN')});
+def('ctas','D',2,'total CTAs',['gridM','gridN'],'mul',function(m,g){return g('gridM')*g('gridN')});
+def('totalThr','D',2,'total threads',['ctas','tpc'],'mul',function(m,g){return g('ctas')*g('tpc')});
+def('kstage','D',2,'k-stages',['K','BK'],'ceil_div',function(m,g){return Math.ceil(g('K')/g('BK'))});
+def('ablkM','D',2,'A k-block rows',['BM'],'div 16',function(m,g){return g('BM')/16});
+def('ablkK','D',2,'A k-block cols',['BK'],'div 16',function(m,g){return g('BK')/16});
+/* L3 SPLIT · warpsM/N = atom_layout_mnk 的 EXAMPLE 模拟 */
+def('warpsM','EX',3,'warpsM（atom_layout_mnk 示例）',['warps'],'atom_layout_mnk · illustrative',function(m,g){return +State.warpTile.split('x')[0]});
+def('warpsN','EX',3,'warpsN（atom_layout_mnk 示例）',['warps'],'atom_layout_mnk · illustrative',function(m,g){return +State.warpTile.split('x')[1]});
+def('wtM','D',3,'Warp Tile M',['BM','warpsM'],'BM ÷ warpsM',function(m,g){return g('BM')/g('warpsM')});
+def('wtN','D',3,'Warp Tile N',['BN','warpsN'],'BN ÷ warpsN',function(m,g){return g('BN')/g('warpsN')});
+/* L4 ATOM */
+def('atomM','HW',4,'MMA Atom M（Shape_MNK[0]）',[],'HARDWARE',function(){return 16});
+def('atomN','HW',4,'MMA Atom N（Shape_MNK[1]）',[],'HARDWARE',function(){return 8});
+def('atomK','HW',4,'MMA Atom K（Shape_MNK[2]）',[],'HARDWARE',function(){return 16});
+def('repM','D',4,'atom M rep / warp',['wtM','atomM'],'wtM ÷ atomM',function(m,g){return g('wtM')/g('atomM')});
+def('repN','D',4,'atom N rep / warp',['wtN','atomN'],'wtN ÷ atomN',function(m,g){return g('wtN')/g('atomN')});
+/* L5 LAYOUT */
+def('layoutAT','L',5,'LayoutA T = 32 threads',['atomK','atomM'],'atom 256 ÷ V=8',function(m,g){return 32});
+def('layoutAV','L',5,'LayoutA V = 8 fp16/lane',['atomK','atomM'],'from atom LayoutA',function(m,g){return 8});
+def('laneMap','L',5,'lane = 4·gid + tig',['layoutAT'],'layout_map (T mode)',function(m,g){return '4·gid + tig'});
+/* L6 DATA */
+def('sA','D',6,'sA bytes',['BM','BK'],'BM·BK·2',function(m,g){return g('BM')*g('BK')*2});
+def('sB','D',6,'sB bytes',['BN','BK'],'BN·BK·2',function(m,g){return g('BN')*g('BK')*2});
+def('accLane','D',6,'acc f32/lane',['BM','BN','tpc'],'BM·BN·4÷tpc',function(m,g){return g('BM')*g('BN')*4/g('tpc')});
+def('mmaCta','D',6,'mma.sync / CTA',['BM','BN','K'],'(BM/16)(BN/8)(K/16)',function(m,g){return (g('BM')/16)*(g('BN')/8)*g('K')});
+def('ldCta','D',6,'ldmatrix.x4 / CTA',['BM','K'],'(BM/16)·K/16',function(m,g){return (g('BM')/16)*g('K')});
+
+function evalGraph(){
+  ORDER.forEach(function(id){var n=G[id];n.val=n.compute(State.macro,function(d){return G[d].val})});
+}
+function traceDown(id){
+  var out={},q=[id];out[id]=1;
+  while(q.length){var c=q.shift();ORDER.forEach(function(nid){
+    if(!out[nid]&&G[nid].deps.indexOf(c)>=0){out[nid]=1;q.push(nid)}
+  })}
+  return out;
+}
+function fmtNodeVal(n){
+  var v=n.val;
+  if(typeof v==='string')return v;
+  if(n.id==='sA'||n.id==='sB')return fmtB(v);
+  if(n.id==='accLane')return (v/4)+' f32';
+  if(n.id==='totalThr'||n.id==='mmaCta'||n.id==='ldCta')return fmt(v);
+  return String(v);
+}
+var EX_CHAIN_IDS={warpsM:1,warpsN:1,laneMap:1,layoutAT:1,layoutAV:1};
+function whyNode(id){
+  var seen={},lines=[];
+  function rec(i,d){
+    if(seen[i]){lines.push({d:d,txt:'↳ '+G[i].label+'（见上）',src:true});return}
+    seen[i]=1;
+    var n=G[i];
+    var src=n.deps.length?('　⟵ '+n.op+'( '+n.deps.map(function(dp){return G[dp].label+' = '+fmtNodeVal(G[dp])}).join(', ')+' )'):'　⟵ '+n.op;
+    lines.push({d:d,txt:'['+CATLBL[n.cat]+'] '+n.label+' = '+fmtNodeVal(n)+src});
+    n.deps.slice().reverse().forEach(function(dp){rec(dp,d+1)});
+  }
+  rec(id,0);
+  var s='<h5>REVERSE TRACE · '+G[id].label+'</h5><div class="wy">';
+  lines.forEach(function(L){s+='<span class="step'+(L.src?' src':'')+'" style="--ind:'+L.d+'">'+L.txt+'</span>'});
+  s+='<div style="margin-top:6px"><span class="res">'+G[id].label+' = '+fmtNodeVal(G[id])+'</span></div>';
+  if(EX_CHAIN_IDS[id])s+='<div class="step note" style="--ind:0">'+EX_NOTE+'</div>';
+  s+='</div>';
+  $('whyBox').innerHTML=s;
+}
+
+function computeLayerRanks(ids, layer){
+  var rank={};
+  function rk(id){
+    if(rank[id]!=null)return rank[id];
+    var inDeps=G[id].deps.filter(function(dp){return G[dp].layer===layer});
+    var r=inDeps.length?Math.max.apply(null,inDeps.map(function(dp){return rk(dp)}))+1:0;
+    rank[id]=r;return r;
+  }
+  ids.forEach(rk);
+  var byRank={};
+  ids.forEach(function(id){(byRank[rank[id]]=byRank[rank[id]]||[]).push(id)});
+  var maxRank=Math.max.apply(null,ids.map(function(id){return rank[id]}));
+  return {rank:rank,byRank:byRank,maxRank:maxRank};
+}
+
+function layerSummary(){
+  var X=deriveMacro(),m=State.macro;
+  return [
+    {res:'M='+m.M+' · N='+m.N+' · K='+m.K,
+     det:'BM='+m.BM+' · BN='+m.BN+' · BK='+m.BK+' · threads/CTA='+m.tpc+'（唯一可编辑层）'},
+    {res:'grid=('+X.gx+','+X.gy+',1) · block=('+m.tpc+',1,1) → '+X.warps+' warps',
+     det:'grid.x=ceil(M/BM) · grid.y=ceil(N/BN) · block.x÷32=warps'},
+    {res:X.ctas+' CTAs · '+X.kStages+' k-stages · A k-block '+X.abm+'×'+X.abk+'/stage',
+     det:'Grid='+X.gx+'×'+X.gy+'（ceil(M/BM)×ceil(N/BN)）· (BM/16)×(BK/16) · CTA(x,y)→M/N range（见②）'},
+    {res:'Warp Tile = '+X.warpC.h+'×'+X.warpC.w,
+     det:'atom_layout_mnk 示例 '+X.wm+'×'+X.wn+' · BM÷warpsM × BN÷warpsN = '+m.BM+'÷'+X.wm+' × '+m.BN+'÷'+X.wn},
+    {res:'MMA Atom 16×8×16 → '+X.mRep+'×'+X.nRep+' / warp',
+     det:'make_mma_atom → atom Shape_MNK 固定 · repetition = WarpTile÷atom = '+X.warpC.h+'÷16 × '+X.warpC.w+'÷8'},
+    {res:'LayoutA (T=32, V=8)',
+     det:'T mode → lane = 4·gid + tig · V mode → 8 fp16 = 4 b32 · 32×8=256=16×16 k-block'},
+    {res:'sA='+fmtB(X.sA)+' · sB='+fmtB(X.sB)+' · acc '+(X.accPerLane/4)+' f32/lane',
+     det:'mma/CTA='+fmt(X.mmaCta)+' · ldmatrix/CTA='+fmt(X.ldCta)+' · A[m,k]→CTA→warp→atom→lane→reg（见⑧）'}
+  ];
+}
+
+function renderSplitVisual(s, x, y, w, h, title, rowsN, colsN, subLabel){
+  E('text',{x:x,y:y+12,'font-size':10,fill:'var(--tx3)','pointer-events':'none'},s,title);
+  var gx=x, gy=y+20, gw=w-10, gh=h-46;
+  var cw=gw/colsN, ch=gh/rowsN;
+  for(var r=0;r<rowsN;r++)for(var c=0;c<colsN;c++){
+    var first=(r===0&&c===0);
+    E('rect',{x:gx+c*cw,y:gy+r*ch,width:Math.max(2,cw-2),height:Math.max(2,ch-2),rx:2,
+      fill:('color-mix(in srgb,var(--c1) '+(first?30:14)+'%,transparent)'),
+      stroke:'var(--c1)','stroke-width':first?1.6:0.7},s);
+  }
+  E('text',{x:x,y:y+h-6,'font-size':9,'font-family':'var(--f-mono)',fill:'var(--tx2)','pointer-events':'none'},s,subLabel);
+}
+
+var NODE_W=130, NODE_H=58, COL_GAP=60, ROW_GAP=14;
+function renderGraph(){
+  var s=$('gsvg');s.innerHTML='';
+  var XG=deriveMacro(),m=State.macro;
+  var SUM=layerSummary();
+  var down=State.pf?traceDown(State.pf):null;
+  var gap=22, boxW=880, x0=35;
+  var y=20, bounds=[];
+  var maxSubW=boxW;
+
+  function drawNode(n,hit,dn){
+    var ng=E('g',{'class':'gnode'+(dn?(hit?' pfHit':' pfDim'):''),'data-t':'gn','data-a':n.id,cursor:'pointer'},s);
+    var stroke=n.cat==='INPUT'?'var(--c1)':(n.cat==='HW'?'var(--c4)':(n.cat==='EX'?'var(--tx3)':(n.cat==='L'?'var(--ld)':'var(--c3)')));
+    E('rect',{x:n.x,y:n.y,width:NODE_W,height:NODE_H,rx:6,fill:'var(--sf2)',stroke:stroke,'stroke-width':hit?2.2:1.2,'stroke-dasharray':n.cat==='EX'?'4 3':'none'},ng);
+    E('text',{x:n.x+7,y:n.y+14,'font-size':8.2,fill:'var(--tx2)','pointer-events':'none'},ng,n.label.length>14?n.label.slice(0,13)+'…':n.label);
+    E('text',{x:n.x+7,y:n.y+33,'font-size':11,'font-family':'var(--f-mono)','font-weight':600,fill:'var(--tx1)','pointer-events':'none'},ng,String(fmtNodeVal(n)).slice(0,15));
+    var xdeps=n.deps.filter(function(dp){return G[dp].layer!==n.layer});
+    var farDeps=xdeps.filter(function(dp){return Math.abs(G[dp].layer-n.layer)>1});
+    if(farDeps.length){
+      E('circle',{cx:n.x+NODE_W-11,cy:n.y+11,r:6,fill:'var(--wn)'},ng);
+      E('text',{x:n.x+NODE_W-11,y:n.y+13.5,'text-anchor':'middle','font-size':7.5,'font-weight':700,fill:'#fff','pointer-events':'none'},ng,farDeps.length);
+    }
+    var tt=E('title',{},ng);
+    tt.textContent=n.label+'\n类别: '+CATLBL[n.cat]+'\nop: '+n.op+'( '+(n.deps.join(', ')||'—')+' )'
+      +(xdeps.length?('\n跨层来源: '+xdeps.map(function(dp){return G[dp].label+' (L'+G[dp].layer+')'+(Math.abs(G[dp].layer-n.layer)>1?' ★远距离':'')}).join(', ')):'')
+      +(n.cat==='EX'?('\n'+EX_NOTE):'')
+      +'\n点击 = 反向追踪来源链';
+  }
+  function drawEdges(ids,layer){
+    ids.forEach(function(id){
+      var n=G[id];
+      n.deps.filter(function(dp){return G[dp].layer===layer&&G[dp]._pos}).forEach(function(dp){
+        var d=G[dp];
+        if(d.x>=n.x)return;
+        E('path',{d:'M'+(d.x+NODE_W)+','+(d.y+NODE_H/2)+
+          ' C '+(d.x+NODE_W+COL_GAP*0.5)+','+(d.y+NODE_H/2)+
+          ' '+(n.x-COL_GAP*0.5)+','+(n.y+NODE_H/2)+
+          ' '+n.x+','+(n.y+NODE_H/2),
+          stroke:'var(--tx4)','stroke-width':1,fill:'none','marker-end':'url(#gArr)',opacity:.55,'pointer-events':'none'},s);
+      });
+    });
+  }
+  function layoutByRank(ids,layer,colX0,topY){
+    var L=computeLayerRanks(ids,layer);
+    var maxRows=Math.max.apply(null,Object.keys(L.byRank).map(function(r){return L.byRank[r].length}));
+    var numCols=L.maxRank+1;
+    for(var r=0;r<=L.maxRank;r++){
+      var colIds=L.byRank[r]||[];
+      var colX=colX0+r*(NODE_W+COL_GAP);
+      var colY=topY+(maxRows-colIds.length)*(NODE_H+ROW_GAP)/2;
+      colIds.forEach(function(id,ri){
+        var n=G[id];
+        n.x=colX; n.y=colY+ri*(NODE_H+ROW_GAP);
+        n._pos=true;
+      });
+    }
+    return {L:L,numCols:numCols,maxRows:maxRows,w:numCols*(NODE_W+COL_GAP),h:30+maxRows*(NODE_H+ROW_GAP)+10};
+  }
+
+  LAYER_LABEL.forEach(function(lbl,i){
+    var expanded=(State.expandedLayer===i);
+    var top=y;
+    var g=E('g',{'class':'layerBox',cursor:'pointer','data-t':'layerToggle','data-a':i},s);
+
+    if(!expanded){
+      var layerHit=down&&ORDER.some(function(id){return G[id].layer===i&&down[id]});
+      var su=SUM[i];
+      var boxH=66;
+      E('rect',{'class':'lbox',x:x0,y:y,width:boxW,height:boxH,rx:10,fill:'var(--sf2)',
+        stroke:layerHit?'var(--c1)':'var(--bd)','stroke-width':layerHit?2.4:1.3},g);
+      E('text',{x:x0+14,y:y+17,'font-size':10,'font-weight':700,fill:layerHit?'var(--c1)':'var(--tx3)','pointer-events':'none'},g,lbl+'　▸ 点击展开');
+      E('text',{x:x0+14,y:y+38,'font-size':13.5,'font-weight':700,'font-family':'var(--f-mono)',fill:'var(--tx1)','pointer-events':'none'},g,su.res);
+      E('text',{x:x0+14,y:y+56,'font-size':9.5,'font-family':'var(--f-mono)',fill:'var(--tx3)','pointer-events':'none'},g,su.det);
+      y+=boxH;
+    }else if(SPLIT_VISUAL_LAYERS[i]){
+      var allIds=ORDER.filter(function(id){return G[id].layer===i});
+      allIds.forEach(function(id){G[id]._pos=false});
+      var numericIds=allIds.filter(function(id){return G[id].cat!=='HW'&&G[id].cat!=='EX'});
+      var VIS_W=400, VIS_H=140;
+      var Lr=numericIds.length?computeLayerRanks(numericIds,i):null;
+      var numH=30;
+      if(Lr)numH=30+Math.max.apply(null,Object.keys(Lr.byRank).map(function(r){return Lr.byRank[r].length}))*(NODE_H+ROW_GAP)+10;
+      var subH=Math.max(numH, VIS_H+52);
+      var subW2=boxW;
+      var nx0=x0+20+VIS_W+20;
+      E('rect',{'class':'ebox',x:x0,y:y,width:subW2,height:subH,rx:10,fill:'color-mix(in srgb,var(--c1) 4%,transparent)',
+        stroke:'var(--c1)','stroke-width':2},g);
+      E('text',{x:x0+14,y:y+18,'font-size':10.5,'font-weight':700,fill:'var(--c1)','pointer-events':'none'},g,lbl+'　▾ 点击任意空白处收起');
+      if(i===2){
+        E('text',{x:x0+20,y:y+42,'font-size':10,fill:'var(--tx3)'},s,'CTA grid '+XG.gx+'×'+XG.gy+'（★ = 选中）');
+        var gsX=x0+20,gsY=y+52,cs2=Math.max(4,Math.min(14,Math.floor(360/XG.gy)));
+        for(var yy=0;yy<XG.gy;yy++)for(var xx=0;xx<XG.gx;xx++){
+          var ctd=(xx===State.ctaSel.x&&yy===State.ctaSel.y);
+          E('rect',{x:gsX+xx*cs2,y:gsY+yy*cs2,width:cs2-1,height:cs2-1,rx:1.5,
+            fill:ctd?'color-mix(in srgb,var(--c3) 45%,transparent)':'color-mix(in srgb,var(--tx4) 14%,transparent)',
+            stroke:ctd?'var(--c3)':'var(--bd)','stroke-width':ctd?1.5:.5},s);
+        }
+        E('text',{x:x0+20,y:y+VIS_H+44,'font-size':9,'font-family':'var(--f-mono)',fill:'var(--tx2)'},s,'grid = ceil(M/BM) × ceil(N/BN) = '+XG.gx+' × '+XG.gy);
+      }else if(i===3){
+        renderSplitVisual(s, x0+20, y+30, VIS_W, VIS_H,
+          'CTA '+m.BM+'×'+m.BN+' → warp 排布（atom_layout_mnk 示例 = '+XG.wm+'×'+XG.wn+'）',
+          XG.wm, XG.wn,
+          'Warp Tile = BM÷warpsM × BN÷warpsN = '+XG.warpC.h+'×'+XG.warpC.w+' · 真实值由 make_tiled_mma 传入 · 交互调整见⑥');
+      }else if(i===4){
+        renderSplitVisual(s, x0+20, y+30, VIS_W, VIS_H,
+          'Warp Tile '+XG.warpC.h+'×'+XG.warpC.w+' → atom '+G.atomM.val+'×'+G.atomN.val+' 切分（'+XG.mRep+'×'+XG.nRep+' 个）',
+          XG.mRep, XG.nRep,
+          'make_mma_atom → Shape_MNK ('+G.atomM.val+','+G.atomN.val+','+G.atomK.val+') 固定 · 每 cell = 一次 mma.sync');
+      }
+      if(numericIds.length&&Lr){
+        var maxRows2=Math.max.apply(null,Object.keys(Lr.byRank).map(function(r){return Lr.byRank[r].length}));
+        for(var r3=0;r3<=Lr.maxRank;r3++){
+          var colIds=Lr.byRank[r3]||[];
+          var colX=nx0+r3*(NODE_W+COL_GAP);
+          var colY=y+30+(maxRows2-colIds.length)*(NODE_H+ROW_GAP)/2;
+          colIds.forEach(function(id,ri){
+            var n=G[id];
+            n.x=colX; n.y=colY+ri*(NODE_H+ROW_GAP);
+            n._pos=true;
+          });
+        }
+        numericIds.forEach(function(id){drawNode(G[id],down&&down[id],down)});
+        drawEdges(numericIds,i);
+      }
+      y+=subH;
+      maxSubW=Math.max(maxSubW,subW2);
+    }else{
+      var ids2=ORDER.filter(function(id){return G[id].layer===i});
+      ids2.forEach(function(id){G[id]._pos=false});
+      var res=layoutByRank(ids2,i,x0+20,y+30);
+      var subW3=Math.max(boxW, 40+res.w);
+      var innerH3=res.h;
+      E('rect',{'class':'ebox',x:x0,y:y,width:subW3,height:innerH3,rx:10,fill:'color-mix(in srgb,var(--c1) 4%,transparent)',
+        stroke:'var(--c1)','stroke-width':2},g);
+      E('text',{x:x0+14,y:y+18,'font-size':10.5,'font-weight':700,fill:'var(--c1)','pointer-events':'none'},g,lbl+'　▾ 点击任意空白处收起');
+      ids2.forEach(function(id){drawNode(G[id],down&&down[id],down)});
+      drawEdges(ids2,i);
+      y+=innerH3;
+      maxSubW=Math.max(maxSubW,subW3);
+    }
+    bounds.push({top:top,bottom:y});
+    y+=gap;
+  });
+
+  for(var bi=0;bi<bounds.length-1;bi++){
+    E('line',{x1:x0+boxW/2,y1:bounds[bi].bottom,x2:x0+boxW/2,y2:bounds[bi+1].top,
+      stroke:'var(--c1)','stroke-width':3,opacity:.55,'marker-end':'url(#gArrB)'},s);
+  }
+  s.setAttribute('viewBox','0 0 '+Math.max(950,maxSubW+10)+' '+(y+10));
+}
+function renderChips(){
+  var w=$('paramChips');w.innerHTML='';
+  ['M','N','K','BM','BN','BK','tpc'].forEach(function(p){
+    var b=document.createElement('button');
+    b.className='qbtn pf'+(State.pf===p?' on':'');
+    b.textContent=p;
+    b.setAttribute('data-t','pf');b.setAttribute('data-a',p);
+    w.appendChild(b);
+  });
+}
+function applyParamFocus(){
+  var down=State.pf?traceDown(State.pf):null;
+  document.querySelectorAll('[data-params]').forEach(function(el){
+    var ps=el.getAttribute('data-params');
+    el.classList.remove('pfHit','pfDim');
+    if(down&&ps){
+      var hit=ps.split(' ').some(function(p){return down[p]});
+      el.classList.add(hit?'pfHit':'pfDim');
+    }
+  });
+  if(State.pf){
+    var ids=Object.keys(down).filter(function(i){return i!==State.pf});
+    var layers=Object.keys(down).map(function(i){return G[i].layer}).filter(function(v,i,arr){return arr.indexOf(v)===i}).sort();
+    $('chainText').innerHTML='<b style="color:var(--c1)">'+State.pf+'</b> 的下游（'+ids.length+' 个量，涉及 L'+layers.join('/L')+' 层）：　'+ids.map(function(i){return G[i].label}).join('　→　');
+  }else $('chainText').textContent='点击参数芯片，查看它在依赖图中的全部下游。';
+  renderGraph();
+}
+
+/* ================= MACRO ================= */
+var PRESETS={
+  small:{M:256,N:256,K:256,BM:64,BN:64,BK:32,tpc:128},
+  medium:{M:1024,N:1024,K:1024,BM:128,BN:128,BK:64,tpc:256},
+  large:{M:4096,N:4096,K:4096,BM:128,BN:256,BK:64,tpc:256}
+};
+function clampTo(v,mult,min){v=Math.round(v/mult)*mult;return Math.max(min,v)}
+function readMacroInputs(){
+  var g=function(id,d){var v=parseInt($(id).value,10);return isNaN(v)?d:v};
+  return {M:clampTo(g('inM',1024),16,16),N:clampTo(g('inN',1024),8,8),K:clampTo(g('inK',1024),16,16),
+    BM:clampTo(g('inBM',128),16,16),BN:clampTo(g('inBN',128),8,8),BK:clampTo(g('inBK',64),16,16),
+    tpc:clampTo(g('inT',256),32,32)};
+}
+function syncMacroInputs(){
+  var m=State.macro;
+  $('inM').value=m.M;$('inN').value=m.N;$('inK').value=m.K;
+  $('inBM').value=m.BM;$('inBN').value=m.BN;$('inBK').value=m.BK;$('inT').value=m.tpc;
+}
+function warpPairs(w){var out=[];for(var a=1;a<=8;a++)if(w%a===0){var b=w/a;if(b<=8)out.push(a+'x'+b)}return out.length?out:['1x1']}
+function ensureWarpTile(){
+  var w=State.macro.tpc/32, ps=warpPairs(w);
+  if(ps.indexOf(State.warpTile)<0)State.warpTile=ps.indexOf('2x4')>=0?'2x4':ps[0];
+}
+function deriveMacro(){
+  evalGraph();
+  var v=function(id){return G[id].val};
+  var wm=v('warpsM'),wn=v('warpsN'),warps=v('warps');
+  var wtValid=(wm*wn===warps);
+  return {
+    gx:v('gridM'),gy:v('gridN'),ctas:v('ctas'),warps:warps,kStages:v('kstage'),
+    abm:v('ablkM'),abk:v('ablkK'),aBlocks:v('ablkM')*v('ablkK'),
+    sA:v('sA'),sB:v('sB'),totalThr:v('totalThr'),mmaCta:v('mmaCta'),ldCta:v('ldCta'),
+    macs:State.macro.M*State.macro.N*State.macro.K,flops:2*State.macro.M*State.macro.N*State.macro.K,
+    wm:wm,wn:wn,wtValid:wtValid,warpC:{h:v('wtM'),w:v('wtN')},
+    mRep:v('repM'),nRep:v('repN'),
+    accCta:State.macro.BM*State.macro.BN*4,accPerLane:v('accLane'),
+    global16:v('ctas')*v('kstage')*v('ablkM')*v('ablkK'),
+    divOK:(State.macro.BM%wm===0&&State.macro.BN%wn===0)
+  };
+}
+function globalCoord(m,k){
+  var M=State.macro;
+  return {gm:State.ctaSel.x*M.BM+State.kbFocus.mi*16+m,
+    gk:'s·'+M.BK+' + '+State.kbFocus.ki+'·16 + '+k+'（s = k-stage 循环变量，symbolic）',
+    ctaRow:State.ctaSel.x,ctaCol:State.ctaSel.y};
+}
+
+/* ================= STATE ================= */
+var State={
+  sel:null,cmp:null,stage:'full',mode:'matrix',step:-1,trace:null,
+  kbFocus:{mi:0,ki:0},warpTile:'2x4',pf:null,warpSel:0,atomSel:null,
+  expandedLayer:null,pipeSel:null,
+  ctaSel:{x:0,y:0},
+  macro:{M:1024,N:1024,K:1024,BM:128,BN:128,BK:64,tpc:256}
+};
+function curLane(){var s=State.sel;if(!s)return null;return s.type!=='elem'?s.lane:ELEM[s.m+','+s.k].lane}
+function setStage(st){State.stage=st;document.body.dataset.stage=st;$('selStage').value=st}
+function setNav(nv){State.nav=nv;document.body.dataset.nav=nv;
+  document.querySelectorAll('[data-nav].qbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-nav')===nv)})}
+function clearAnim(){if(window.__animT){clearInterval(window.__animT);window.__animT=null}}
+function clearRaf(){if(window.__raf){cancelAnimationFrame(window.__raf);window.__raf=null}}
+
+/* ================= ELEMENT / LANE DATA ================= */
+var KB=16;
+function elemInfo(m,k){
+  var j=k&1,b=(m>>3)&1,c=k>>3,tig=(k>>1)&3,gid=m&7;
+  var lane=gid*4+tig,r=j+2*b+4*c,q=b+2*c;
+  var off=m*KB+k,byte=off*2;
+  return {m:m,k:k,gid:gid,b:b,tig:tig,j:j,c:c,lane:lane,r:r,q:q,
+    off:off,byte:byte,bank:(byte>>2)%32,
+    gaddr:'gA_base + 0x'+byte.toString(16),saddr:'sA_base + 0x'+byte.toString(16)};
+}
+var ELEM={};for(var _m=0;_m<16;_m++)for(var _k=0;_k<16;_k++)ELEM[_m+','+_k]=elemInfo(_m,_k);
+var LANE=[];for(var _l=0;_l<32;_l++){
+  var tig=_l%4,gid=(_l/4)|0,rd=[],q2=(_l/8)|0,r2=_l%8;
+  for(var rr=0;rr<8;rr++){var j=rr&1,b=(rr>>1)&1,c=rr>>2;rd.push({m:gid+8*b,k:2*tig+j+8*c,r:rr,q:b+2*c})}
+  LANE.push({lane:_l,tig:tig,gid:gid,reads:rd,q:q2,row:r2,feeds:{q:q2,row:r2,m:(q2&1)*8+r2,k0:(q2>>1)*8}});
+}
+function laneElem(lane,r){var tig=lane%4,gid=(lane/4)|0,j=r&1,b=(r>>1)&1,c=r>>2;return{m:gid+8*b,k:2*tig+j+8*c}}
+function computeHL(sel){
+  var H={elems:{},lanes:{},regs:{},qIdx:{},srcRow:null,cRow:null,lane:null};
+  if(!sel)return H;
+  var i;
+  if(sel.type==='elem'){var e=ELEM[sel.m+','+sel.k];
+    H.elems[sel.m+','+sel.k]=1;H.lanes[e.lane]=1;H.regs[e.lane*8+e.r]=1;H.qIdx[e.q]=1;
+    H.srcRow=LANE[e.lane].feeds;H.lane=e.lane;H.cRow=sel.m;
+  }else if(sel.type==='lane'){var L=LANE[sel.lane];H.lane=sel.lane;H.lanes[sel.lane]=1;
+    for(i=0;i<8;i++){var x=L.reads[i];H.elems[x.m+','+x.k]=1;H.regs[sel.lane*8+x.r]=1;H.qIdx[x.q]=1}
+    H.srcRow=L.feeds;
+  }else{H.lane=sel.lane;H.lanes[sel.lane]=1;
+    var rs=sel.pair?[sel.r,sel.r+1]:[sel.r];
+    for(i=0;i<rs.length;i++){var p=laneElem(sel.lane,rs[i]);
+      H.elems[p.m+','+p.k]=1;H.regs[sel.lane*8+rs[i]]=1;H.qIdx[rs[i]>>1]=1;
+      if(i===0)H.cRow=p.m}
+    H.srcRow=LANE[sel.lane].feeds;
+  }
+  return H;
+}
+function cmpHL(){return State.cmp?computeHL(State.cmp):null}
+function cmpDesc(){var c=State.cmp;if(!c)return'';
+  if(c.type==='elem'){var e=ELEM[c.m+','+c.k];return 'Compare: '+e.id+' → L'+e.lane+'/a'+e.r}
+  if(c.type==='lane')return 'Compare: Lane '+c.lane;
+  return 'Compare: lane '+c.lane+'/a'+c.r}
+
+/* ================= ①② PANELS ================= */
+function renderLaunchCard(){
+  var X=deriveMacro(),m=State.macro;
+  $('launchCard').innerHTML=
+    '<span class="ln"><span class="kw">kernel.launch</span>(</span>'+
+    '<span class="ln" data-params="M BM">  grid  = ('+X.gx+', '+X.gy+', 1)　<span class="cm">// ceil(M/BM), ceil(N/BN)</span></span>'+
+    '<span class="ln" data-params="tpc">  block = ('+m.tpc+', 1, 1)　<span class="cm">// ÷32 → '+X.warps+' warps</span></span>'+
+    '<span class="ln">)</span>';
+}
+function renderCtaPanels(){
+  var X=deriveMacro(),m=State.macro,gs=$('ctaMini');gs.innerHTML='';
+  var showFull=(X.gx<=12&&X.gy<=12);
+  var vx0=showFull?0:Math.max(0,State.ctaSel.x-2),vx1=showFull?X.gx-1:Math.min(X.gx-1,State.ctaSel.x+2);
+  var vy0=showFull?0:Math.max(0,State.ctaSel.y-2),vy1=showFull?X.gy-1:Math.min(X.gy-1,State.ctaSel.y+2);
+  var cs=13;
+  var sv=E('svg',{viewBox:'0 0 '+((vx1-vx0+1)*cs+6)+' '+((vy1-vy0+1)*cs+6),width:Math.min(300,(vx1-vx0+1)*cs+6)},gs);
+  for(var yy=vy0;yy<=vy1;yy++)for(var xx=vx0;xx<=vx1;xx++){
+    var ctd=(xx===State.ctaSel.x&&yy===State.ctaSel.y);
+    E('rect',{x:3+(xx-vx0)*cs,y:3+(yy-vy0)*cs,width:cs-1.5,height:cs-1.5,rx:2,
+      fill:ctd?'color-mix(in srgb,var(--c3) 45%,transparent)':'color-mix(in srgb,var(--tx4) 14%,transparent)',
+      stroke:ctd?'var(--c3)':'var(--bd)','stroke-width':ctd?1.6:.6,'data-t':'cg','data-a':xx,'data-b':yy},sv);
+  }
+  var cx=State.ctaSel.x,cy=State.ctaSel.y,isC=(cx===X.gx>>1&&cy===X.gy>>1);
+  $('ctaDetail').innerHTML=
+    '<b>CTA ('+cx+', '+cy+')'+(isC?' ★ 主画布聚焦此 CTA':'')+'</b><br>'+
+    'global M range : ['+(cx*m.BM)+', '+((cx+1)*m.BM)+')　<span class="cm">← local m ∈ [0,'+m.BM+')</span><br>'+
+    'global N range : ['+(cy*m.BN)+', '+((cy+1)*m.BN)+')<br>'+
+    'K range : [0, '+m.K+') 沿 k-stage 循环<br>'+
+    '内部 : '+X.warps+' warps → 见 ③ 图 L3 与 ④ SPLIT';
+  $('kchain').innerHTML=
+    '<span class="ln">k-stage s ∈ [0, ceil(K/BK)) = [0, <b>'+X.kStages+'</b>)</span>'+
+    '<span class="ln" data-params="BK">　└ 每 stage: sA '+m.BM+'×'+m.BK+' + sB '+m.BN+'×'+m.BK+'</span>'+
+    '<span class="ln" data-params="BM BK">　└ A 条带 = '+X.abm+'×'+X.abk+' 个 16×16 k-block</span>'+
+    '<span class="ln">　└ focus k-block ('+State.kbFocus.mi+','+State.kbFocus.ki+') <span class="cm">← ⑧ 即此块</span></span>';
+}
+
+/* ================= ④ SPLITTER + API INSPECTOR ================= */
+function renderSplitter(){
+  var X=deriveMacro(),m=State.macro;
+  var w1=$('splitWarpSvg');w1.innerHTML='';
+  if(X.wtValid&&X.wm<=8&&X.wn<=8){
+    var IW=360, IH=Math.max(90,Math.min(170,Math.round(IW*m.BM/m.BN)));
+    var sv=E('svg',{viewBox:'0 0 '+IW+' '+IH,width:'100%',preserveAspectRatio:'xMidYMid meet'},w1);
+    E('text',{x:0,y:11,'font-size':9,fill:'var(--tx3)'},sv,'CTA '+m.BM+'×'+m.BN+' → warp 排布（atom_layout_mnk 示例 '+X.wm+'×'+X.wn+'）');
+    var topPad=18, botPad=14;
+    var gw2=IW-50, gh2=IH-topPad-botPad;
+    var cw=gw2/X.wn, ch=gh2/X.wm;
+    for(var a=0;a<X.wm;a++)for(var b=0;b<X.wn;b++){
+      var wid=a*X.wn+b,f0=(wid===0),ws=(State.warpSel===wid);
+      var cx0=50+b*cw, cy0=topPad+a*ch;
+      E('rect',{x:cx0,y:cy0,width:cw-1.5,height:ch-1.5,rx:2,
+        fill:(f0||ws)?'color-mix(in srgb,var(--c1) 30%,transparent)':'color-mix(in srgb,var(--tx4) 14%,transparent)',
+        stroke:(f0||ws)?'var(--c1)':'var(--bd)','stroke-width':(f0||ws)?2:0.7,'data-t':'wblk','data-a':wid},sv);
+      if(cw>=22&&ch>=13)E('text',{x:cx0+cw/2,y:cy0+ch/2+3,'text-anchor':'middle','font-size':Math.min(9,ch*0.6),'pointer-events':'none',
+        fill:(f0||ws)?'var(--c1)':'var(--tx3)','font-weight':(f0||ws)?600:400},sv,'W'+wid);
+    }
+    E('text',{x:0,y:IH-3,'font-size':8,fill:'var(--tx3)'},sv,'每 warp '+X.warpC.h+'×'+X.warpC.w+' · 点击 W 块看范围');
+  }
+  var wid=State.warpSel,wri=(wid/X.wn)|0,wrj=wid%X.wn;
+  var lm0=wri*X.warpC.h,ln0=wrj*X.warpC.w;
+  $('warpDetail').innerHTML=
+    '<b>W'+wid+'</b>（atom_layout_mnk 示例 '+X.wm+'×'+X.wn+'）<br>'+
+    'CTA 内 : M ['+lm0+','+(lm0+X.warpC.h)+') × N ['+ln0+','+(ln0+X.warpC.w)+')<br>'+
+    '全局 : M ['+(State.ctaSel.x*m.BM+lm0)+','+(State.ctaSel.x*m.BM+lm0+X.warpC.h)+') × N ['+(State.ctaSel.y*m.BN+ln0)+','+(State.ctaSel.y*m.BN+ln0+X.warpC.w)+')<br>'+
+    '<span class="cm">↓ 内部切分见右侧 SPLIT 2</span>';
+  var w2=$('splitAtomSvg');w2.innerHTML='';
+  if(X.wtValid&&X.mRep>=1&&X.nRep>=1&&X.mRep<=16&&X.nRep<=16){
+    var AW=360, AH=Math.max(70,Math.min(180,Math.round(AW*X.warpC.h/X.warpC.w)));
+    var sv2=E('svg',{viewBox:'0 0 '+AW+' '+AH,width:'100%',preserveAspectRatio:'xMidYMid meet'},w2);
+    E('text',{x:0,y:11,'font-size':9,fill:'var(--tx3)'},sv2,'Warp Tile '+X.warpC.h+'×'+X.warpC.w+' → '+X.mRep+'×'+X.nRep+' atoms（各 '+G.atomM.val+'×'+G.atomN.val+'）');
+    var ax0=10, ay0=18, agw=AW-20, agh=AH-38;
+    var acw=agw/X.nRep, ach=agh/X.mRep;
+    var fs=Math.max(6.5,Math.min(10,acw*0.32));
+    for(var ai=0;ai<X.mRep;ai++)for(var aj=0;aj<X.nRep;aj++){
+      var aid=ai*X.nRep+aj,selA=(State.atomSel===aid);
+      var px=ax0+aj*acw, py=ay0+ai*ach;
+      E('rect',{x:px,y:py,width:acw-1,height:ach-1,rx:2,
+        fill:selA?'color-mix(in srgb,var(--c4) 32%,transparent)':'color-mix(in srgb,var(--tx4) 14%,transparent)',
+        stroke:selA?'var(--c4)':'var(--bd)','stroke-width':selA?2:0.7,'data-t':'ablk','data-a':aid},sv2);
+      E('text',{x:px+acw/2,y:py+ach/2+fs*0.35,'text-anchor':'middle','font-size':fs,'pointer-events':'none',
+        fill:selA?'var(--c4)':'var(--tx3)','font-weight':selA?600:400},sv2,'16×8');
+    }
+    E('text',{x:0,y:AH-4,'font-size':8,fill:'var(--tx3)'},sv2,'make_mma_atom → Shape_MNK (16,8,16) 固定 · 每 cell = 1× mma.sync · K 循环 '+X.kStages+' 轮');
+  }
+  if(State.atomSel==null){$('atomDetail').innerHTML='点击左侧 atom 格，查看它的切分坐标。'}
+  else{
+    var ar=(State.atomSel/X.nRep)|0,ac=State.atomSel%X.nRep;
+    var am0=ar*16,an0=ac*8;
+    $('atomDetail').innerHTML=
+      '<b>Atom ('+ar+','+ac+')</b> of W'+wid+'<br>'+
+      'Warp Tile 内 : M ['+am0+','+(am0+16)+') × N ['+an0+','+(an0+8)+')<br>'+
+      'CTA 内 : M ['+(lm0+am0)+','+(lm0+am0+16)+') × N ['+(ln0+an0)+','+(ln0+an0+8)+')<br>'+
+      'instruction : mma.sync m16n8k16（K=16=k-block）<br>'+
+      'A operand : 16×16 → LayoutA(32,8) → 32 lanes <span class="cm">↓ 见 ⑧ 显微镜</span>';
+  }
+  $('atomApi').innerHTML=
+    '<span class="ln"><span class="kw">MmaF16BF16Op</span>(fp16, fp32, (16, 8, 16))　<span class="badge fx">HW</span></span>'+
+    '<span class="ln">　↓ <span class="kw">make_mma_atom</span>(op)</span>'+
+    '<span class="ln"><span class="kw">MMA Atom</span> · Shape_MNK = (16, 8, 16)</span>'+
+    '<span class="ln">　└ LayoutA (T=32, V=8)　<span class="badge ld">LAYOUT-DERIVED</span></span>'+
+    '<span class="ln">　└ T mode 坐标 → lane = 4·gid + tig</span>'+
+    '<span class="ln">　└ V mode → 8 fp16 = 4 b32 / lane</span>'+
+    '<span class="ln">　└ 32×8 = 256 = 16×16 → k-block</span>';
+  $('tiledApi').innerHTML=
+    '<span class="ln"><span class="kw">make_tiled_mma</span>(</span>'+
+    '<span class="ln">  op_or_atom,                     <span class="cm"># Op 或 MmaAtom</span></span>'+
+    '<span class="ln">  atom_layout_mnk = Layout(...),  <span class="cm"># 线程 tiling → 决定 warps 排布</span></span>'+
+    '<span class="ln">  permutation_mnk = Tiler(...)    <span class="cm"># 值坐标 permutation（依赖图未建模；⑥ Playground 有简化模拟）</span></span>'+
+    '<span class="ln">) → <span class="kw">TiledMma</span></span>'+
+    '<span class="ln">　└ 本页 EXAMPLE 模拟 atom_layout_mnk = '+X.wm+'×'+X.wn+'</span>'+
+    '<span class="ln">　└ Warp Tile = '+X.warpC.h+'×'+X.warpC.w+'</span>'+
+    '<span class="ln"><span class="cm">真实 kernel 中 atom_layout_mnk 由用户显式传入；</span></span>'+
+    '<span class="ln"><span class="cm">本工具无法从 PROBLEM/TILING 自动反推，故标为 EXAMPLE。</span></span>'+
+    '<span class="ln"><span class="cm">候选切换见 ⑤「Step 2」；动手实验见 ⑥ Playground。</span></span>';
+}
+
+/* ================= ⑤ PIPELINE ================= */
+function renderPipe(){
+  var X=deriveMacro(),m=State.macro;
+  var rows=[
+    {k:'atom',s:'Step 1 · 封装 Atom',
+     c:'make_copy_atom(copy_op) → 源表 + 目的表',
+     m:'make_mma_atom(mma_op) → A/B/C 三张 Layout 表'},
+    {k:'tiled',s:'Step 2 · 铺排 Tiled',
+     c:'make_tiled_copy / make_tiled_copy_A',
+     m:'make_tiled_mma(atom, atom_layout_mnk, permutation_mnk) → TiledMma'},
+    {k:'slice',s:'Step 3 · 查表切片',
+     c:'get_slice(tid) → ThrCopy',
+     m:'get_slice(tid) → ThrMma'},
+    {k:'partition',s:'Step 4 · 分区 / 落地',
+     c:'partition_S → tSsA · retile_D → tSrA',
+     m:'partition_A/B/C + make_fragment_* → tCrA/tCrC'},
+    {k:'exec',s:'Step 5 · 执行',
+     c:'cute.copy → ldmatrix.x4 / cp.async / TMA',
+     m:'cute.gemm → mma.sync / wgmma / tcgen05.mma'}
+  ];
+  var tb=$('pipeBody');tb.innerHTML='';
+  rows.forEach(function(r){
+    var tr=document.createElement('tr');
+    tr.className='pipeRow'+(State.pipeSel===r.k?' on':'');
+    tr.setAttribute('data-t','pipe');tr.setAttribute('data-a',r.k);
+    tr.innerHTML='<td><b>'+r.s+'</b></td><td class="mono">'+r.c+'</td><td class="mono">'+r.m+'</td>';
+    tb.appendChild(tr);
+  });
+  var d=$('pipeDetail');
+  if(!State.pipeSel){d.innerHTML='点击任意行，展开该步骤在当前参数下实际吃进/吐出的形状。';return}
+  var txt='',jump=null,jumpLbl='';
+  if(State.pipeSel==='atom'){
+    txt='<b>Step 1 · 封装 Atom —— 把一条硬件操作的描述包装成“带 Layout 表的对象”</b><br>'+
+      '<span class="kwC">Copy</span> : make_copy_atom(copy_op) —— copy_op 可为 AutoVectorizingCopy（自动选最宽对齐向量）或显式 SMEM→RMEM copy atom；返回对象内含<b>源端 Layout</b> 与<b>目的端 Layout</b> 两张表。<br>'+
+      '<span class="kw">MMA</span> : make_mma_atom(MmaF16BF16Op(fp16, fp32, (16, 8, 16))) —— LayoutA/B/C 三张表均来自该 Atom：LayoutA (T='+G.layoutAT.val+', V='+G.layoutAV.val+')；B 表对应 16×8；C 表对应 16×8 f32 累加。<br>'+
+      '<span class="cm">两条链在此之后各自铺排，直到 Step 4「分区/落地」在寄存器处汇合（tSrA ⇄ tCrA 同一存储）。</span>';
+    jump='atomApi';jumpLbl='④ API INSPECTOR（MMA 侧）';
+  }else if(State.pipeSel==='tiled'){
+    txt='<b>Step 2 · 铺排 Tiled —— 把单个 Atom 复制/平铺到覆盖整个工作块</b><br>'+
+      '<span class="kwC">Copy</span> : make_tiled_copy(copy_atom, tileShape, …) 把 copy atom 沿 (M,K) 平铺；<b>make_tiled_copy_A</b> 直接复用 MMA 侧的 A-Layout 构造，保证 copy 写入的寄存器标签与 mma 读取的完全对齐（tSrA ⇄ tCrA 免搬运 retile 的前提）。<br>'+
+      '<span class="kw">MMA</span> : make_tiled_mma(op_or_atom, atom_layout_mnk, permutation_mnk) → TiledMma<br>'+
+      '<b>atom_layout_mnk</b> 决定线程 tiling（本页 EXAMPLE = '+X.wm+'×'+X.wn+'），Warp Tile = '+X.warpC.h+'×'+X.warpC.w+'；<b>permutation_mnk</b> 用于值坐标重排（依赖图未建模，⑥ Playground 有简化模拟）。<br>'+
+      'arrangement 候选（切换 = 模拟不同 atom_layout_mnk）: '+warpPairs(X.warps).map(function(p){return '<button class="qbtn" title="模拟不同 atom_layout_mnk（EXAMPLE）" data-t="wt" data-a="'+p+'" style="margin:2px 4px 0 0'+(p===State.warpTile?';border:2px solid var(--tx1);font-weight:500':'')+'">'+p+'</button>'}).join('')+
+      '<br><span class="cm">→ 想实时改这两个参数看切分效果？见 ⑥ Playground</span>';
+    jump='tiledApi';jumpLbl='④ tiledApi 卡';
+  }else if(State.pipeSel==='slice'){
+    txt='<b>Step 3 · 查表切片 —— get_slice(tid)：为“某一个具体线程”切出调度表</b><br>'+
+      '对应 API : <span class="mono">thr_mma = tiled_mma.get_slice(tid)</span> / <span class="mono">thr_copy = tiled_copy.get_slice(tid)</span>。<br>'+
+      '输入 : 静态 TiledCopy / TiledMma（编译期定长）+ 运行时 thread_idx（本 CTA 内 0..'+(m.tpc-1)+'；本工具固定观察 warp 0，即 0..31 的 lane）。<br>'+
+      '输出 : <b>ThrCopy / ThrMma</b> —— 已绑定某线程的切片视图，后续 partition_S/D 或 partition_A/B/C 都基于它取子集。<br>'+
+      '<span class="cm">纯运行时查表，不产生新编译期数值，故未接入 ③ 依赖图。逐线程 value 排布可视化见 ⑥ Playground 下半部分。</span>';
+  }else if(State.pipeSel==='partition'){
+    txt='<b>Step 4 · 分区 / 落地 —— 把切片视图对到具体数据块上</b><br>'+
+      '<span class="kwC">Copy</span> : partition_S(sA) → <b>tSsA</b>（源视角：向 ldmatrix 报告哪些 SMEM 地址，uint128 每线程 1 个）；retile_D 换标签后写 <b>tSrA</b>。<br>'+
+      '<span class="kw">MMA</span> : partition_A(sA) → tCsA；make_fragment_A → <b>tCrA</b>（空壳占位寄存器）；每线程 8 fp16 = 4 b32（r = j + 2b + 4c）。<br>'+
+      '汇合点 : <b>tSrA ⇄ tCrA 是同一物理寄存器的两套逻辑视图</b>（由 make_tiled_copy_A 保证对齐，NO DATA MOVEMENT）。<br>'+
+      '<span class="cm">→ 两视角结构见 ⑧ 面板主画布中段（tCrA/tSrA 双框）</span>';
+    jump='main';jumpLbl='⑧ 主画布';
+  }else if(State.pipeSel==='exec'){
+    txt='<b>Step 5 · 执行 —— 真正发出硬件指令</b><br>'+
+      '<span class="kwC">Copy</span> : cute.copy → ldmatrix.x4（SMEM→RMEM；A 侧每 CTA 全 K 共 <b>'+fmt(X.ldCta)+'</b> 次）；GMEM→SMEM 段由同族 copy atom（cp.async / TMA）承担。<br>'+
+      '<span class="kw">MMA</span> : cute.gemm → mma.sync.aligned m16n8k16；每 warp 每 k-block <b>'+X.mRep+'×'+X.nRep+'</b> 次，每 CTA 全 K 共 <b>'+fmt(X.mmaCta)+'</b> 次。<br>'+
+      '<span class="cm">→ 真实数据流（绿色实线段）见 ⑧ 面板主画布 EXECUTE</span>';
+    jump='main';jumpLbl='⑧ 主画布';
+  }
+  var jbtn=jump?('<button class="qbtn acc" data-t="pipeJump" data-a="'+jump+'" style="float:right">↘ 跳转 '+jumpLbl+'</button>'):'';
+  d.innerHTML=jbtn+txt;
+}
+
+/* ================= ⑦ derived table ================= */
+function renderDerivedTable(){
+  var tb=$('tabG');tb.innerHTML='';
+  ORDER.forEach(function(id){
+    var n=G[id];
+    var tr=document.createElement('tr');
+    tr.setAttribute('data-params',id);
+    tr.innerHTML='<td>'+n.label+'</td><td class="mono">'+(n.deps.length?n.op+'( '+n.deps.join(', ')+' )':n.op)+'</td>'+
+      '<td class="mono"><b>'+fmtNodeVal(n)+'</b></td><td><span class="badge '+CATCLS[n.cat]+'">'+CATLBL[n.cat]+'</span></td>'+
+      '<td class="mono">L'+n.layer+'</td>';
+    tb.appendChild(tr);
+  });
+}
+
+/* ================= MAIN CANVAS ================= */
+function pathPts(){
+  var X=deriveMacro(),m=State.macro;
+  return [
+    {x:95,y:45,label:'GEMM '+m.M+'×'+m.N+'×'+m.K,stage:'tile'},
+    {x:260,y:45,label:'Grid '+X.gx+'×'+X.gy+' = '+X.ctas+' CTAs',stage:'tile'},
+    {x:430,y:45,label:'CTA tile '+m.BM+'×'+m.BN+'×'+m.BK,stage:'tile'},
+    {x:610,y:45,label:'sA '+fmtB(X.sA)+' + sB '+fmtB(X.sB),stage:'tile'},
+    {x:810,y:45,label:'k-block 16×16 ('+State.kbFocus.mi+','+State.kbFocus.ki+')',stage:'tile'},
+    {x:380,y:280,label:'Layout · M 维分解',stage:'view'},
+    {x:460,y:406,label:'Thread · lane = 4·gid + tig',stage:'view'},
+    {x:470,y:486,label:'Register fragment · 8 fp16 = 4 b32',stage:'register'},
+    {x:490,y:784,label:'SAME STORAGE · tCrA ⇄ tSrA',stage:'view'},
+    {x:490,y:865,label:'cute.copy ⑤·Step5 · ldmatrix.x4（SMEM→RMEM）',stage:'copy'},
+    {x:490,y:954,label:'cute.gemm ⑤·Step5 · mma.sync（消费）',stage:'mma'},
+    {x:500,y:1048,label:'tCrC · 累加器',stage:'mma'}
+  ];
+}
+function drawMini(g,ox,oy,cs){
+  g.innerHTML='';
+  var H=computeHL(State.sel),C=cmpHL();
+  for(var m=0;m<16;m++)for(var k=0;k<16;k++){
+    var key=m+','+k,x=ox+k*cs,y=oy+m*cs;
+    var isSel=!!H.elems[key],isCmp=!!(C&&C.elems[key]),isSrc=false;
+    if(H.srcRow){var f=H.srcRow;if(m===f.m&&k>=f.k0&&k<f.k0+8)isSrc=true}
+    var op=(State.sel&&!isSel&&!isCmp)?0.22:1;
+    var fill=isSel?'color-mix(in srgb,var(--c1) 42%,transparent)':(isCmp?'color-mix(in srgb,var(--c2) 35%,transparent)':'color-mix(in srgb,var(--tx4) 13%,transparent)');
+    var rc=E('rect',{x:x,y:y,width:cs-0.8,height:cs-0.8,rx:1,opacity:op,fill:fill,stroke:'var(--bd)','stroke-width':.4,'data-t':'e','data-a':m,'data-b':k},g);
+    if(isSel){rc.setAttribute('stroke','var(--c1)');rc.setAttribute('stroke-width',1.4)}
+    if(isCmp){rc.setAttribute('stroke','var(--c2)');rc.setAttribute('stroke-width',1.4)}
+    if(isSrc)E('rect',{x:x+0.7,y:y+0.7,width:cs-2.2,height:cs-2.2,rx:1,fill:'none',stroke:'var(--wn)','stroke-width':1.3,'pointer-events':'none'},g);
+  }
+  E('line',{x1:ox+8*cs,y1:oy,x2:ox+8*cs,y2:oy+16*cs,stroke:'var(--tx4)','stroke-width':.9,'pointer-events':'none'},g);
+  E('line',{x1:ox,y1:oy+8*cs,x2:ox+16*cs,y2:oy+8*cs,stroke:'var(--tx4)','stroke-width':.9,'pointer-events':'none'},g);
+}
+function drawMain(H){
+  var s=$('main');s.innerHTML='';
+  var X=deriveMacro(),m=State.macro,C=cmpHL(),tr=State.trace;
+  function opk(key){return tr?(key===tr?1:0.25):1}
+  var P=pathPts();
+  E('circle',{cx:P[0].x,cy:P[0].y,r:7,fill:'var(--c1)',opacity:0,stroke:'var(--sf)','stroke-width':2,'id':'spineDot'},s);
+  if(State.sel&&!tr){
+    E('path',{d:'M810,58 C640,80 480,130 380,246 M380,312 C380,344 424,350 428,366 M470,442 L470,463 M470,507 L470,526 M470,620 L337,647 M337,729 L400,758 M490,808 L490,1012',
+      stroke:'var(--c1)','stroke-width':1.6,'stroke-dasharray':'5 5',fill:'none',opacity:.35,'pointer-events':'none'},s);
+  }
+  var gSp=E('g',{'data-s':'tile','data-n':'shape'},s);
+  E('text',{x:20,y:18,'font-size':11,'font-weight':500,fill:'var(--tx2)'},gSp,'主路径（参数/切分推导见 ①–④ 面板）—— 绿色实线 = 真实数据流');
+  var SN=[
+    {x:95,t:'GEMM '+m.M+'×'+m.N+'×'+m.K,sub:fmt(X.flops)+' FLOPs'},
+    {x:260,t:'Grid '+X.gx+'×'+X.gy,sub:X.ctas+' CTAs'},
+    {x:430,t:'CTA tile',sub:m.BM+'×'+m.BN+'×'+m.BK},
+    {x:610,t:'sA + sB · SMEM',sub:fmtB(X.sA)+' + '+fmtB(X.sB)},
+    {x:810,t:'k-block 16×16',sub:'focus ('+State.kbFocus.mi+','+State.kbFocus.ki+')'}];
+  SN.forEach(function(n){n.w=Math.max(110,n.t.length*6.6+18)});
+  SN.forEach(function(n,i){
+    E('rect',{x:n.x-n.w/2,y:30,width:n.w,height:30,rx:8,fill:'var(--sf2)',stroke:'var(--bd)'},gSp);
+    E('text',{x:n.x,y:49,'text-anchor':'middle','font-size':10.5,fill:'var(--tx1)'},gSp,n.t);
+    E('text',{x:n.x,y:74,'text-anchor':'middle','font-size':9,'font-family':'var(--f-mono)',fill:'var(--c3)'},gSp,n.sub);
+    if(i>0){var x1=SN[i-1].x+SN[i-1].w/2+4,x2=n.x-n.w/2-6;
+      E('path',{d:'M'+x1+',45 L'+x2+',45',stroke:'var(--c3)','stroke-width':3.5,fill:'none','marker-end':'url(#mG)'},gSp)}
+  });
+  (function(){
+    var showFull=(X.gx<=10&&X.gy<=10);
+    var vx0=showFull?0:Math.max(0,State.ctaSel.x-2),vx1=showFull?X.gx-1:Math.min(X.gx-1,State.ctaSel.x+2);
+    var vy0=showFull?0:Math.max(0,State.ctaSel.y-2),vy1=showFull?X.gy-1:Math.min(X.gy-1,State.ctaSel.y+2);
+    var cs=11,ox=190,oy=100;
+    E('path',{d:'M260,60 L260,96',stroke:'var(--tx4)','stroke-width':1,'stroke-dasharray':'2 3',fill:'none','marker-end':'url(#mD)'},gSp);
+    for(var yy=vy0;yy<=vy1;yy++)for(var xx=vx0;xx<=vx1;xx++){
+      var ctr=(xx===State.ctaSel.x&&yy===State.ctaSel.y);
+      E('rect',{x:ox+(xx-vx0)*cs,y:oy+(yy-vy0)*cs,width:cs-1.5,height:cs-1.5,rx:1.5,
+        fill:ctr?'color-mix(in srgb,var(--c3) 45%,transparent)':'color-mix(in srgb,var(--tx4) 14%,transparent)',
+        stroke:ctr?'var(--c3)':'var(--bd)','stroke-width':ctr?1.5:.6,'data-t':'cg','data-a':xx,'data-b':yy},gSp);
+    }
+    E('text',{x:ox,y:oy+(vy1-vy0+1)*cs+13,'font-size':8.5,fill:'var(--tx3)'},gSp,'CTA grid · 框选 = 面板②选中');
+  })();
+  (function(){
+    var ox=700,oy=96,kbw=Math.min(14,224/X.abk),kbh=Math.max(8,Math.min(14,128/X.abm));
+    E('path',{d:'M810,60 L810,92',stroke:'var(--tx4)','stroke-width':1,'stroke-dasharray':'2 3',fill:'none','marker-end':'url(#mD)'},gSp);
+    for(var mi=0;mi<X.abm;mi++)for(var ki=0;ki<X.abk;ki++){
+      var foc=(mi===State.kbFocus.mi&&ki===State.kbFocus.ki);
+      E('rect',{x:ox+ki*kbw,y:oy+mi*kbh,width:kbw-1.2,height:kbh-1.2,rx:1.5,
+        fill:foc?'color-mix(in srgb,var(--c1) 40%,transparent)':'color-mix(in srgb,var(--tx4) 14%,transparent)',
+        stroke:foc?'var(--c1)':'var(--bd)','stroke-width':foc?1.6:.6,'data-t':'kb','data-a':mi,'data-b':ki},gSp);
+    }
+    var gy2=oy+X.abm*kbh;
+    E('text',{x:ox+10,y:gy2+13,'font-size':8.5,fill:'var(--tx3)'},gSp,'A k-block 覆盖（点击切换 focus）');
+    E('text',{x:ox+10,y:gy2+25,'font-size':8,'font-family':'var(--f-mono)',fill:'var(--tx3)'},gSp,'= '+X.abm+' × '+X.abk+' / k-stage');
+  })();
+  E('path',{d:'M750,45 C 480,80 380,170 380,246',stroke:'var(--tx3)','stroke-width':1.6,fill:'none','marker-end':'url(#mK)','pointer-events':'none'},s);
+  E('path',{d:'M750,58 C 620,90 645,180 645,246',stroke:'var(--tx3)','stroke-width':1.6,fill:'none','marker-end':'url(#mK)','pointer-events':'none'},s);
+  var gL=E('g',{'data-s':'view','data-n':'layout'},s);
+  E('text',{x:350,y:232,'font-size':12,'font-weight':600,fill:'var(--tx2)'},gL,'LAYOUT · 坐标变换');
+  E('text',{x:350,y:244,'font-size':8.5,fill:'var(--tx3)'},gL,'NO DATA MOVEMENT · 仅换观察方式');
+  function nd(x,y,w,hh,title,lines,key,stroke){
+    var o=tr?opk(key):1;
+    var g=E('g',{'data-step':key,opacity:o,cursor:'pointer'},gL);
+    E('rect',{x:x,y:y,width:w,height:hh,rx:9,fill:'var(--sf2)',stroke:stroke||'var(--bd)','stroke-width':(State.sel&&!tr&&key)?2:1.3},g);
+    E('text',{x:x+12,y:y+18,'font-size':11,'font-weight':600},g,title);
+    lines.forEach(function(L,i){E('text',{x:x+12,y:y+33+i*14,'font-size':9.8,'font-family':'var(--f-mono)',fill:'var(--tx2)'},g,L)});
+    return g;
+  }
+  nd(280,250,200,60,'M 维切分（行方向）',['M = 8 × 2 = gid × b','m = gid + 8b'],'m');
+  nd(540,250,170,76,'K 维切分（三级）',['K = 4×2×2','= tig × j × c','k = 2·tig + j + 8c'],'k');
+  E('path',{d:'M380,310 C 380,344 424,350 428,366',stroke:'var(--tx3)','stroke-width':1.5,fill:'none','marker-end':'url(#mK)','pointer-events':'none'},gL);
+  E('path',{d:'M625,326 C 625,350 535,352 502,366',stroke:'var(--tx3)','stroke-width':1.5,fill:'none','marker-end':'url(#mK)','pointer-events':'none'},gL);
+  nd(300,370,320,72,'THREAD LAYOUT · warp 0/'+X.warps+' [atom_layout_mnk 示例 '+X.wm+'×'+X.wn+']',['gid(8) × tig(4) = 32 lanes · warp tile '+X.warpC.h+'×'+X.warpC.w,'lane = 4·gid + tig　← LayoutA T mode'],'lane');
+  var gLaneWhy=E('g',{'data-t':'traceLane'},gL);
+  E('rect',{x:560,y:410,width:88,height:16,rx:4,fill:'none',stroke:'var(--c4)','stroke-width':1},gLaneWhy);
+  E('text',{x:604,y:421.5,'text-anchor':'middle','font-size':9,'font-weight':600,fill:'var(--c4)'},gLaneWhy,'追溯至 API ⇱');
+  E('path',{d:'M470,442 L470,461',stroke:'var(--tx3)','stroke-width':1.5,fill:'none','marker-end':'url(#mK)','pointer-events':'none'},gL);
+  nd(340,465,260,42,'8 × fp16 / lane',['= 4 × b32 / lane'],null);
+  E('path',{d:'M470,507 L470,524',stroke:'var(--tx3)','stroke-width':1.5,fill:'none','marker-end':'url(#mK)','pointer-events':'none'},gL);
+  nd(300,528,340,92,'REGISTER · fragment layout（A 侧）',['r = j + 2b + 4c　·　q = b + 2c','a0,a1→r0 · a2,a3→r1','a4,a5→r2 · a6,a7→r3'],'reg');
+  E('path',{d:'M640,572 L674,572',stroke:'var(--tx4)','stroke-width':1.2,'stroke-dasharray':'3 3',fill:'none','marker-end':'url(#mD)','pointer-events':'none'},gL);
+  E('text',{x:680,y:530,'font-size':8.5,'font-weight':500,fill:'var(--tx2)'},gL,'REGISTERS（当前 lane）');
+  for(var q=0;q<4;q++){
+    var on=!!H.qIdx[q],onC=!!(C&&C.qIdx[q]);
+    var rx=680,ry=536+q*20;
+    E('rect',{x:rx,y:ry,width:104,height:16,rx:4,'data-t':'r','data-a':(H.lane!=null?H.lane:0),'data-b':2*q,'data-p':'1',
+      fill:on?'color-mix(in srgb,var(--c1) 35%,transparent)':(onC?'color-mix(in srgb,var(--c2) 25%,transparent)':'color-mix(in srgb,var(--tx4) 10%,transparent)'),
+      stroke:on?'var(--c1)':(onC?'var(--c2)':'var(--bd)'),'stroke-width':(on||onC)?1.8:0.8},gL);
+    E('text',{x:rx+8,y:ry+11.5,'font-size':9,'font-family':'var(--f-mono)','pointer-events':'none',
+      fill:on?'var(--c1)':(onC?'var(--c2)':'var(--tx3)'),'font-weight':(on||onC)?600:400},gL,'r'+q+(on?' ← selected':(onC?' ← compare':'')));
+  }
+  E('text',{x:680,y:622,'font-size':8,fill:'var(--tx3)'},gL,'logical b32 · not HW regnum');
+  E('path',{d:'M380,620 L337,647',stroke:'var(--tx4)','stroke-width':1.7,'stroke-dasharray':'6 4',fill:'none','marker-end':'url(#mD)','pointer-events':'none'},gL);
+  E('path',{d:'M560,620 L667,647',stroke:'var(--tx4)','stroke-width':1.7,'stroke-dasharray':'6 4',fill:'none','marker-end':'url(#mD)','pointer-events':'none'},gL);
+  nd(230,651,215,72,'tCrA · MMA 视角',['partition_A(sA) → tCsA','make_fragment_A → 空壳','mma.sync 从此读'],'fragment','var(--c1)');
+  nd(560,651,215,72,'tSrA · copy 视角',['partition_S(sA) → tSsA','retile_D → 换标签','copy 写到此侧'],'fragment','var(--c4)');
+  E('path',{d:'M445,687 L560,687',stroke:'var(--c4)','stroke-width':3,'stroke-dasharray':'8 4',fill:'none','marker-end':'url(#mP)','marker-start':'url(#mP)'},gL);
+  E('text',{x:502,y:679,'text-anchor':'middle','font-size':9,'font-weight':600,fill:'var(--c4)'},gL,'A-layout 复用');
+  E('text',{x:502,y:702,'text-anchor':'middle','font-size':8,'font-family':'var(--f-mono)',fill:'var(--c4)'},gL,'make_tiled_copy_A');
+  E('path',{d:'M337,723 L400,754',stroke:'var(--tx4)','stroke-width':1.7,'stroke-dasharray':'6 4',fill:'none','marker-end':'url(#mD)','pointer-events':'none'},gL);
+  E('path',{d:'M667,723 L600,754',stroke:'var(--tx4)','stroke-width':1.7,'stroke-dasharray':'6 4',fill:'none','marker-end':'url(#mD)','pointer-events':'none'},gL);
+  nd(320,758,340,44,'SAME REGISTER STORAGE · tCrA ⇄ tSrA',['ONE physical storage · 两套逻辑坐标 · View ≠ 数据'],'storage','var(--tx1)');
+  var gEx=E('g',{'data-s':'exec','data-n':'exec'},s);
+  function ndE(x,y,w,hh,title,lines,key){
+    var o=tr?opk(key):1;
+    var g=E('g',{'data-step':key,opacity:o},gEx);
+    E('rect',{x:x,y:y,width:w,height:hh,rx:9,fill:'var(--sf2)',stroke:'var(--c3)','stroke-width':(State.sel&&!tr&&key)?2:1.4},g);
+    E('text',{x:x+12,y:y+18,'font-size':11,'font-weight':600,fill:'var(--c3)'},g,title);
+    lines.forEach(function(L,i){E('text',{x:x+12,y:y+36+i*16,'font-size':9.8,'font-family':'var(--f-mono)',fill:'var(--tx2)'},g,L)});
+    return g;
+  }
+  E('path',{d:'M490,802 L490,834',stroke:'var(--c3)','stroke-width':3.5,fill:'none','marker-end':'url(#mG)','pointer-events':'none'},s);
+  ndE(320,838,340,58,'cute.copy ⑤·Step5 · ldmatrix.x4',['SMEM → RMEM · 全图唯一写侧真实搬运','每 CTA 全 K 共 '+fmt(X.ldCta)+' 次（A 侧）'],'exec');
+  E('path',{d:'M490,896 L490,918',stroke:'var(--c3)','stroke-width':3.5,fill:'none','marker-end':'url(#mG)','pointer-events':'none'},s);
+  ndE(310,922,360,68,'cute.gemm ⑤·Step5 · mma.sync.aligned m16n8k16',['A 16×16 × B 16×8 → C 16×8','每 warp 每 k-block：'+X.mRep+'×'+X.nRep+' atom · B 片见左侧占位'],'exec');
+  E('path',{d:'M490,990 L490,1014',stroke:'var(--c3)','stroke-width':3.5,fill:'none','marker-end':'url(#mG)','pointer-events':'none'},s);
+  ndE(340,1018,300,70,'tCrC · f32 累加器 · RMEM',['全程驻留 · 读-改-写 累加','K 遍历完后 → epilogue → 写回 GMEM'],'exec');
+  if(H.cRow!=null){
+    E('rect',{x:352,y:1096,width:276,height:20,rx:4,fill:'color-mix(in srgb,var(--c1) 22%,transparent)',stroke:'var(--c1)','stroke-width':1.2,'pointer-events':'none'},s);
+    E('text',{x:364,y:1110,'font-size':9.5,'font-family':'var(--f-mono)',fill:'var(--c1)','font-weight':500,'pointer-events':'none'},s,'derived: 本 element 贡献 C row '+H.cRow+' (n=0..7) 累加');
+  }
+  var gT=E('g',{'data-s':'tile','data-n':'shape'},s);
+  E('text',{x:26,y:258,'font-size':12,'font-weight':600,fill:'var(--tx1)'},gT,'WHERE · TILE ZOOM');
+  E('text',{x:26,y:272,'font-size':9.5,fill:'var(--tx3)'},gT,'这个 16×16 从哪来');
+  E('rect',{x:16,y:240,width:200,height:384,rx:10,fill:'none',stroke:'var(--tx2)','stroke-width':1.5},gT);
+  E('rect',{x:26,y:282,width:180,height:192,rx:6,fill:'color-mix(in srgb,var(--c3) 5%,transparent)',stroke:'var(--c3)','stroke-width':1.1},gT);
+  E('text',{x:116,y:296,'text-anchor':'middle','font-size':8.5,'font-family':'var(--f-mono)','font-weight':500},gT,'focus k-block ('+State.kbFocus.mi+','+State.kbFocus.ki+')');
+  drawMini(E('g',{},gT),32,302,10.5);
+  E('text',{x:26,y:490,'font-size':8.5,fill:'var(--c4)'},gT,'局部坐标 0..15 · ldmatrix 4×8×8（q0–q3）');
+  E('text',{x:26,y:506,'font-size':9,'font-family':'var(--f-mono)',fill:'var(--tx1)'},gT,'M = 8×2 = gid×b · m = gid+8b');
+  E('text',{x:26,y:520,'font-size':9,'font-family':'var(--f-mono)',fill:'var(--tx1)'},gT,'K = 4×2×2 = tig×j×c · k = 2·tig+j+8c');
+  E('text',{x:26,y:542,'font-size':9.5,'font-weight':500,fill:'var(--tx2)'},gT,'SCALE（conceptual）');
+  var bars=[['CTA',150,'var(--tx3)'],['16×16',75,'var(--c3)'],['atom',38,'var(--c1)'],['8×8',19,'var(--c4)']];
+  bars.forEach(function(b,i){var y=550+i*14;
+    E('rect',{x:26,y:y,width:b[1],height:7,rx:2,fill:b[2],opacity:.55},gT);
+    E('text',{x:26+b[1]+6,y:y+7,'font-size':8,'font-family':'var(--f-mono)',fill:'var(--tx2)'},gT,b[0])});
+  E('path',{d:'M216,330 C 242,316 258,300 276,282',stroke:'var(--tx4)','stroke-width':1,'stroke-dasharray':'2 3',fill:'none','marker-end':'url(#mD)'},s);
+  E('text',{x:222,y:352,'font-size':8.5,fill:'var(--tx3)'},s,'layout zoom →');
+  var gB=E('g',{'data-s':'tile','data-n':'shape'},s);
+  E('text',{x:26,y:666,'font-size':10.5,'font-weight':600,fill:'var(--tx1)'},gB,'B OPERAND · 占位');
+  E('rect',{x:16,y:676,width:200,height:196,rx:10,fill:'none',stroke:'var(--tx3)','stroke-width':1.3,'stroke-dasharray':'7 5'},gB);
+  E('text',{x:26,y:694,'font-size':8.5,'font-weight':500},gB,'sB · BK × BN = '+m.BK+' × '+m.BN+'（与 sA 同时装载）');
+  (function(){
+    var bcols=Math.min(m.BN/8,24),brows=Math.min(m.BK/16,8);
+    var bx0=26,by0=702,bw=180,bh=Math.min(56,brows*10);
+    var btw=bw/bcols,bth=bh/brows;
+    for(var br=0;br<brows;br++)for(var bc=0;bc<bcols;bc++){
+      E('rect',{x:bx0+bc*btw,y:by0+br*bth,width:btw-0.8,height:bth-0.8,rx:1,
+        fill:'color-mix(in srgb,var(--c3) 8%,transparent)',stroke:'var(--bd)','stroke-width':.4},gB);
+    }
+    E('rect',{x:bx0,y:by0,width:btw,height:bth,rx:1,fill:'color-mix(in srgb,var(--c3) 28%,transparent)',stroke:'var(--c3)','stroke-width':1.3,'pointer-events':'none'},gB);
+    E('text',{x:bx0+btw/2,y:by0+bth/2+3,'text-anchor':'middle','font-size':6.5,'fill':'var(--c3)','font-weight':600,'pointer-events':'none'},gB,'16×8');
+    E('text',{x:26,y:by0+bh+16,'font-size':8,'font-family':'var(--f-mono)',fill:'var(--tx2)'},gB,'每片 16×8 = 一次 mma.sync 的 B 消费量');
+    E('text',{x:26,y:by0+bh+29,'font-size':8,'font-family':'var(--f-mono)'},gB,'sB = '+fmtB(X.sB)+' (symbolic · +db ×2)');
+    E('text',{x:26,y:by0+bh+45,'font-size':7.5,fill:'var(--tx3)'},gB,'B 的 layout 由 tiled_mma 定义；当前未推导，');
+    E('text',{x:26,y:by0+bh+57,'font-size':7.5,fill:'var(--tx3)'},gB,'仅示意占用与切分。');
+  })();
+}
+
+/* ================= MATRIX / REGFILE / MICRO ================= */
+function drawMatrix(){
+  var s=$('matrix');s.innerHTML='';
+  var H=computeHL(State.sel),C=cmpHL();
+  var GX=56,GY=48,CW=26,CH=26,mode=State.mode;
+  E('text',{x:GX+8*CW,y:GY-22,'text-anchor':'middle','font-size':9,fill:'var(--wn)'},s,'← focus k-block ('+State.kbFocus.mi+','+State.kbFocus.ki+') 的局部坐标');
+  for(var k=0;k<16;k+=2)E('text',{x:GX+k*CW+CW,y:GY-8,'text-anchor':'middle','font-size':9,fill:'var(--tx3)'},s,'k'+k);
+  for(var m=0;m<16;m+=2)E('text',{x:GX-10,y:GY+m*CH+CH/2+3,'text-anchor':'end','font-size':9,fill:'var(--tx3)'},s,'m'+m);
+  for(var m2=0;m2<16;m2++)for(var k2=0;k2<16;k2++){
+    var e=ELEM[m2+','+k2],x=GX+k2*CW,y=GY+m2*CH;
+    var isSel=!!H.elems[m2+','+k2],isCmp=!!(C&&C.elems[m2+','+k2]),isSrc=false;
+    if(H.srcRow){var f=H.srcRow;if(m2===f.m&&k2>=f.k0&&k2<f.k0+8)isSrc=true}
+    var txt=(mode==='matrix')?(m2+','+k2):(mode==='thread')?('T'+e.lane):(mode==='register')?('a'+e.r):(mode==='bank')?('B'+e.bank):('+'+e.off);
+    var fill=isSel?'color-mix(in srgb,var(--c1) 38%,transparent)':(isCmp?'color-mix(in srgb,var(--c2) 30%,transparent)':'color-mix(in srgb,var(--tx4) 9%,transparent)');
+    E('rect',{x:x,y:y,width:CW-1.5,height:CH-1.5,rx:3,fill:fill,stroke:isSel?'var(--c1)':(isCmp?'var(--c2)':'var(--bd)'),'stroke-width':isSel||isCmp?2:0.7,'data-t':'e','data-a':m2,'data-b':k2},s);
+    E('text',{x:x+CW/2,y:y+CH/2+3,'text-anchor':'middle','font-size':mode==='offset'?7.5:8.5,'font-family':'var(--f-mono)','pointer-events':'none',fill:isSel?'var(--c1)':(isCmp?'var(--c2)':'var(--tx2)')},s,txt);
+    if(isSrc)E('rect',{x:x+1,y:y+1,width:CW-3.5,height:CH-3.5,rx:2.5,fill:'none',stroke:'var(--wn)','stroke-width':1.5,'pointer-events':'none'},s);
+  }
+  E('line',{x1:GX+8*CW,y1:GY,x2:GX+8*CW,y2:GY+16*CH,stroke:'var(--tx3)','stroke-width':1.4,'pointer-events':'none'},s);
+  E('line',{x1:GX,y1:GY+8*CH,x2:GX+16*CH,y2:GY+8*CH,stroke:'var(--tx3)','stroke-width':1.4,'pointer-events':'none'},s);
+  ['q0','q1','q2','q3'].forEach(function(q,i){
+    E('text',{x:GX+(i%2)*8*CW+70,y:GY+((i/2)|0)*8*CH+20,'font-size':10,'font-weight':500,fill:'var(--tx3)','pointer-events':'none'},s,q)});
+  E('text',{x:GX+8*CW,y:GY+16*CH+22,'text-anchor':'middle','font-size':11,fill:'var(--tx2)'},s,'点击 = 选中 · Shift+点击 = Compare · hover 看映射');
+}
+var rfCells=[];
+function buildRegFile(){
+  var w=$('regFile');w.innerHTML='';rfCells=[];
+  for(var l=0;l<32;l++){
+    var row=h('div','rfL');
+    var lab=h('span','lab','L'+l);lab.setAttribute('data-t','l');lab.setAttribute('data-a',l);row.appendChild(lab);
+    var cells=[];
+    for(var q=0;q<4;q++){(function(l,q){
+      var b=document.createElement('button');b.className='rfB';b.textContent='r'+q;
+      b.setAttribute('data-t','r');b.setAttribute('data-a',l);b.setAttribute('data-b',2*q);b.setAttribute('data-p','1');
+      row.appendChild(b);cells.push(b)})(l,q)}
+    w.appendChild(row);rfCells.push(cells);
+  }
+}
+function updateRegFile(H){
+  var C=cmpHL();
+  for(var l=0;l<32;l++)for(var q=0;q<4;q++){
+    var on=!!(H.regs[l*8+2*q]||H.regs[l*8+2*q+1]);
+    var onC=!!(C&&(C.regs[l*8+2*q]||C.regs[l*8+2*q+1]));
+    rfCells[l][q].classList.toggle('on',on);
+    rfCells[l][q].classList.toggle('onC',onC);
+    rfCells[l][q].style.opacity=(State.sel&&!on&&!onC)?0.35:1;
+  }
+}
+function renderMicro(H){
+  var mc=$('microChain'),s=State.sel,X=deriveMacro();
+  $('microTrace').style.display=s?'inline-block':'none';
+  if(!s){mc.innerHTML='点击主画布或下方 16×16 矩阵中的任意 element / lane / register 开始。';$('dcTitle').textContent='';return}
+  var Gc=globalCoord(0,0);
+  var posSeg='<span class="seg">CTA('+Gc.ctaRow+','+Gc.ctaCol+')/'+X.ctas+' · W0/'+X.warps+' · kb('+State.kbFocus.mi+','+State.kbFocus.ki+')</span>';
+  if(s.type==='elem'){
+    var e=ELEM[s.m+','+s.k];$('dcTitle').textContent=e.id;
+    var gm=globalCoord(e.m,0).gm;
+    mc.innerHTML=
+      '<span class="seg hot">'+e.id+'</span><span class="arr">→ 坐标分级分解</span>'+
+      '<span class="seg lv">global m = [CTA '+Gc.ctaRow+'·'+State.macro.BM+'] + [kb '+State.kbFocus.mi+'·16] + [atom m '+e.m+'] = <b>'+gm+'</b></span>'+
+      '<span class="seg lv">global k = [stage s·'+State.macro.BK+'] + [kb '+State.kbFocus.ki+'·16] + [atom k '+e.k+']</span><span class="arr">→</span>'+
+      '<span class="seg">gid='+e.gid+',b='+e.b+' · tig='+e.tig+',j='+e.j+',c='+e.c+'</span><span class="arr">→</span>'+
+      '<span class="seg hot">lane '+e.lane+'</span><span class="arr">→</span>'+
+      '<span class="seg hot">r'+e.r+'/q'+e.q+' · tCrA[a'+e.r+'] ⇔ tSrA[r'+e.q+'.'+e.j+']</span><span class="arr">→</span>'+
+      '<span class="seg">SMEM +'+e.off+' · B'+e.bank+'</span><span class="arr">→</span>'+
+      '<span class="seg">mma.sync → C row '+e.m+'</span>'+
+      '<div style="margin-top:4px">'+posSeg+' <span class="arr">·</span> 全问题共 '+fmt(X.global16)+' 个同类 16×16</div>';
+  }else if(s.type==='lane'){
+    var L=LANE[s.lane];$('dcTitle').textContent='lane '+s.lane;
+    mc.innerHTML='<span class="seg hot">lane '+s.lane+' (gid'+L.gid+',tig'+L.tig+')</span><span class="arr">→ 反向</span>'+
+      '<span class="seg">'+L.reads.map(function(x){return 'A['+x.m+','+x.k+']'}).join(' ')+'</span><span class="arr">→</span>'+
+      '<span class="seg">ldmatrix 源行 q'+L.feeds.q+' row '+L.feeds.row+'</span><div style="margin-top:4px">'+posSeg+'</div>';
+  }else{
+    var p=laneElem(s.lane,s.r),p2=s.pair?laneElem(s.lane,s.r+1):null;
+    $('dcTitle').textContent='lane '+s.lane+'/a'+s.r;
+    mc.innerHTML='<span class="seg hot">lane '+s.lane+' / a'+s.r+' ⇔ r'+(s.r>>1)+'.'+(s.r&1)+'</span><span class="arr">→ 反向</span>'+
+      '<span class="seg hot">'+(p2?'A['+p.m+','+p.k+'] · A['+p2.m+','+p2.k+']':'A['+p.m+','+p.k+']')+'</span><span class="arr">→</span>'+
+      '<span class="seg">SMEM +'+ELEM[p.m+','+p.k].off+' · B'+ELEM[p.m+','+p.k].bank+'</span><div style="margin-top:4px">'+posSeg+'</div>';
+  }
+}
+function renderDecomp(H){
+  var d=$('decomp'),s=State.sel;
+  var kb='<div class="drow"><span class="dk">k-block</span>BM×BK 中的第 ('+State.kbFocus.mi+','+State.kbFocus.ki+') 个 16×16 · 详细视图 = 局部坐标 (0..15)</div>';
+  if(!s){d.innerHTML='<div class="note">逐步分解，见上方显微镜摘要。</div>';return}
+  if(s.type!=='elem'){var L=LANE[s.lane];
+    d.innerHTML='<div class="drow"><span class="dk">Thread</span>lane='+s.lane+' → gid='+L.gid+', tig='+L.tig+'</div>'+
+      '<div class="drow trOn"><span class="dk">Elements</span>'+L.reads.map(function(x){return 'A['+x.m+','+x.k+']'}).join(' ')+'</div>'+
+      '<div class="drow"><span class="dk">Register</span>a0..a7 ⇔ r0..r3</div>'+kb;return}
+  var e=ELEM[s.m+','+s.k];
+  function row(key,dk,txt){return '<div class="drow'+(State.trace===key?' trOn':'')+'"><span class="dk">'+dk+'</span>'+txt+'</div>'}
+  d.innerHTML=
+    row('elem','Selected',e.id+' · (m='+s.m+', k='+s.k+') <span class="badge d">derived</span>')+
+    row('m','M 维','m='+s.m+' → gid='+e.gid+', b='+e.b+'　· m = gid + 8b')+
+    row('k','K 维','k='+s.k+' → tig='+e.tig+', j='+e.j+', c='+e.c+'　· k = 2·tig + j + 8c')+
+    row('lane','Thread','lane = 4·'+e.gid+' + '+e.tig+' = '+e.lane)+
+    row('reg','Register','r = '+e.r+'　· q = '+e.q)+
+    row('storage','Storage','tCrA[a'+e.r+'] ⇔ tSrA[r'+e.q+'.'+e.j+']')+
+    row('exec','Instruction','ldmatrix → mma.sync m16n8k16')+kb;
+}
+function detTable(rows){
+  var s='<table class="tbl"><tr><th>field</th><th>value</th><th>status</th></tr>';
+  rows.forEach(function(r){s+='<tr><td>'+r[0]+'</td><td class="mono">'+r[1]+'</td><td><span class="badge '+r[2]+'">'+(r[2]==='d'?'derived':'symbolic')+'</span></td></tr>'});
+  return s+'</table>';
+}
+function renderPanels(H){
+  var s=State.sel,rel=$('relPanel'),det=$('detTbl'),mem=$('memIns'),ri=$('regIns'),X=deriveMacro();
+  $('cmpLbl').textContent=State.cmp?(cmpDesc()+'（点击清除）'):'';
+  if(!s){
+    rel.innerHTML='点击一个 element / lane / register 开始追踪。';
+    det.innerHTML='<div class="note">—</div>';$('detTitle').textContent='';
+    mem.innerHTML='<div class="note">选择一个 element。</div>';
+    ri.innerHTML='<div class="note">选择一个 element / lane / register。</div>';
+    updateRegFile(H);return;
+  }
+  if(s.type==='elem'){
+    var e=ELEM[s.m+','+s.k],L=LANE[e.lane],Gc=globalCoord(s.m,s.k);
+    rel.innerHTML='<b>SELECTED ELEMENT</b> '+e.id+
+      '<div class="arr">↓ LAYOUT</div>m: gid='+e.gid+', b='+e.b+' · k: tig='+e.tig+', j='+e.j+', c='+e.c+
+      '<div class="arr">↓ SMEM</div>off +'+e.off+' · B'+e.bank+' · '+e.saddr+
+      '<div class="arr">↓ THREAD</div>lane = 4·'+e.gid+' + '+e.tig+' = '+e.lane+
+      '<div class="arr">↓ REGISTER</div>r = '+e.r+' · q = '+e.q+' · tCrA[a'+e.r+'] ⇔ tSrA[r'+e.q+'.'+e.j+']'+
+      '<div class="arr">↓ MMA</div>mma.sync → tCrC row '+s.m;
+    det.innerHTML=detTable([
+      ['Element',e.id,'d'],['Logical index','('+s.m+', '+s.k+')','d'],
+      ['SMEM offset','+'+e.off+' / +'+e.byte+' B','d'],
+      ['SMEM address',e.saddr,'s'],['SMEM bank','B'+e.bank+' (swizzle omitted)','d'],
+      ['Warp / Lane','0 / '+e.lane,'d'],
+      ['Fragment','tCrA['+e.r+'] ⇔ tSrA r'+e.q+'.'+e.j,'d'],
+      ['ldmatrix 源行','matrix q'+L.feeds.q+' row '+L.feeds.row,'d'],
+      ['MMA contribution','C['+s.m+', 0..7]','d']]);
+    $('detTitle').textContent=e.id;
+    mem.innerHTML=
+      '<div class="insblk"><div class="h">GLOBAL MEMORY</div>logical offset : +'+e.off+'<br>address : '+e.gaddr+' <span class="badge s">symbolic</span></div>'+
+      '<div class="insblk"><div class="h">COORD DECOMPOSITION</div>global m = '+Gc.ctaRow+'·'+State.macro.BM+' + '+State.kbFocus.mi+'·16 + '+s.m+' = <b>'+Gc.gm+'</b> <span class="badge d">derived</span><br>global k = s·'+State.macro.BK+' + '+State.kbFocus.ki+'·16 + '+s.k+'</div>'+
+      '<div class="insblk"><div class="h">SHARED MEMORY</div>sA ('+s.m+', '+s.k+') · off +'+e.off+' · B'+e.bank+'<br>'+e.saddr+' <span class="badge s">symbolic</span></div>';
+    ri.innerHTML=
+      '<div class="insblk"><div class="h">THREAD</div>warp : 0 (of '+X.warps+')<br>lane : '+e.lane+' (gid='+e.gid+', tig='+e.tig+')</div>'+
+      '<div class="insblk"><div class="h">REGISTER</div>a['+e.r+'] ⇔ ldsm r'+e.q+'.'+e.j+'<br>logical b32 : r'+e.q+' <span class="badge d">derived</span> <span class="badge s">not HW regnum</span></div>'+
+      '<div class="insblk"><div class="h">VALUE</div>fp16 · <b>symbolic</b> <span class="badge s">unavailable</span></div>';
+  }else if(s.type==='lane'){
+    var L2=LANE[s.lane];
+    rel.innerHTML='<b>REVERSE TRACE · LANE '+s.lane+'</b>'+
+      '<div class="arr">↑ ldmatrix</div>feeds: q'+L2.feeds.q+' row '+L2.feeds.row+' → m='+L2.feeds.m+', k='+L2.feeds.k0+'..'+(L2.feeds.k0+7)+
+      '<div class="arr">↑ ELEMENTS</div>'+L2.reads.map(function(x){return 'A['+x.m+','+x.k+']'}).join(' ');
+    det.innerHTML=detTable([['Lane',s.lane,'d'],['gid / tig',L2.gid+' / '+L2.tig,'d'],
+      ['ldmatrix src row','q'+L2.feeds.q+' row '+L2.feeds.row,'d'],
+      ['elements owned',L2.reads.map(function(x){return 'A['+x.m+','+x.k+']→a'+x.r}).join(', '),'d']]);
+    $('detTitle').textContent='lane '+s.lane;
+    mem.innerHTML='<div class="note">SMEM 位置见 Relationship 源行与主图橙色行。</div>';
+    ri.innerHTML='<div class="insblk"><div class="h">REGISTER FILE</div>r0..r3<br>elements : '+L2.reads.map(function(x){return 'A['+x.m+','+x.k+']'}).join(' ')+'</div>';
+  }else{
+    var p=laneElem(s.lane,s.r),p2=s.pair?laneElem(s.lane,s.r+1):null,e2=ELEM[p.m+','+p.k];
+    rel.innerHTML='<b>REVERSE TRACE · lane '+s.lane+' / a'+s.r+'</b>'+
+      '<div class="arr">↑ fragment</div>a'+s.r+' ⇔ r'+(s.r>>1)+'.'+(s.r&1)+
+      '<div class="arr">↑ SMEM</div>'+(p2?('A['+p.m+','+p.k+'] + A['+p2.m+','+p2.k+']'):('A['+p.m+','+p.k+']'))+' · off +'+e2.off+' · B'+e2.bank+
+      '<div class="arr">↑ mma.sync</div>operand A fragment 输入';
+    det.innerHTML=detTable([['Register','a'+s.r+(s.pair?' / a'+(s.r+1):''),'d'],
+      ['lane',s.lane,'d'],['element(s)',p2?('A['+p.m+','+p.k+'], A['+p2.m+','+p2.k+']'):('A['+p.m+','+p.k+']'),'d'],
+      ['SMEM offset','+'+e2.off+' · B'+e2.bank,'d']]);
+    $('detTitle').textContent='lane '+s.lane+' / a'+s.r;
+    mem.innerHTML='<div class="insblk"><div class="h">SOURCE SMEM</div>offset +'+e2.off+' · bank B'+e2.bank+'<br>'+e2.saddr+' <span class="badge s">symbolic</span></div>';
+    ri.innerHTML='<div class="insblk"><div class="h">REGISTER</div>a'+s.r+' · logical b32 r'+(s.r>>1)+' <span class="badge s">not HW regnum</span></div>';
+  }
+  updateRegFile(H);
+}
+function buildThreadSel(){
+  var w=$('selwrap');w.appendChild(document.createElement('div'));
+  for(var i=0;i<4;i++){var hh=h('div','note','tig'+i);hh.style.cssText='margin:0;text-align:center';w.appendChild(hh)}
+  for(var g=0;g<8;g++){
+    var lab=h('div','note','gid'+g);lab.style.cssText='margin:0;text-align:right;padding-right:5px';w.appendChild(lab);
+    for(var i2=0;i2<4;i2++){(function(t){
+      var b=document.createElement('button');b.className='tbtn';b.textContent='T'+t;
+      b.setAttribute('data-t','l');b.setAttribute('data-a',t);w.appendChild(b)})(g*4+i2)}
+  }
+  var sl=$('selLane');for(var l=0;l<32;l++){var o=document.createElement('option');o.value=l;o.textContent='Lane '+l;sl.appendChild(o)}
+  var rw=$('selRow'),cw=$('selCol');
+  for(var v=0;v<16;v++){var a=document.createElement('option');a.value=v;a.textContent=v;rw.appendChild(a);
+    var b2=document.createElement('option');b2.value=v;b2.textContent=v;cw.appendChild(b2)}
+}
+function updateThreadSel(H){
+  var btns=$('selwrap').querySelectorAll('.tbtn'),C=cmpHL();
+  btns.forEach(function(b,i){
+    var on=!!H.lanes[i],onC=!!(C&&C.lanes[i]);
+    b.classList.toggle('on',on);b.classList.toggle('cmp',onC);
+    b.style.opacity=(State.sel&&!on&&!onC)?0.35:1;
+  });
+  $('tdecomp').textContent=H.lane!=null?('T'+H.lane+' → gid='+((H.lane/4)|0)+'，tig='+(H.lane%4)):'—';
+  $('laneNote').innerHTML=H.lane!=null?('<b>Lane '+H.lane+'</b> = gid'+((H.lane/4)|0)+' × tig'+(H.lane%4)+'，拥有 a0..a7（r0..r3）'+(H.srcRow?('，向 ldmatrix 报告 q'+H.srcRow.q+' 第 '+H.srcRow.row+' 行地址'):'')+'。'):'点击 lane 标签反向追踪。';
+  var cl=curLane();$('selLane').value=cl!=null?cl:'-1';
+}
+
+/* ================= MASTER RENDER ================= */
+function render(){
+  var H=computeHL(State.sel);
+  drawMain(H);drawMatrix();
+  renderPanels(H);renderDecomp(H);renderMicro(H);updateThreadSel(H);
+  renderLaunchCard();renderCtaPanels();renderSplitter();renderPipe();renderDerivedTable();
+  applyParamFocus();
+}
+function renderAll(){renderChips();render()}
+
+/* ================= TOOLTIP ================= */
+var tip=$('tip');
+document.addEventListener('pointerover',function(ev){
+  var t=ev.target.closest?ev.target.closest('[data-t]'):null;
+  if(t){
+    var ty=t.getAttribute('data-t'),a=t.getAttribute('data-a'),b=t.getAttribute('data-b');
+    if(ty==='e'){var e=ELEM[+a,+b];
+      tip.textContent='<b>'+e.id+'</b>\nGlobal m = '+globalCoord(e.m,0).gm+'\nSMEM off +'+e.off+' · B'+e.bank+'\nlane '+e.lane+' · r'+e.r+'/q'+e.q+'\nldmatrix.x4 → mma.sync m16n8k16';}
+    else if(ty==='gn'){var n=G[a];
+      tip.textContent='<'+n.label+'>\n类别: '+CATLBL[n.cat]+(n.deps.length?('\nop: '+n.op+'( '+n.deps.join(', ')+' )'):'')+'\n= '+fmtNodeVal(n)
+        +(n.cat==='EX'?('\n'+EX_NOTE):'')+'\n点击 = 反向追踪来源链';}
+    else if(ty==='layerToggle')tip.textContent='折叠态：点击展开该层；展开态：点击空白处收起';
+    else if(ty==='pipe')tip.textContent='点击展开该步骤的输入/输出与跳转';
+    else if(ty==='l'){var L=LANE[+a];
+      tip.textContent='<b>Lane '+a+'</b>\n'+L.reads.map(function(x){return 'A['+x.m+','+x.k+']→a'+x.r}).join(' ');}
+    else if(ty==='r'){var p=laneElem(+a,+b),e2=ELEM[p.m+','+p.k];
+      tip.textContent='<b>a'+b+'</b> ⇔ r'+(+b>>1)+'.'+(+b&1)+'\nlane '+a+' · A['+p.m+','+p.k+']\nSMEM off +'+e2.off+' · B'+e2.bank;}
+    else if(ty==='wblk'){var Xw=deriveMacro(),mm=State.macro,wri=(+a/Xw.wn)|0,wrj=(+a%Xw.wn);
+      tip.textContent='<W'+a+'（atom_layout_mnk 示例，真实值由用户传入 make_tiled_mma）>\nCTA 内 M['+(wri*Xw.warpC.h)+','+((wri+1)*Xw.warpC.h)+') × N['+(wrj*Xw.warpC.w)+','+((wrj+1)*Xw.warpC.w)+')\n点击 = 选中并切分其 atoms';}
+    else if(ty==='ablk'){var Xa=deriveMacro(),ar=(+a/Xa.nRep)|0,ac=(+a%Xa.nRep);
+      tip.textContent='<Atom ('+ar+','+ac+')>\n16×8×16 · mma.sync m16n8k16\nWarp Tile 内 M['+(ar*16)+','+(ar*16+16)+') N['+(ac*8)+','+(ac*8+8)+')\n点击查看详情';}
+    else if(ty==='cg'){var mm2=State.macro;
+      tip.textContent='<CTA ('+a+','+b+')>\nM ['+(a*mm2.BM)+','+((+a+1)*mm2.BM)+') × N ['+(b*mm2.BN)+','+((+b+1)*mm2.BN)+')\n点击 = 选中，成为下游坐标输入';}
+    else if(ty==='kb')tip.textContent='<k-block ('+a+','+b+')> 点击设为 focus';
+    tip.style.display='block';
+  }else tip.style.display='none';
+});
+document.addEventListener('pointermove',function(ev){
+  if(tip.style.display==='block'){
+    tip.style.left=Math.min(ev.clientX+14,window.innerWidth-350)+'px';
+    tip.style.top=(ev.clientY+16)+'px';
+  }
+});
+
+/* ================= CLICK ================= */
+document.addEventListener('click',function(ev){
+  if(ev.target.id==='cmpLbl'){State.cmp=null;render();return}
+  if(ev.target.id==='microTrace'){whyNode(State.sel&&State.sel.type==='reg'?'layoutAV':'laneMap');$('whyBox').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  var t=ev.target.closest?ev.target.closest('[data-t]'):null;
+  if(!t)return;
+  var ty=t.getAttribute('data-t'),a=t.getAttribute('data-a'),b=t.getAttribute('data-b');
+  if(ty==='e'){
+    if(ev.shiftKey){if(State.cmp&&State.cmp.type==='elem'&&State.cmp.m===+a&&State.cmp.k===+b)State.cmp=null;
+      else State.cmp={type:'elem',m:+a,k:+b}}
+    else State.sel={type:'elem',m:+a,k:+b};
+  }else if(ty==='l'){State.sel={type:'lane',lane:+a}}
+  else if(ty==='r'){State.sel={type:'reg',lane:+a,r:+b,pair:t.getAttribute('data-p')==='1'}}
+  else if(ty==='gn'){whyNode(a);return}
+  else if(ty==='traceLane'){whyNode('laneMap');$('whyBox').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  else if(ty==='pf'){State.pf=(State.pf===a)?null:a;renderChips();render();return}
+  else if(ty==='layerToggle'){
+    State.expandedLayer=(State.expandedLayer===+a)?null:+a;
+    render();return;
+  }
+  else if(ty==='pipe'){
+    State.pipeSel=(State.pipeSel===a)?null:a;
+    renderPipe();return;
+  }
+  else if(ty==='pipeJump'){
+    var el=$(a);
+    if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  else if(ty==='kb'){State.kbFocus={mi:+a,ki:+b};render();return}
+  else if(ty==='wt'){State.warpTile=a;ensureWarpTile();renderAll();return}
+  else if(ty==='wblk'){State.warpSel=+a;State.atomSel=null;render();return}
+  else if(ty==='ablk'){State.atomSel=+a;render();return}
+  else if(ty==='cg'){State.ctaSel={x:+a,y:+b};render();return}
+  render();
+});
+
+/* ================= CONTROLS ================= */
+function applyMacro(){
+  State.macro=readMacroInputs();ensureWarpTile();syncMacroInputs();
+  State.atomSel=null;renderAll();
+}
+['inM','inN','inK','inBM','inBN','inBK','inT'].forEach(function(id){$(id).addEventListener('change',applyMacro)});
+document.querySelectorAll('[data-preset]').forEach(function(b){
+  b.addEventListener('click',function(){
+    State.macro=Object.assign({},PRESETS[b.getAttribute('data-preset')]);
+    ensureWarpTile();syncMacroInputs();State.atomSel=null;renderAll();
+  });
+});
+$('randProb').addEventListener('click',function(){
+  function pick(a){return a[(Math.random()*a.length)|0]}
+  var dims=[256,512,1024,2048,4096];
+  State.macro={M:pick(dims),N:pick(dims),K:pick(dims),BM:pick([64,128,256]),BN:pick([64,128,256]),BK:pick([32,64,128]),tpc:pick([128,256,512])};
+  ensureWarpTile();syncMacroInputs();renderAll();
+});
+$('selStage').addEventListener('change',function(){
+  setStage(this.value);
+  if(State.step>=0){State.step=-1;var d=$('spineDot');if(d)d.setAttribute('opacity',0);$('stepLbl').textContent='STEP –'}
+});
+$('goElem').addEventListener('click',function(){State.sel={type:'elem',m:+$('selRow').value,k:+$('selCol').value};render()});
+$('selLane').addEventListener('change',function(){var v=+this.value;if(v>=0)State.sel={type:'lane',lane:v};render()});
+document.querySelectorAll('[data-q]').forEach(function(b){b.addEventListener('click',function(){var p=b.getAttribute('data-q').split(',');State.sel={type:'elem',m:+p[0],k:+p[1]};render()})});
+$('randBtn').addEventListener('click',function(){State.sel={type:'elem',m:(Math.random()*16)|0,k:(Math.random()*16)|0};render()});
+$('clrBtn').addEventListener('click',function(){State.sel=null;State.cmp=null;render()});
+document.querySelectorAll('#modeBtns .qbtn').forEach(function(b){b.addEventListener('click',function(){State.mode=b.getAttribute('data-m');render()})});
+document.querySelectorAll('.navbar [data-nav]').forEach(function(b){b.addEventListener('click',function(){setNav(State.nav===b.getAttribute('data-nav')?'all':b.getAttribute('data-nav'))})});
+var NP=12;
+function setStep(i){
+  clearAnim();State.trace=null;State.step=i;
+  var dot=$('spineDot');
+  if(i<0||i>=NP){if(dot)dot.setAttribute('opacity',0);$('stepLbl').textContent='STEP –';setStage('full');return}
+  var P=pathPts(),p=P[i];
+  setStage(p.stage);
+  $('stepLbl').textContent='STEP '+i+'/'+(NP-1)+' · '+p.label;
+  if(!dot)return;
+  dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);dot.setAttribute('opacity',1);
+  var nx=P[Math.min(i+1,NP-1)],from={x:p.x,y:p.y},to={x:nx.x,y:nx.y},t0=performance.now();
+  clearRaf();
+  function f(t){var pr=Math.min(1,(t-t0)/500);
+    dot.setAttribute('cx',from.x+(to.x-from.x)*pr);dot.setAttribute('cy',from.y+(to.y-from.y)*pr);
+    if(pr<1)window.__raf=requestAnimationFrame(f)}
+  window.__raf=requestAnimationFrame(f);
+}
+$('playBtn').addEventListener('click',function(){
+  clearAnim();var i=0;setStep(0);
+  window.__animT=setInterval(function(){i++;if(i>=NP){clearAnim();return}setStep(i)},1000);
+});
+var TR=['elem','m','k','lane','reg','storage','exec'],TRL=['TRACE 1/7 · A[m,k]','TRACE 2/7 · m = gid + 8b','TRACE 3/7 · k = 2·tig+j+8c','TRACE 4/7 · lane','TRACE 5/7 · r/q','TRACE 6/7 · tCrA ⇄ tSrA','TRACE 7/7 · ldmatrix → mma'];
+$('traceBtn').addEventListener('click',function(){
+  clearAnim();
+  if(!State.sel||State.sel.type!=='elem')State.sel={type:'elem',m:2,k:2};
+  var i=0;State.trace=TR[0];$('stepLbl').textContent=TRL[0];render();
+  window.__animT=setInterval(function(){i++;
+    if(i>=TR.length){clearAnim();State.trace=null;$('stepLbl').textContent='TRACE done';render();return}
+    State.trace=TR[i];$('stepLbl').textContent=TRL[i];render()},900);
+});
+$('resetBtn').addEventListener('click',function(){
+  clearAnim();State.step=-1;State.trace=null;State.pf=null;State.expandedLayer=null;State.pipeSel=null;
+  var d=$('spineDot');if(d)d.setAttribute('opacity',0);
+  $('stepLbl').textContent='STEP –';setStage('full');setNav('all');renderAll();
+});
+
+/* ================= INIT ================= */
+buildRegFile();buildThreadSel();
+ensureWarpTile();
+State.ctaSel={x:deriveMacro().gx>>1,y:deriveMacro().gy>>1};
+State.sel={type:'elem',m:2,k:2};
+setNav('all');
+renderChips();
+render();
+})();
+</script>
+
+<!-- ================================================================
+     ⑥ INTERACTIVE PLAYGROUND · 独立 IIFE（与主脚本零共享状态）
+     原 TiledMMA / TiledCopy 可视化页面，onclick 全部改为 IIFE 内绑定
+     ================================================================ -->
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var playTimer=null, curK=0;
+var selTid=0;
+
+/* ==================== TiledMMA 部分 ==================== */
+function preset(n){
+  if(n===1){ mset([64,64,64],[16,8,16],[2,2,1],[0,0,0]); }
+  if(n===2){ mset([64,64,64],[16,8,16],[2,2,2],[0,0,0]); }
+  if(n===3){ mset([64,64,64],[16,8,16],[2,2,1],[64,64,0]); }
+  render();
+}
+function mset(a,b,c,p){
+  ["M","N","K"].forEach(function(k,i){$(k).value=a[i]});
+  ["am0","an0","ak0"].forEach(function(k,i){$(k).value=b[i]});
+  ["am","an","ak"].forEach(function(k,i){$(k).value=c[i]});
+  ["pm","pn","pk"].forEach(function(k,i){$(k).value=p[i]});
+}
+function calc(){
+  var M=+$("M").value, N=+$("N").value, K=+$("K").value;
+  var ma=+$("am0").value, na=+$("an0").value, ka=+$("ak0").value;
+  var am=+$("am").value, an=+$("an").value, ak=+$("ak").value;
+  var pm=+$("pm").value, pn=+$("pn").value, pk=+$("pk").value;
+  var natM=ma*am, natN=na*an, natK=ka*ak;
+  var covM = pm>0 ? Math.max(pm,natM) : natM;
+  var covN = pn>0 ? Math.max(pn,natN) : natN;
+  var covK = pk>0 ? Math.max(pk,natK) : natK;
+  var repM=covM/natM, repN=covN/natN, repK=covK/natK;
+  var warn=[];
+  if(!Number.isInteger(repM)||!Number.isInteger(repN)||!Number.isInteger(repK))
+    warn.push("⚠ permutation 必须是 atom形状×atom布局 的整数倍。");
+  if(covM>M||covN>N||covK>K) warn.push("⚠ TiledMMA 覆盖超过矩阵大小（已裁剪显示）。");
+  var threads=32*am*an*ak;
+  var valsPerThread=(covM*covN)/threads;
+  return {M:M,N:N,K:K,ma:ma,na:na,ka:ka,am:am,an:an,ak:ak,pm:pm,pn:pn,pk:pk,natM:natM,natN:natN,natK:natK,covM:covM,covN:covN,covK:covK,repM:repM,repN:repN,repK:repK,threads:threads,valsPerThread:valsPerThread,warn:warn};
+}
+function atoms(s){
+  var list=[];
+  for(var rM=0;rM<s.repM;rM++)
+  for(var rN=0;rN<s.repN;rN++)
+  for(var rK=0;rK<s.repK;rK++)
+  for(var i=0;i<s.am;i++)
+  for(var j=0;j<s.an;j++)
+  for(var kk=0;kk<s.ak;kk++){
+    list.push({
+      i:i,j:j,kk:kk,rM:rM,rN:rN,rK:rK,
+      row0:(i+rM*s.am)*s.ma, row1:(i+rM*s.am)*s.ma+s.ma,
+      col0:(j+rN*s.an)*s.na, col1:(j+rN*s.an)*s.na+s.na,
+      k0:(kk+rK*s.ak)*s.ka,  k1:(kk+rK*s.ak)*s.ka+s.ka,
+      hue:((i*45+j*90)%360)
+    });
+  }
+  return list;
+}
+function drawGrid(ctx,W,H,rows,cols){
+  var cs=Math.min(W/cols,H/rows);
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle="#232c3a"; ctx.lineWidth=0.5;
+  for(var r=0;r<=rows;r++){ctx.beginPath();ctx.moveTo(0,r*cs);ctx.lineTo(cols*cs,r*cs);ctx.stroke();}
+  for(var c=0;c<=cols;c++){ctx.beginPath();ctx.moveTo(c*cs,0);ctx.lineTo(c*cs,rows*cs);ctx.stroke();}
+  return cs;
+}
+function rect(region,axis){
+  if(axis==="C") return {x:region.col0,y:region.row0,w:region.col1-region.col0,h:region.row1-region.row0};
+  if(axis==="A") return {x:region.k0,  y:region.row0,w:region.k1-region.k0,  h:region.row1-region.row0};
+  if(axis==="B") return {x:region.col0,y:region.k0,  w:region.col1-region.col0,h:region.k1-region.k0};
+}
+function render(){
+  var s=calc();
+  $("pgWarn").innerHTML=s.warn.join("<br>");
+  var A=atoms(s);
+  var playing=playTimer!==null;
+  var ctx,cs,t,r,hot;
+
+  ctx=$("cC").getContext("2d");
+  cs=drawGrid(ctx,300,300,Math.min(s.M,s.covM*2),Math.min(s.N,s.covN*2));
+  ctx.save(); ctx.beginPath(); ctx.rect(0,0,s.N*cs,s.M*cs); ctx.clip();
+  A.forEach(function(t){
+    var r=rect(t,"C");
+    ctx.fillStyle="hsla("+t.hue+",70%,55%,"+(playing?(t.kk===curK?0.55:0.10):0.30)+")";
+    ctx.fillRect(r.x*cs,r.y*cs,r.w*cs,r.h*cs);
+    ctx.strokeStyle=playing?(t.kk===curK?"#fff":"#555"):("hsl("+t.hue+",80%,70%)");
+    ctx.setLineDash(t.kk%2?[4,3]:[]);
+    ctx.lineWidth=1.2;
+    ctx.strokeRect(r.x*cs,r.y*cs,r.w*cs,r.h*cs);
+  });
+  ctx.setLineDash([]);
+  ctx.restore();
+  ctx.fillStyle="#8fa0b8"; ctx.font="11px sans-serif";
+  ctx.fillText("K 方向在此面板不可见 → 累加发生在寄存器中",6,292);
+
+  ctx=$("cA").getContext("2d");
+  cs=drawGrid(ctx,300,300,Math.min(s.M,s.covM*2),Math.min(s.K,s.covK*2));
+  ctx.save(); ctx.beginPath(); ctx.rect(0,0,s.K*cs,s.M*cs); ctx.clip();
+  var seenA={};
+  A.forEach(function(t){
+    var r=rect(t,"A");
+    var hot=!playing||t.kk===curK;
+    ctx.fillStyle="hsla("+t.hue+",70%,55%,"+(hot?0.45:0.10)+")";
+    ctx.fillRect(r.x*cs,r.y*cs,r.w*cs,r.h*cs);
+    ctx.strokeStyle=hot?("hsl("+t.hue+",85%,72%)"):"#444";
+    ctx.lineWidth=1.2; ctx.strokeRect(r.x*cs,r.y*cs,r.w*cs,r.h*cs);
+    if(hot&&!seenA[[t.row0,t.k0]]){seenA[[t.row0,t.k0]]=1;
+      ctx.fillStyle="#fff"; ctx.font="9px sans-serif";
+      ctx.fillText("a("+t.i+","+t.kk+")",r.x*cs+2,r.y*cs+10);
+    }
+  });
+  ctx.restore();
+
+  ctx=$("cB").getContext("2d");
+  cs=drawGrid(ctx,300,300,Math.min(s.K,s.covK*2),Math.min(s.N,s.covN*2));
+  ctx.save(); ctx.beginPath(); ctx.rect(0,0,s.N*cs,s.K*cs); ctx.clip();
+  var seenB={};
+  A.forEach(function(t){
+    var r=rect(t,"B");
+    var hot=!playing||t.kk===curK;
+    ctx.fillStyle="hsla("+t.hue+",70%,55%,"+(hot?0.45:0.10)+")";
+    ctx.fillRect(r.x*cs,r.y*cs,r.w*cs,r.h*cs);
+    ctx.strokeStyle=hot?("hsl("+t.hue+",85%,72%)"):"#444";
+    ctx.lineWidth=1.2; ctx.strokeRect(r.x*cs,r.y*cs,r.w*cs,r.h*cs);
+    if(hot&&!seenB[[t.col0,t.k0]]){seenB[[t.col0,t.k0]]=1;
+      ctx.fillStyle="#fff"; ctx.font="9px sans-serif";
+      ctx.fillText("a("+t.j+","+t.kk+")",r.x*cs+2,r.y*cs+10);
+    }
+  });
+  ctx.restore();
+
+  $("pgDerived").textContent=
+"TiledMMA 一次覆盖的 tile：\n"+
+"  C : "+s.covM+" × "+s.covN+"      (M×N)\n"+
+"  A : "+s.covM+" × "+s.covK+"      (M×K)\n"+
+"  B : "+s.covK+" × "+s.covN+"      (K×N)\n\n"+
+"atom 个数 = "+s.am+"×"+s.an+"×"+s.ak+" = "+(s.am*s.an*s.ak)+"\n"+
+"线程数    = 32 × "+(s.am*s.an*s.ak)+" = "+s.threads+"\n"+
+"每线程C值 = "+s.covM+"×"+s.covN+" / "+s.threads+" = "+s.valsPerThread+"\n\n"+
+"自然覆盖  : ("+s.natM+", "+s.natN+", "+s.natK+")\n"+
+"permutation: ("+(s.pm||"-")+", "+(s.pn||"-")+", "+(s.pk||"-")+")\n"+
+"  → value重复倍数 M:"+s.repM+" N:"+s.repN+" K:"+s.repK+"\n"+
+(s.ak>1?"★ 沿K的 "+s.ak+" 个atom累加进同一块C区域":"");
+
+  $("pgCodeEq").textContent =
+"# 概念等价 (主循环一步):\n"+
+"acc = zeros("+s.covM+", "+s.covN+")\n"+
+"for i in range("+s.am+"):        # atom_layout M\n"+
+"  for j in range("+s.an+"):      # atom_layout N\n"+
+"    for kk in range("+s.ak+"):   # atom_layout K\n"+
+"      acc[i块, j块] += A[i块, K切片kk] @ B[K切片kk, j块]";
+}
+function hook(cv,axis){
+  cv.addEventListener("mousemove",function(e){
+    var s=calc(); var A=atoms(s);
+    var b=cv.getBoundingClientRect();
+    var cs=Math.min(300/Math.min(axis==="C"?s.N:axis==="A"?s.K:s.N),300/Math.min(axis==="C"?s.M:axis==="A"?s.M:s.K));
+    var px=(e.clientX-b.left)*(300/b.width), py=(e.clientY-b.top)*(300/b.height);
+    var hits=A.filter(function(t){
+      var r=rect(t,axis);
+      return px>=r.x*cs&&px<(r.x+r.w)*cs&&py>=r.y*cs&&py<(r.y+r.h)*cs;
+    });
+    var tip=$("tooltip");
+    if(!hits.length){tip.style.display="none";return;}
+    tip.style.display="block";
+    tip.style.left=(e.clientX+14)+"px"; tip.style.top=(e.clientY+14)+"px";
+    tip.innerHTML=hits.slice(0,6).map(function(t){
+      return "atom["+t.i+","+t.j+","+t.kk+"]"+
+        "<br>　C区域 行"+t.row0+"-"+(t.row1-1)+", 列"+t.col0+"-"+(t.col1-1)+
+        "<br>　K切片 "+t.k0+"-"+(t.k1-1)+" "+(s.ak>1?"→ <b>累加</b>到同一C块":"");
+    }).join("<hr style='border-color:#345'>");
+  });
+  cv.addEventListener("mouseleave",function(){$("tooltip").style.display="none"});
+}
+hook($("cC"),"C"); hook($("cA"),"A"); hook($("cB"),"B");
+function togglePlay(){
+  if(playTimer){clearInterval(playTimer);playTimer=null;$("pgPlay").textContent="▶ 播放 K 步骤";render();return;}
+  var s=calc(); curK=0;
+  $("pgPlay").textContent="⏸ 暂停";
+  playTimer=setInterval(function(){curK=(curK+1)%s.ak;render();},900);
+}
+
+/* ==================== TiledCopy 部分 ==================== */
+function cpreset(n){
+  if(n===1){ $("Tm").value=4; $("Tk").value=8; $("Vm").value=4; $("Vk").value=1; }
+  if(n===2){ $("Tm").value=8; $("Tk").value=2; $("Vm").value=2; $("Vk").value=4; }
+  if(n===3){ $("Tm").value=16;$("Tk").value=1; $("Vm").value=1; $("Vk").value=2; }
+  selTid=0; renderCopy();
+}
+function ccalc(){
+  var Tm=+$("Tm").value, Tk=+$("Tk").value, Vm=+$("Vm").value, Vk=+$("Vk").value;
+  var TM=Tm*Vm, TK=Tk*Vk;
+  var threads=Tm*Tk, vals=Vm*Vk;
+  var warn=[];
+  if(threads>1024) warn.push("⚠ 线程数超过一个 CTA (1024)。");
+  if(threads<32)   warn.push("⚠ 线程数不足一个 warp (32)，实际需补足。");
+  return {Tm:Tm,Tk:Tk,Vm:Vm,Vk:Vk,TM:TM,TK:TK,threads:threads,vals:vals,warn:warn};
+}
+function tidCoords(tid,s){ var j=Math.floor(tid/s.Tm); return {i:tid%s.Tm, j:j}; }
+function valSrc(tid,v,s){
+  var c=tidCoords(tid,s);
+  var m=v%s.Vm, k=Math.floor(v/s.Vm);
+  return {row:c.i+m*s.Tm, col:c.j+k*s.Tk};
+}
+function hueOf(tid){return (tid*137.508)%360}
+
+function renderCopy(){
+  var s=ccalc();
+  $("pgCopyWarn").innerHTML=s.warn.join("<br>");
+
+  var cv=$("cS"), ctx=cv.getContext("2d");
+  var cs=drawGrid(ctx,340,340,s.TM,s.TK);
+  for(var r=0;r<s.TM;r++)
+  for(var c=0;c<s.TK;c++){
+    var i=r%s.Tm, j=c%s.Tk;
+    var tid=i+j*s.Tm;
+    var m=(r-i)/s.Tm, k=(c-j)/s.Tk;
+    var v=m+k*s.Vm;
+    var sel=(tid===selTid);
+    ctx.fillStyle="hsla("+hueOf(tid)+",72%,"+(sel?62:50)+"%,"+(sel?0.95:0.75)+")";
+    ctx.fillRect(c*cs,r*cs,cs-0.5,cs-0.5);
+    if(cs>=22){
+      ctx.fillStyle=sel?"#fff":"rgba(13,17,23,0.8)";
+      ctx.font=(cs>=30?"11px":"9px")+" monospace";
+      ctx.fillText(tid,c*cs+2,r*cs+10);
+      if(sel&&cs>=30){ctx.fillStyle="#ffe9a0";ctx.fillText("v"+v,c*cs+2,r*cs+21);}
+    }
+  }
+  var tc=tidCoords(selTid,s);
+  ctx.strokeStyle="#fff"; ctx.lineWidth=1.5;
+  for(var m2=0;m2<s.Vm;m2++)for(var k2=0;k2<s.Vk;k2++){
+    ctx.strokeRect((tc.j+k2*s.Tk)*cs+0.5,(tc.i+m2*s.Tm)*cs+0.5,cs-1,cs-1);
+  }
+  ctx.fillStyle="#8fa0b8"; ctx.font="11px sans-serif";
+  ctx.fillText("tile "+s.TM+"×"+s.TK+" = thr("+s.Tm+"×"+s.Tk+") ⊗ val("+s.Vm+"×"+s.Vk+")",6,334);
+
+  var c2=$("cV"), cx2=c2.getContext("2d");
+  var cs2=drawGrid(cx2,200,200,s.Vm,s.Vk);
+  for(var m3=0;m3<s.Vm;m3++)for(var k3=0;k3<s.Vk;k3++){
+    var v3=m3+k3*s.Vm;
+    var src=valSrc(selTid,v3,s);
+    cx2.fillStyle="hsla("+hueOf(selTid)+",72%,58%,0.95)";
+    cx2.fillRect(k3*cs2,m3*cs2,cs2-0.5,cs2-0.5);
+    cx2.fillStyle="#0d1117";
+    cx2.font="11px monospace";
+    cx2.fillText("v"+v3,k3*cs2+3,m3*cs2+13);
+    if(cs2>=34){cx2.font="9px monospace";cx2.fillText("("+src.row+","+src.col+")",k3*cs2+3,m3*cs2+26);}
+  }
+  var coordList=Array.from({length:Math.min(s.vals,8)},function(_,v){
+    var p=valSrc(selTid,v,s);return "v"+v+"→("+p.row+","+p.col+")";
+  }).join("  ");
+  $("regInfo").innerHTML=
+    "线程 tid="+selTid+"，坐标 (i="+tc.i+", j="+tc.j+")<br>"+
+    "持有 "+s.vals+" 个 value，源坐标：<br><span style='font-family:monospace;color:var(--wn)'>"+coordList+(s.vals>8?" …":"")+"</span>";
+
+  $("pgCopyCode").textContent =
+"thread_layout = ("+s.Tm+", "+s.Tk+")  → "+s.threads+" 线程\n"+
+"value_layout  = ("+s.Vm+", "+s.Vk+")  → 每线程 "+s.vals+" 个值\n"+
+"tile          = ("+s.TM+", "+s.TK+")\n"+
+"tid = i + j*"+s.Tm+"          (thread_layout 的 stride)\n"+
+"v   = m + k*"+s.Vm+"          (value_layout 的 stride)";
+
+  $("pgCopyRealCode").textContent =
+"copy_atom = cute.make_copy_atom(\n"+
+"    cute.nvgpu.universal.CopyUniversalOp(),\n"+
+"    elem_type)                      # 一次搬 1 个元素\n\n"+
+"tiled_copy = cute.make_tiled_copy_tv(\n"+
+"    copy_atom,\n"+
+"    cute.make_layout(("+s.Tm+", "+s.Tk+")),   # thread_layout\n"+
+"    cute.make_layout(("+s.Vm+", "+s.Vk+")))   # value_layout\n\n"+
+"thr_copy = tiled_copy.get_slice(tid)\n"+
+"tXsS = thr_copy.partition_S(sTensor)  # 源: 每线程的 "+s.vals+" 个元素\n"+
+"tXsD = thr_copy.partition_D(dTensor)  # 目标\n"+
+"cute.copy(tiled_copy, tXsS, tXsD)";
+}
+
+$("cS").addEventListener("mousemove",function(e){
+  var s=ccalc();
+  var b=$("cS").getBoundingClientRect();
+  var cs=Math.min(340/s.TM,340/s.TK);
+  var px=(e.clientX-b.left)*(340/b.width), py=(e.clientY-b.top)*(340/b.height);
+  var c=Math.floor(px/cs), r=Math.floor(py/cs);
+  if(c<0||c>=s.TK||r<0||r>=s.TM)return;
+  var tid=(r%s.Tm)+(c%s.Tk)*s.Tm;
+  if(tid!==selTid){selTid=tid;renderCopy();}
+  var tip=$("tooltip");
+  var i=r%s.Tm, j=c%s.Tk; var m=(r-i)/s.Tm, k=(c-j)/s.Tk; var v=m+k*s.Vm;
+  tip.style.display="block";
+  tip.style.left=(e.clientX+14)+"px"; tip.style.top=(e.clientY+14)+"px";
+  tip.innerHTML="元素 ("+r+", "+c+")<br>所属线程 tid="+tid+" (i="+i+", j="+j+")<br>其第 v="+v+" 个 value";
+});
+$("cS").addEventListener("mouseleave",function(){$("tooltip").style.display="none"});
+
+/* ---- 绑定（原 onclick 属性改为 IIFE 内注册） ---- */
+$("pgP1").addEventListener("click",function(){preset(1)});
+$("pgP2").addEventListener("click",function(){preset(2)});
+$("pgP3").addEventListener("click",function(){preset(3)});
+$("pgPlay").addEventListener("click",togglePlay);
+$("pgCP1").addEventListener("click",function(){cpreset(1)});
+$("pgCP2").addEventListener("click",function(){cpreset(2)});
+$("pgCP3").addEventListener("click",function(){cpreset(3)});
+["M","N","K","am0","an0","ak0","am","an","ak","pm","pn","pk"].forEach(function(id){$(id).addEventListener("input",render)});
+["Tm","Tk","Vm","Vk"].forEach(function(id){$(id).addEventListener("input",function(){selTid=0;renderCopy()})});
+render(); renderCopy();
+})();
+</script>
+</body>
+</html>

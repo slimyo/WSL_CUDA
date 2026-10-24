@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CuTe DSL 复杂 Kernel 设计与优化手册 · 封版候选</title>
+<style>
+  :root {
+    --bg: #0d1117; --bg-panel: #161b22; --bg-code: #0a0e14;
+    --border: #30363d; --text: #e6edf3; --text-dim: #8b949e;
+    --accent: #58a6ff; --accent2: #bc8cff; --green: #3fb950;
+    --yellow: #d29922; --red: #f85149; --orange: #f0883e; --teal: #39d2c0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: "PingFang SC","Microsoft YaHei",-apple-system,sans-serif; line-height: 1.75; padding-bottom: 120px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header { background: linear-gradient(135deg,#1a2233 0%,#0d1117 60%,#16102a 100%); border-bottom: 1px solid var(--border); padding: 56px 0 40px; margin-bottom: 40px; }
+  header h1 { font-size: 30px; letter-spacing: 1px; background: linear-gradient(90deg,#58a6ff,#bc8cff,#39d2c0); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 12px; }
+  header .sub { color: var(--text-dim); font-size: 15px; max-width: 820px; }
+  header .core-q { margin-top: 18px; padding: 12px 18px; border-left: 3px solid var(--accent2); background: rgba(188,140,255,.06); font-size: 15px; color: #d8c8f5; border-radius: 0 8px 8px 0; }
+  header .tagrow { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag { font-size: 12px; padding: 3px 10px; border-radius: 20px; border: 1px solid var(--border); color: var(--text-dim); background: rgba(255,255,255,.03); }
+  .tag.seal { color: var(--green); border-color: rgba(63,185,80,.45); }
+
+  nav.toc { position: sticky; top: 0; z-index: 100; background: rgba(13,17,23,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 10px 0; margin-bottom: 36px; }
+  nav.toc .wrap { display: flex; gap: 5px; flex-wrap: wrap; }
+  nav.toc a { color: var(--text-dim); text-decoration: none; font-size: 12.5px; padding: 4px 10px; border-radius: 6px; transition: .15s; }
+  nav.toc a:hover { color: var(--accent); background: rgba(88,166,255,.1); }
+
+  section { margin-bottom: 72px; }
+  h2 { font-size: 23px; margin-bottom: 6px; padding-left: 14px; border-left: 4px solid var(--accent); }
+  h2 .num { color: var(--accent); margin-right: 8px; font-family: monospace; }
+  h2 .layer { font-size: 11px; color: var(--teal); font-family: monospace; border: 1px solid rgba(57,210,192,.4); border-radius: 10px; padding: 1px 8px; margin-left: 10px; vertical-align: middle; white-space: nowrap; }
+  h3 { font-size: 18px; margin: 28px 0 10px; color: var(--accent2); }
+  h3::before { content: "▍"; color: var(--accent2); margin-right: 4px; }
+  p { margin-bottom: 10px; color: #c9d1d9; }
+  p b, li b { color: var(--text); }
+  ul, ol { padding-left: 26px; margin-bottom: 10px; color: #c9d1d9; }
+  li { margin-bottom: 5px; }
+
+  .codeblock { position: relative; background: var(--bg-code); border: 1px solid var(--border); border-radius: 10px; margin: 14px 0; overflow: hidden; }
+  .codeblock .cb-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: #11161d; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text-dim); font-family: monospace; }
+  .cb-head .lang { color: var(--teal); }
+  .codeblock pre { padding: 14px 16px; overflow-x: auto; font-family: "JetBrains Mono","Cascadia Code",Consolas,monospace; font-size: 13px; line-height: 1.7; color: #d5dce4; }
+  .codeblock pre .cm { color: #6a737d; font-style: italic; }
+  .codeblock pre .kw { color: #ff7b72; }
+  .codeblock pre .fn { color: #d2a8ff; }
+  .codeblock pre .st { color: #a5d6ff; }
+  .codeblock pre .nm { color: #79c0ff; }
+  .codeblock pre .hl { background: rgba(188,140,255,.12); display: inline-block; width: 100%; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+  th { background: #1c2431; text-align: left; padding: 9px 13px; border: 1px solid var(--border); color: var(--accent); font-size: 13px; white-space: nowrap; }
+  td { padding: 8px 13px; border: 1px solid var(--border); vertical-align: top; color: #c9d1d9; }
+  td code, li code, p code { font-family: Consolas,monospace; font-size: 12.5px; background: rgba(110,118,129,.22); padding: 2px 6px; border-radius: 4px; color: #a5d6ff; word-break: break-all; }
+  tr:hover td { background: rgba(88,166,255,.04); }
+
+  .callout { border-radius: 10px; padding: 13px 17px; margin: 14px 0; font-size: 14px; border: 1px solid; }
+  .callout .ct { font-weight: 700; margin-bottom: 4px; }
+  .co-warn { background: rgba(210,153,34,.08); border-color: rgba(210,153,34,.4); } .co-warn .ct { color: var(--yellow); }
+  .co-danger { background: rgba(248,81,73,.08); border-color: rgba(248,81,73,.4); } .co-danger .ct { color: var(--red); }
+  .co-tip { background: rgba(63,185,80,.08); border-color: rgba(63,185,80,.4); } .co-tip .ct { color: var(--green); }
+  .co-info { background: rgba(88,166,255,.08); border-color: rgba(88,166,255,.4); } .co-info .ct { color: var(--accent); }
+
+  .st { display: inline-block; font-size: 11px; font-family: monospace; padding: 1px 8px; border-radius: 10px; vertical-align: middle; white-space: nowrap; }
+  .st-meas { background: rgba(63,185,80,.18); color: var(--green); border: 1px solid rgba(63,185,80,.4); }
+  .st-spec { background: rgba(88,166,255,.18); color: var(--accent); border: 1px solid rgba(88,166,255,.4); }
+  .st-todo { background: rgba(210,153,34,.18); color: var(--yellow); border: 1px solid rgba(210,153,34,.4); }
+  .st-exp  { background: rgba(139,148,158,.18); color: #a8b3bd; border: 1px solid rgba(139,148,158,.4); }
+
+  .tier { display: inline-block; font-size: 11px; font-family: monospace; padding: 1px 8px; border-radius: 10px; vertical-align: middle; white-space: nowrap; }
+  .tier-a { background: rgba(63,185,80,.18); color: var(--green); border: 1px solid rgba(63,185,80,.45); }
+  .tier-b { background: rgba(88,166,255,.18); color: var(--accent); border: 1px solid rgba(88,166,255,.45); }
+  .tier-c { background: rgba(139,148,158,.18); color: #a8b3bd; border: 1px solid rgba(139,148,158,.4); }
+  .case { display: inline-block; font-size: 10.5px; font-family: monospace; padding: 1px 8px; border-radius: 10px; vertical-align: middle; white-space: nowrap; background: rgba(240,136,62,.15); color: var(--orange); border: 1px solid rgba(240,136,62,.4); }
+  .scope { display: inline-block; font-size: 10.5px; font-family: monospace; padding: 1px 7px; border-radius: 10px; vertical-align: middle; white-space: nowrap; background: rgba(188,140,255,.13); color: var(--accent2); border: 1px solid rgba(188,140,255,.4); }
+
+  .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 18px 0; }
+  @media (max-width: 800px) { .tool-grid { grid-template-columns: 1fr; } }
+  .tool { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .tool h4 { font-size: 17px; margin-bottom: 8px; }
+  .tool.nsys h4 { color: var(--orange); } .tool.ncu h4 { color: var(--teal); }
+
+  .term { background: #05080d; border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; font-family: Consolas,monospace; font-size: 12.5px; margin: 12px 0; overflow-x: auto; line-height: 1.8; }
+  .term .p { color: var(--green); } .term .cmd { color: #e6edf3; } .term .cm2 { color: #6a737d; }
+
+  .layers { counter-reset: ly; margin: 18px 0; }
+  .layer-card { position: relative; padding: 13px 18px 13px 58px; margin-bottom: 10px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; }
+  .layer-card::before { counter-increment: ly; content: counter(ly); position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg,var(--accent),var(--accent2)); color: #04121f; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+  .layer-card .ly-q { font-weight: 700; font-size: 15px; }
+  .layer-card .ly-d { font-size: 13px; color: var(--text-dim); margin-top: 3px; }
+
+  .lab { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; margin: 16px 0; overflow: hidden; }
+  .lab .lh { padding: 9px 18px; border-bottom: 1px solid var(--border); background: linear-gradient(90deg, rgba(57,210,192,.1), transparent); display: flex; align-items: center; gap: 10px; }
+  .lab .lh .ver { font-family: monospace; font-weight: 700; background: rgba(57,210,192,.15); color: var(--teal); padding: 2px 10px; border-radius: 6px; }
+  .lab .lh .name { font-weight: 600; font-size: 15px; }
+  .lab .lb { padding: 10px 18px; }
+
+  .trend { margin: 14px 0; }
+  .trend .row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .trend .lbl { width: 250px; font-size: 13px; font-family: monospace; color: var(--text-dim); text-align: right; flex-shrink: 0; }
+  .trend .bar { height: 24px; border-radius: 4px; display: flex; align-items: center; padding: 0 10px; font-size: 12px; font-family: monospace; font-weight: 700; min-width: 40px; border: 1px dashed rgba(255,255,255,.25); background: repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(255,255,255,.04) 6px, rgba(255,255,255,.04) 12px); }
+  .t0 { color: #a8b3bd; } .t1 { color: var(--yellow); } .t2 { color: var(--orange); } .t3 { color: var(--green); }
+
+  .p0 { color: var(--red); font-weight: 700; } .p1 { color: var(--orange); font-weight: 700; } .p2 { color: var(--text-dim); font-weight: 700; }
+
+  /* ===== 图形组件 ===== */
+  .hconn { flex: 0 0 30px; height: 2px; background: var(--accent); align-self: center; position: relative; }
+  .hconn::after { content: ""; position: absolute; right: -2px; top: 50%; transform: translateY(-50%); border: 6px solid transparent; border-left: 9px solid var(--accent); border-right: none; }
+  .vconn { width: 2px; height: 22px; background: var(--accent); margin: 2px auto; position: relative; }
+  .vconn::after { content: ""; position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top: 9px solid var(--accent); border-bottom: none; }
+  .vconn.up { background: var(--green); }
+  .vconn.up::after { bottom: auto; top: -2px; border-top: none; border-bottom: 9px solid var(--green); }
+  .vconn.teal { background: var(--teal); } .vconn.teal::after { border-top-color: var(--teal); }
+  .vconn.dim { background: var(--text-dim); } .vconn.dim::after { border-top-color: var(--text-dim); }
+
+  .flow { display: flex; align-items: stretch; margin: 18px 0 6px; flex-wrap: wrap; row-gap: 10px; }
+  .flow .fnode { flex: 1; min-width: 108px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 9px 8px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+  .flow .fnode .ft { font-weight: 600; font-size: 13px; }
+  .flow .fnode .fd { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .flow .fnode .fb { display: inline-block; margin-top: 5px; font-family: monospace; font-size: 10px; color: var(--teal); border: 1px solid rgba(57,210,192,.35); border-radius: 8px; padding: 0 6px; align-self: center; white-space: nowrap; }
+  .flow-return { margin: 6px 14px 0; height: 34px; position: relative; border: 2px dashed rgba(240,136,62,.5); border-top: none; border-radius: 0 0 12px 12px; }
+  .flow-return span { position: absolute; left: 50%; bottom: 0; transform: translate(-50%,50%); background: var(--bg); padding: 2px 14px; white-space: nowrap; color: var(--orange); font-size: 12.5px; }
+
+  .fork { position: relative; height: 46px; margin: 4px 0 6px; }
+  .fork i { position: absolute; background: var(--accent); }
+  .fork .stem { left: 50%; top: 0; width: 2px; height: 14px; transform: translateX(-50%); }
+  .fork .rail { left: 25%; right: 25%; top: 14px; height: 2px; width: auto; }
+  .fork .dl { left: 25%; top: 14px; width: 2px; height: 20px; transform: translateX(-50%); }
+  .fork .dr { left: 75%; top: 14px; width: 2px; height: 20px; transform: translateX(-50%); }
+  .fork .dl::after, .fork .dr::after { content: ""; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top: 9px solid var(--accent); border-bottom: none; }
+
+  .join2 { position: relative; height: 48px; margin: 0 0 2px; }
+  .join2 i { position: absolute; }
+  .join2 .sl { left: 25%; top: 0; width: 2px; height: 20px; background: var(--orange); transform: translateX(-50%); }
+  .join2 .rail { left: 25%; right: 25%; top: 20px; height: 2px; width: auto; background: var(--teal); }
+  .join2 .drop { left: 50%; top: 20px; width: 2px; height: 16px; background: var(--teal); transform: translateX(-50%); }
+  .join2 .drop::after { content: ""; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top: 9px solid var(--teal); border-bottom: none; }
+  .join2 .sr { left: 75%; top: 0; width: 2px; height: 20px; background: var(--green); transform: translateX(-50%); }
+  .join2 .sr::after { content: ""; position: absolute; top: -8px; left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-bottom: 9px solid var(--green); border-top: none; }
+
+  .maplanes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .map-col { display: flex; flex-direction: column; min-width: 0; }
+  .lane-badge { text-align: center; font-family: monospace; font-size: 12px; padding: 4px 10px; border-radius: 18px; margin: 0 18px 10px; border: 1px solid; }
+  .lb-copy { background: rgba(240,136,62,.12); color: var(--orange); border-color: rgba(240,136,62,.4); }
+  .lb-mma  { background: rgba(63,185,80,.12);  color: var(--green);  border-color: rgba(63,185,80,.4); }
+  .mnode { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; text-align: center; }
+  .mnode .ft { font-weight: 600; font-size: 13.5px; }
+  .mnode .fd { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .mnode .ft code, .mnode .fd code { background: rgba(110,118,129,.22); padding: 1px 5px; border-radius: 4px; font-size: 11.5px; color: #a5d6ff; }
+
+  .smem-node { max-width: 640px; margin: 12px auto 0; text-align: center; background: linear-gradient(90deg, rgba(57,210,192,.12), rgba(188,140,255,.12)); border: 1.5px solid rgba(57,210,192,.55); border-radius: 12px; padding: 11px 18px; }
+  .smem-node .ft { font-weight: 700; font-size: 14px; color: var(--teal); }
+  .smem-node .fd { font-size: 12.5px; color: #c9d1d9; margin-top: 3px; }
+
+  .chain-card { display: grid; grid-template-columns: 118px 1fr; gap: 14px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; }
+  .chain-card .cc-l { font-family: monospace; font-size: 12px; color: var(--teal); border-right: 1px solid var(--border); padding-right: 12px; display: flex; align-items: center; }
+  .chain-card .cc-m { font-size: 13px; }
+  .chain-card .cc-m code { background: rgba(110,118,129,.22); padding: 1px 5px; border-radius: 4px; font-size: 12px; color: #a5d6ff; }
+  .chain-card .cc-m .ccq { display: block; color: var(--text-dim); font-size: 12px; margin-top: 2px; }
+
+  /* Layout 变换总图节点（扩展三栏） */
+  .lc-node { display: grid; grid-template-columns: 168px 1fr 1.35fr; gap: 14px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 11px 16px; align-items: start; }
+  .lc-node .lc-name { font-family: monospace; font-size: 13.5px; color: var(--accent); font-weight: 700; line-height: 1.5; }
+  .lc-node .lc-name .lc-sub { display: block; font-size: 11px; color: var(--text-dim); font-weight: 400; margin-top: 2px; }
+  .lc-node .lc-io { font-size: 12.5px; line-height: 1.6; }
+  .lc-node .lc-io b { color: var(--teal); display: block; font-size: 10.5px; font-family: monospace; margin-bottom: 2px; letter-spacing: .5px; }
+  .lc-node .lc-io code { background: rgba(110,118,129,.22); padding: 1px 5px; border-radius: 4px; font-size: 11.5px; color: #a5d6ff; }
+  .lc-node .lc-io .ccq { display: block; color: var(--text-dim); font-size: 11.5px; margin-top: 3px; font-style: italic; }
+  @media (max-width: 760px) { .lc-node { grid-template-columns: 1fr; } }
+
+  /* 同步状态机 */
+  .sm { max-width: 740px; margin: 16px auto; }
+  .sm-state { display: flex; align-items: stretch; gap: 0; }
+  .sm-box { flex: 0 0 290px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; text-align: center; position: relative; }
+  .sm-box .sn { position: absolute; left: -12px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; background: #1c2431; border: 1px solid var(--border); color: var(--text-dim); font-family: monospace; font-size: 10.5px; display: flex; align-items: center; justify-content: center; }
+  .sm-box .ft { font-weight: 700; font-size: 13.5px; }
+  .sm-box .fd { font-size: 11.5px; color: var(--text-dim); }
+  .sm-box.producer { border-color: rgba(240,136,62,.5); } .sm-box.producer .ft { color: var(--orange); }
+  .sm-box.consumer { border-color: rgba(63,185,80,.5); } .sm-box.consumer .ft { color: var(--green); }
+  .sm-edge { flex: 1; position: relative; min-height: 54px; }
+  .sm-edge .line { position: absolute; left: 28px; top: 0; bottom: 0; width: 2px; background: var(--text-dim); }
+  .sm-edge .line::after { content: ""; position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top: 9px solid var(--text-dim); border-bottom: none; }
+  .sm-edge .api { position: absolute; left: 42px; top: 50%; transform: translateY(-50%); font-family: monospace; font-size: 10.5px; background: rgba(88,166,255,.1); border: 1px solid rgba(88,166,255,.35); color: var(--accent); border-radius: 6px; padding: 3px 8px; white-space: nowrap; max-width: calc(100% - 50px); text-align: left; line-height: 1.5; }
+  .sm-edge .api .qq { color: var(--yellow); font-weight: 700; }
+  .sm-edge .api .sub { display: block; color: var(--text-dim); font-size: 9.5px; border-top: 1px dashed rgba(255,255,255,.15); margin-top: 2px; padding-top: 2px; }
+  .sm-return { margin: 10px 0 0 290px; height: 34px; position: relative; border: 2px dashed rgba(63,185,80,.55); border-left: none; border-top: none; border-radius: 0 0 12px 12px; }
+  .sm-return::before { content: ""; position: absolute; left: -9px; top: -9px; border: 6px solid transparent; border-right: 9px solid var(--green); border-left: none; }
+  .sm-return span { position: absolute; left: 50%; bottom: 0; transform: translate(-50%,50%); background: var(--bg); padding: 2px 14px; white-space: nowrap; color: var(--green); font-size: 12px; }
+  @media (max-width: 700px) { .sm-box { flex: 0 0 170px; } .sm-return { margin-left: 170px; } .sm-edge .api { white-space: normal; } }
+
+  .mma-wrap { display: grid; grid-template-columns: 1fr 1.3fr; gap: 18px; margin: 14px 0; }
+  @media (max-width: 800px) { .mma-wrap { grid-template-columns: 1fr; } }
+  .frag-cards { display: flex; flex-direction: column; gap: 10px; }
+  .fcard { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; }
+  .fcard .ft { font-weight: 700; font-size: 13.5px; }
+  .fcard .ft .fa { color: var(--orange); } .fcard .ft .fb { color: var(--green); } .fcard .ft .fc { color: var(--accent); }
+  .fcard .fd { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .fcard .fd code { background: rgba(110,118,129,.22); padding: 1px 5px; border-radius: 4px; font-size: 11.5px; color: #a5d6ff; }
+  .gridbox { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .gridbox .gt { font-weight: 700; font-size: 13.5px; margin-bottom: 8px; }
+  .cgrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; max-width: 320px; }
+  .cgrid span { font-family: monospace; font-size: 10.5px; text-align: center; padding: 4px 0; border-radius: 4px; border: 1px solid rgba(255,255,255,.08); }
+  .th0 { background: rgba(240,136,62,.2); color: var(--orange); }
+  .th1 { background: rgba(88,166,255,.2); color: var(--accent); }
+  .th2 { background: rgba(57,210,192,.2); color: var(--teal); }
+  .th3 { background: rgba(188,140,255,.2); color: var(--accent2); }
+  .gridbox .gnote { font-size: 11.5px; color: var(--text-dim); margin-top: 8px; }
+  .gridbox .gnote code { background: rgba(110,118,129,.22); padding: 0 4px; border-radius: 3px; font-size: 11px; color: #a5d6ff; }
+
+  .dtree { max-width: 560px; margin: 16px auto; }
+  .dnode { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; text-align: center; font-size: 13px; }
+  .dnode.q { border-color: rgba(210,153,34,.5); }
+  .dnode.q .ft { color: var(--yellow); font-weight: 700; }
+  .dtree .branch { display: grid; grid-template-columns: 1fr 1.6fr; gap: 14px; }
+  .dbranch-label { text-align: center; font-family: monospace; font-size: 11px; margin-bottom: 4px; }
+  .dno { color: var(--text-dim); } .dyes { color: var(--green); }
+  .dnode.small { font-size: 12.5px; padding: 7px 12px; }
+
+  .life { position: relative; margin: 26px 0 6px; padding-top: 14px; }
+  .life::before { content: ""; position: absolute; top: 20px; left: 4%; right: 4%; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--orange), var(--yellow), var(--teal), var(--green)); }
+  .life-row { display: flex; }
+  .life-node { flex: 1; text-align: center; padding: 0 4px; min-width: 0; }
+  .life-node .dot { width: 15px; height: 15px; border-radius: 50%; background: var(--bg); border: 3px solid var(--accent); margin: 0 auto 8px; position: relative; z-index: 1; }
+  .life-node .lt { font-weight: 600; font-size: 12.5px; line-height: 1.4; }
+  .life-node .ld { font-size: 11px; color: var(--text-dim); margin-top: 2px; line-height: 1.45; }
+  .life-node .lq { display: inline-block; margin-top: 6px; font-family: monospace; font-size: 10.5px; padding: 1px 7px; border-radius: 9px; white-space: nowrap; }
+  .lq-1 { background: rgba(240,136,62,.16); color: var(--orange); border: 1px solid rgba(240,136,62,.4); }
+  .lq-2 { background: rgba(210,153,34,.16); color: var(--yellow); border: 1px solid rgba(210,153,34,.4); }
+  .lq-3 { background: rgba(57,210,192,.16); color: var(--teal); border: 1px solid rgba(57,210,192,.4); }
+  .lq-4 { background: rgba(63,185,80,.16); color: var(--green); border: 1px solid rgba(63,185,80,.4); }
+  .life-return { margin: 16px 30px 0; height: 38px; position: relative; border: 2px dashed rgba(63,185,80,.55); border-top: none; border-radius: 0 0 14px 14px; }
+  .life-return span { position: absolute; left: 50%; bottom: 0; transform: translate(-50%,50%); background: var(--bg); padding: 2px 16px; white-space: nowrap; color: var(--green); font-size: 12.5px; }
+
+  .pipe-tbl { width: 100%; border-collapse: collapse; margin: 14px 0; font-family: Consolas,monospace; font-size: 12.5px; }
+  .pipe-tbl th { background: #1c2431; padding: 8px 10px; border: 1px solid var(--border); color: var(--accent); font-size: 12px; text-align: center; white-space: nowrap; }
+  .pipe-tbl td { border: 1px solid var(--border); padding: 8px 10px; text-align: center; color: #c9d1d9; }
+  .pipe-tbl td.iss { color: var(--orange); } .pipe-tbl td.wt { color: var(--yellow); }
+  .pipe-tbl td.cp { background: rgba(63,185,80,.14); color: var(--green); font-weight: 700; }
+  .pipe-tbl td.bf { color: var(--accent); } .pipe-tbl td.emp { color: var(--text-dim); }
+  .pipe-tbl tr:hover td { background: inherit; } .pipe-tbl tr:hover td.cp { background: rgba(63,185,80,.14); }
+
+  /* ===== 0.1 使用路径主线图（强化版）===== */
+  .mainline { display: flex; flex-wrap: wrap; row-gap: 8px; align-items: stretch; margin: 14px 0 0; }
+  .mainline .mn { flex: 1; min-width: 76px; background: var(--bg-panel); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 8px; padding: 7px 4px 6px; text-align: center; display: flex; flex-direction: column; }
+  .mainline .mn .n { font-family: monospace; font-size: 10px; color: var(--teal); }
+  .mainline .mn .t { font-size: 11.5px; font-weight: 600; line-height: 1.3; flex: 1; display: flex; align-items: center; justify-content: center; }
+  .mainline .mn .ch { font-family: monospace; font-size: 9px; color: var(--accent2); border: 1px solid rgba(188,140,255,.4); border-radius: 6px; padding: 0 4px; margin: 4px auto 0; white-space: nowrap; }
+  .mainline .mn .chips { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+  .mainline .mn .chips .chip { font-family: monospace; font-size: 8.5px; border-radius: 5px; padding: 0 3px; white-space: nowrap; }
+  .mainline .mn.hot { border-color: rgba(240,136,62,.6); border-top-color: var(--orange); }
+  .mainline .hconn { flex: 0 0 15px; }
+  .ml-legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 8px 0 0; font-size: 11.5px; color: var(--text-dim); }
+  .ml-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .ml-return { margin: 8px 10px 0; height: 36px; position: relative; border: 2px dashed rgba(240,136,62,.55); border-top: none; border-radius: 0 0 12px 12px; }
+  .ml-return span { position: absolute; left: 50%; bottom: 0; transform: translate(-50%,50%); background: var(--bg); padding: 2px 14px; white-space: nowrap; color: var(--orange); font-size: 12px; }
+
+  /* P0 实验执行卡 */
+  .exp { background: var(--bg-panel); border: 1px solid rgba(248,81,73,.45); border-radius: 12px; margin: 16px 0; overflow: hidden; }
+  .exp .eh { padding: 9px 18px; border-bottom: 1px solid var(--border); background: linear-gradient(90deg, rgba(248,81,73,.1), transparent); display: flex; align-items: center; gap: 10px; }
+  .exp .eh .id { font-family: monospace; font-weight: 700; background: rgba(248,81,73,.15); color: var(--red); padding: 2px 10px; border-radius: 6px; }
+  .exp .eh .name { font-weight: 600; font-size: 15px; }
+  .exp .eb { padding: 10px 18px; }
+  .exp .eb .backfill { margin-top: 8px; padding: 8px 12px; border: 1px dashed rgba(63,185,80,.5); border-radius: 8px; font-size: 12.5px; color: var(--green); }
+
+  @media (max-width: 760px) {
+    .chain-card { grid-template-columns: 1fr; }
+    .chain-card .cc-l { border-right: none; border-bottom: 1px solid var(--border); padding: 0 0 4px; }
+    .life-node .lq { white-space: normal; }
+    .fork, .join2 { display: none; }
+    .maplanes { grid-template-columns: 1fr; }
+  }
+
+  footer { text-align: center; color: var(--text-dim); font-size: 13px; margin-top: 60px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>CuTe DSL 复杂 Kernel 设计与优化手册</h1>
+    <div class="sub">通用 Kernel 方法论为主体，Flash Attention Forward 为验证 CASE · 数据映射 → 硬件执行 → 同步调度 → 性能证据闭环 · 目标架构 sm_120。</div>
+    <div class="core-q">核心问题：<b>一个线程块如何将 Global Memory 中的数据，经过线程布局、Shared Memory、寄存器和 Tensor Core，正确且高效地变成最终输出？</b></div>
+    <div class="tagrow">
+      <span class="tag seal">封版候选 · 待 P0 实验回填（§12.3）</span>
+      <span class="tag">🧠A 肌肉记忆 / 📖B 理解机制 / 🔎C 知道存在</span>
+      <span class="tag">CASE = FA 特有 · 紫标签 = 适用范围限定</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#s0">⓪ 快速决策区</a>
+    <a href="#s1">① 五层结构</a>
+    <a href="#s2">② Layout</a>
+    <a href="#s3">③ 同步异步</a>
+    <a href="#s4">④ Swizzle</a>
+    <a href="#s5">⑤ MMA</a>
+    <a href="#s6">⑥ 流水线</a>
+    <a href="#s7">⑦ 边界</a>
+    <a href="#s8">⑧ 性能</a>
+    <a href="#s9">⑨ 工具</a>
+    <a href="#s10">⑩ 案例</a>
+    <a href="#s11">⑪ API 检索</a>
+    <a href="#s12">⑫ 台账 · 实验 · 封版</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ================================================================ -->
+<section id="s0">
+  <h2><span class="num">00</span>快速决策区</h2>
+
+  <h3>0.1 使用路径（唯一入口）</h3>
+  <p style="font-size:13.5px">写任何新 Kernel，脑中过一遍这十二步。每个节点下方标出<b>卡住时跳转的章节</b>；节点顶部色条对应五层结构（§01）：</p>
+
+  <div class="mainline">
+    <div class="mn" style="border-top-color:var(--accent)"><div class="n">1</div><div class="t">算法</div><span class="ch">§01</span></div><div class="hconn"></div>
+    <div class="mn" style="border-top-color:var(--accent2)"><div class="n">2</div><div class="t">Tile / Shape</div><span class="ch">§02</span></div><div class="hconn"></div>
+    <div class="mn" style="border-top-color:var(--accent2)"><div class="n">3</div><div class="t">Layout</div><span class="ch">§02</span></div><div class="hconn"></div>
+    <div class="mn" style="border-top-color:var(--accent2)"><div class="n">4</div><div class="t">Thread / Value</div><span class="ch">§02</span></div><div class="hconn"></div>
+    <div class="mn" style="border-top-color:var(--accent2)"><div class="n">5</div><div class="t">Partition</div><span class="ch">§02</span></div><div class="hconn"></div>
+    <div class="mn" style="border-top-color:var(--accent2)"><div class="n">6</div><div class="t">Fragment</div><span class="ch">§02·05</span></div><div class="hconn"></div>
+    <div class="mn" style="border-top-color:var(--orange)">
+      <div class="n">7</div><div class="t">硬件指令</div>
+      <div class="chips">
+        <span class="chip" style="background:rgba(240,136,62,.15);color:var(--orange)">G→S §03</span>
+        <span class="chip" style="background:rgba(210,153,34,.15);color:var(--yellow)">S→R §04·05</span>
+        <span class="chip" style="background:rgba(63,185,80,.15);color:var(--green)">R→TC §05</span>
+      </div>
+    </div><div class="hconn"></div>
+    <div class="mn" style="border-top-color:var(--orange)"><div class="n">8</div><div class="t">同步</div><span class="ch">§03</span></div><div class="hconn"></div>
+    <div class="mn" style="border-top-color:var(--yellow)"><div class="n">9</div><div class="t">Pipeline</div><span class="ch">§06</span></div><div class="hconn"></div>
+    <div class="mn" style="border-top-color:var(--yellow)"><div class="n">10</div><div class="t">资源</div><span class="ch">§06·08</span></div><div class="hconn"></div>
+    <div class="mn" style="border-top-color:var(--teal)"><div class="n">11</div><div class="t">Nsight</div><span class="ch">§09</span></div><div class="hconn"></div>
+    <div class="mn hot"><div class="n">12</div><div class="t">瓶颈→改→实测</div><span class="ch">§08·12</span></div>
+  </div>
+  <div class="ml-return"><span>↩ 第 12 步闭环：带着实测证据回到第 2 步（Tile/Shape）重新设计，进入下一轮</span></div>
+  <div class="ml-legend">
+    <span><i style="background:var(--accent)"></i>第 1 层 · 算法</span>
+    <span><i style="background:var(--accent2)"></i>第 2 层 · 数据/线程映射</span>
+    <span><i style="background:var(--orange)"></i>第 3 层 · 硬件执行/同步</span>
+    <span><i style="background:var(--yellow)"></i>第 4 层 · 调度/资源</span>
+    <span><i style="background:var(--teal)"></i>第 5 层 · 验证</span>
+  </div>
+  <table style="margin-top:12px">
+    <tr><th>旁路通道（随时插入）</th><th>何时用</th></tr>
+    <tr><td>API 检索表 → §11</td><td>知道要做什么、不知道调哪个 API</td></tr>
+    <tr><td>结论台账 → §12.1</td><td>动手前先确认某条结论的状态与适用范围</td></tr>
+    <tr><td>P0 实验卡 → §12.3</td><td>需要实测证据时按卡执行并回填</td></tr>
+  </table>
+
+  <h3>0.2 记忆分层</h3>
+  <table>
+    <tr><th>层</th><th>标准</th><th>内容</th></tr>
+    <tr><td><span class="tier tier-a">🧠 A · 肌肉记忆</span></td><td>写代码直接敲</td><td><code>make_layout/shape/stride</code> · <code>local_tile</code> · <code>get_slice</code> · <code>make_tiled_copy_tv</code> · <code>partition_S/D</code> · <code>make_tiled_mma</code> · <code>partition_A/B/C</code> · <code>make_fragment_*</code> · <code>copy/gemm</code> · <code>sync_threads</code> · cp.async 三件套 · swizzle 挂载规则 · ncu/nsys</td></tr>
+    <tr><td><span class="tier tier-b">📖 B · 理解机制</span></td><td>懂原理、写时查参数</td><td><code>logical_divide/zipped_divide/composition</code> · <code>retile</code> · <code>PipelineAsync/TmaAsync</code> · mbarrier · LdMatrix 细节 · MMA Atom 变体</td></tr>
+    <tr><td><span class="tier tier-c">🔎 C · 知道存在</span></td><td>能想起来去搜</td><td>特殊 Copy Atom · 特殊 Layout 操作 · wgmma/tcgen05 · corner-case API</td></tr>
+  </table>
+
+  <h3>0.3 五张总图</h3>
+  <p style="font-size:13.5px">Layout 变换图（§2.1，回答「API 后变成什么」）· 同步状态机（§3.3，「原语放哪里」）· MMA→寄存器映射（§5.1，「每线程拿什么」）· Swizzle 决策树（§4.1，「该不该用它」）· 性能决策表（§8.1，「查哪个指标」）。</p>
+</section>
+
+<!-- ================================================================ -->
+<section id="s1">
+  <h2><span class="num">01</span>五层知识结构与开发循环<span class="layer">方法论</span></h2>
+
+  <div class="layers">
+    <div class="layer-card"><div class="ly-q">算法与优化目标 —— 要计算什么？</div><div class="ly-d">公式、dtype/精度、复杂度。<span class="case">CASE</span> 行 softmax 决定「不物化整行 S」→ Online Softmax（§10）。</div></div>
+    <div class="layer-card"><div class="ly-q">数据与线程映射 —— 数据在哪？谁处理？</div><div class="ly-d">Shape/Stride/Layout/Tile/Partition/Fragment（§02，最难的一层）。</div></div>
+    <div class="layer-card"><div class="ly-q">硬件执行与同步 —— 如何移动、计算、同步？</div><div class="ly-d">G/S/R 三级存储、同步/异步拷贝、Barrier、Swizzle、Tensor Core（§03–05）。</div></div>
+    <div class="layer-card"><div class="ly-q">调度与优化 —— 如何提高利用率？</div><div class="ly-d">Tile、Pipeline、Occupancy、寄存器、边界（§06–08）。</div></div>
+    <div class="layer-card"><div class="ly-q">工程验证 —— 如何证明正确且更快？</div><div class="ly-d">Sanitizer、Nsight、PTX/SASS、实验记录（§09、§08.2、§12.3）。</div></div>
+  </div>
+
+  <div class="flow">
+    <div class="fnode"><div class="ft">算法分析</div><div class="fd">公式 / 精度</div><span class="fb">第 1 层</span></div>
+    <div class="hconn"></div>
+    <div class="fnode"><div class="ft">Layout 设计</div><div class="fd">Shape / Tile</div><span class="fb">第 2 层</span></div>
+    <div class="hconn"></div>
+    <div class="fnode"><div class="ft">数据搬运</div><div class="fd">G2S / S2R</div><span class="fb">第 3 层</span></div>
+    <div class="hconn"></div>
+    <div class="fnode"><div class="ft">计算映射</div><div class="fd">MMA / Fragment</div><span class="fb">第 3 层</span></div>
+    <div class="hconn"></div>
+    <div class="fnode"><div class="ft">同步调度</div><div class="fd">Barrier / 流水线</div><span class="fb">第 3/4 层</span></div>
+    <div class="hconn"></div>
+    <div class="fnode"><div class="ft">性能优化</div><div class="fd">决策表驱动</div><span class="fb">第 4 层</span></div>
+    <div class="hconn"></div>
+    <div class="fnode"><div class="ft">验证</div><div class="fd">Sanitizer / Nsight</div><span class="fb">第 5 层</span></div>
+  </div>
+  <div class="flow-return"><span>发现瓶颈 / bug —— 带着证据回到对应层，进入下一轮循环</span></div>
+
+  <h3>结论可信度标签（全手册约定）</h3>
+  <p style="font-size:13.5px"><span class="st st-meas">已实测</span>（记录环境下跑出数字，换环境重测）· <span class="st st-spec">官方定义</span>（源码/文档，以版本为准）· <span class="st st-todo">待验证</span>（先跑 §09/§12.3 实验）· <span class="st st-exp">经验推断</span>（排查入口，非根因）· <span class="scope">限…</span>（适用范围限定，封版审计产物）。</p>
+</section>
+
+<!-- ================================================================ -->
+<section id="s2">
+  <h2><span class="num">02</span>数据布局与线程映射<span class="layer">第 2 层 · 基础</span></h2>
+
+  <h3>2.1 Layout 变换总图（每节点三问：输入 → 输出 → 坐标如何变化）</h3>
+  <p style="font-size:13.5px">学新 API 时挂到这张图上，而不是重背概念。<span class="tier tier-a">🧠A</span> 标记的节点必须肌肉记忆。</p>
+
+  <div class="lc-node">
+    <div class="lc-name">Tensor<span class="tier tier-a">🧠A</span><span class="lc-sub">iterator + layout 的组合</span></div>
+    <div class="lc-io"><b>输入</b>host 侧 torch 张量（如 <code>(BH, S, d)</code> contiguous，经 <code>from_dlpack(t, assumed_align=16)</code> 包装——<b>shape 由此成为编译期常量</b>，可参与 trace 期分支）；device 侧可用 <code>t[i, None, None]</code> 切片降维（如得 <code>(S, d)</code> 视图）。</div>
+    <div class="lc-io"><b>输出 / 坐标</b>多维逻辑张量；坐标 = 各维下标元组（如 <code>(row, col)</code>），逻辑序与物理序可不同（由 layout 决定）。<span class="ccq">Q：逻辑 Shape 是什么？总数据在哪？</span></div>
+  </div>
+  <div class="vconn"></div>
+  <div class="lc-node">
+    <div class="lc-name">Layout<span class="tier tier-a">🧠A</span><span class="lc-sub">坐标 → 地址的纯函数</span></div>
+    <div class="lc-io"><b>输入</b><code>make_layout(shape, stride)</code>：shape 与 stride 均可为嵌套元组（层级化）；可与 swizzle 组合成 ComposedLayout（swizzle 挂 pointer，见 §04）。</div>
+    <div class="lc-io"><b>输出 / 坐标</b>寻址函数 <code>addr = Σ coord_i × stride_i</code>（co-lexicographic 展开）。<b>stride 单位是元素数，非字节</b>；stride=(D,1) 表示行间跨 D、列间连续（物理 row-major、逻辑自选）。<span class="ccq">Q：逻辑坐标 (i,j) 对应哪块内存？</span></div>
+  </div>
+  <div class="vconn"></div>
+  <div class="lc-node">
+    <div class="lc-name">local_tile<span class="tier tier-a">🧠A</span><span class="lc-sub">分块取视图，零拷贝</span></div>
+    <div class="lc-io"><b>输入</b><code>local_tile(tensor, tile_shape, coord)</code>：母张量（如 <code>(S,d)</code>）+ tile 形状（如 <code>(BM,D)</code>）+ 块坐标（如 <code>(bidx,0)</code>）。</div>
+    <div class="lc-io"><b>输出 / 坐标</b>形状 = tile_shape 的视图（不复制数据）；块内坐标从 (0,0) 重计，<b>全局坐标 = coord × tile_shape + 块内坐标</b>（mask/predicate 的换算基础）。不整除时最后一块越界 → §07 处理。<span class="ccq">Q：本 block / 本迭代负责哪一段？</span></div>
+  </div>
+  <div class="vconn dim"></div>
+  <div class="lc-node">
+    <div class="lc-name">logical_divide / zipped_divide<span class="tier tier-b">📖B</span><span class="lc-sub">层级化切分原语</span></div>
+    <div class="lc-io"><b>输入</b><code>logical_divide(layout, tile)</code> 把单个 mode 切成 (rest, tile)；<code>zipped_divide</code> 把所有 rest 维 zip 到一起、所有 tile 维 zip 到一起。</div>
+    <div class="lc-io"><b>输出 / 坐标</b>层级化 Layout：shape 变为 <code>((rest…),(tile…))</code> 嵌套；坐标同步变嵌套元组 <code>((rest_coords),(tile_coords))</code>。TMA / 通用 partition 模式的底层机制——local_tile 可理解为它的高层封装。<span class="ccq">Q：mode 是怎么被切开的？</span></div>
+  </div>
+  <div class="vconn"></div>
+  <div class="lc-node">
+    <div class="lc-name">TiledCopy / TiledMMA<span class="tier tier-a">🧠A</span><span class="lc-sub">固化「谁干哪」</span></div>
+    <div class="lc-io"><b>输入</b>Copy：<code>make_tiled_copy_tv(atom, thr_layout, val_layout)</code>——thr_layout 把 128 线程映射到 tile 坐标（如 <code>(32,4)</code>），val_layout 给每线程的元素排布（如 <code>(1,8)</code>），两者乘积须覆盖整 tile。MMA：<code>make_tiled_mma(atom, (4,1,1))</code>——atom 沿各维铺开份数，决定 warp 数与覆盖范围。</div>
+    <div class="lc-io"><b>输出 / 坐标</b>一个 (Thread, Value) 二维映射：<b>哪个线程负责哪些 tile 坐标、每线程持哪些元素</b>。此后所有 partition 都从它导出——两链（拷贝/MMA）布局差异即源于此（→ bank conflict，§04）。<span class="ccq">Q：128 线程怎么分摊这个 tile？</span></div>
+  </div>
+  <div class="vconn"></div>
+  <div class="lc-node">
+    <div class="lc-name">get_slice(tidx)<span class="tier tier-a">🧠A</span><span class="lc-sub">绑定线程，未绑张量</span></div>
+    <div class="lc-io"><b>输入</b>tiled copy / tiled mma + 线程 id <code>tidx ∈ [0,128)</code>。</div>
+    <div class="lc-io"><b>输出 / 坐标</b>该线程的切片对象，携带 <code>partition_S/D</code>、<code>partition_A/B/C</code> 等方法；此时只确定「我是谁」，还不确定「我操作哪块内存」——下一环才绑定张量。<span class="ccq">Q：我是 128 线程中的哪一个？</span></div>
+  </div>
+  <div class="vconn"></div>
+  <div class="lc-node">
+    <div class="lc-name">Partition<span class="tier tier-a">🧠A</span><span class="lc-sub">线程 × 张量 → 本线程视图</span></div>
+    <div class="lc-io"><b>输入</b>切片对象 + 具体张量。Copy：<code>partition_S(src)</code> / <code>partition_D(dst)</code>（源/目标）；MMA：<code>partition_A/B</code>（操作数，作用于 smem）与 <code>partition_C</code>（累加器，作用于 smem 形状锚点或 gmem 输出——对 gO 分区可让累加器直接映射输出地址，写回免寻址）。</div>
+    <div class="lc-io"><b>输出 / 坐标</b>本线程实际访问的数据视图；<b>坐标仍是张量坐标</b>（smem/gmem 中的 位置），不是寄存器序号——identity tensor 也按此分区来提供 predicate 坐标（§07）。<span class="ccq">Q：我这个线程实际读写哪些数据？</span></div>
+  </div>
+  <div class="vconn"></div>
+  <div class="lc-node">
+    <div class="lc-name">Fragment<span class="tier tier-a">🧠A</span><span class="lc-sub">寄存器排布，由 atom 唯一确定</span></div>
+    <div class="lc-io"><b>输入</b><code>make_fragment_A/B(partition_view)</code>：从分区视图创建寄存器数组，排布严格匹配 atom 要求；<code>make_fragment_C</code> 创建累加器。<code>retile(frag)</code> 把已有 fragment 重新排布以匹配拷贝的 val_layout（ldmatrix 拷贝目标常用）。</div>
+    <div class="lc-io"><b>输出 / 坐标</b>线性下标的寄存器数组；<b>i ↔ 固定 张量坐标的映射由 atom 唯一确定，不能自选</b>（本案例 4 值的 <code>4j+0/1 / 4j+2/3</code> 规律即由此来，§5.1）——softmax 双状态、warp 归约的 offset 序列全部取决于它。<span class="ccq">Q：数据进寄存器后按什么顺序排？</span></div>
+  </div>
+  <div class="vconn"></div>
+  <div class="lc-node">
+    <div class="lc-name">copy / gemm<span class="tier tier-a">🧠A</span><span class="lc-sub">编译为硬件指令</span></div>
+    <div class="lc-io"><b>输入</b><code>cute.copy(tiled_copy, src_part, dst_part)</code>：分区后的源/目标；<code>cute.gemm(tiled_mma, D, A, B, C)</code>：fragment 或分区视图，D 与 C 传同一 fragment 即累加。</div>
+    <div class="lc-io"><b>输出 / 坐标</b>按 tiled 布局展开为每线程指令序列：cp.async / ld.global（G→S）、ldmatrix（S→R，fragment 直接作为 MMA 操作数）、mma.sync（R→TC）。硬件按 fragment 排布直接消费寄存器，无额外搬移。<span class="ccq">Q：最终由谁执行什么指令？</span></div>
+  </div>
+
+  <h3>2.2 双链交接图（gemm1 的 Q 操作数）<span class="case">CASE</span></h3>
+  <p style="font-size:13.5px">公共路径两步后分岔：拷贝链（写入）与 MMA 链（读取，自下而上），在 Swizzled smem 交接——<b>两条链布局不同正是 Swizzle 存在的理由</b>（§04）。</p>
+  <div class="chain-card">
+    <div class="cc-l">逻辑张量</div>
+    <div class="cc-m"><code>gQ_bh : (S, d)</code> · gmem · <code>from_dlpack</code>（shape → 编译期常量, assumed_align=16）</div>
+  </div>
+  <div class="vconn"></div>
+  <div class="chain-card">
+    <div class="cc-l">分块视图</div>
+    <div class="cc-m"><code>cute.local_tile(gQ_bh, (BM, D), (bidx, 0))</code> → <code>gQ : (BM, 64)</code></div>
+  </div>
+  <div class="fork" aria-hidden="true"><i class="stem"></i><i class="rail"></i><i class="dl"></i><i class="dr"></i></div>
+  <div class="maplanes">
+    <div class="map-col">
+      <div class="lane-badge lb-copy">拷贝链 · 布局 A · 写入方 ↓</div>
+      <div class="mnode"><div class="ft">gmem tile</div><div class="fd">gQ / gK / gV</div></div>
+      <div class="vconn"></div>
+      <div class="mnode"><div class="ft">TiledCopy 分区</div><div class="fd">thr <code>(32,4)</code> × val <code>(1,8)</code></div></div>
+      <div class="vconn"></div>
+      <div class="mnode"><div class="ft">每线程 8×fp16</div><div class="fd">合并 128-bit 访存</div></div>
+      <div class="vconn"></div>
+      <div class="mnode"><div class="ft">cp.async 发起</div><div class="fd">异步 · 立即返回</div></div>
+    </div>
+    <div class="map-col">
+      <div class="lane-badge lb-mma">MMA 链 · 布局 B · 读取方 ↑</div>
+      <div class="mnode"><div class="ft">fp32 累加器</div><div class="fd"><code>tCrS</code>（tile 内）/ <code>tCrO</code>（跨 tile）</div></div>
+      <div class="vconn up"></div>
+      <div class="mnode"><div class="ft">mma.sync</div><div class="fd">m16n8k16 · warp 协作</div></div>
+      <div class="vconn up"></div>
+      <div class="mnode"><div class="ft">Fragment</div><div class="fd">每线程 4×fp16（acc 4×fp32）</div></div>
+      <div class="vconn up"></div>
+      <div class="mnode"><div class="ft">Partition</div><div class="fd"><code>thr_mma.partition_A(sQ)</code></div></div>
+    </div>
+  </div>
+  <div class="join2" aria-hidden="true"><i class="sl"></i><i class="rail"></i><i class="drop"></i><i class="sr"></i></div>
+  <div class="smem-node">
+    <div class="ft">🗄️ Swizzled Shared Memory —— 交接点</div>
+    <div class="fd">A 以 <code>(32,4)×(1,8)</code> 写入、B 以 atom 布局读取 → 不加 Swizzle 会 bank conflict（§04）</div>
+  </div>
+  <div class="vconn teal"></div>
+  <div class="chain-card">
+    <div class="cc-l">硬件指令</div>
+    <div class="cc-m">warp 内 32 线程协作一条 HMMA，操作数来自 fragment 寄存器</div>
+  </div>
+  <p style="color:var(--text-dim);font-size:12px">※ <span style="color:var(--orange)">橙 = 拷贝（写入）</span>·<span style="color:var(--green)">绿 = MMA（读取）</span>·<span style="color:var(--teal)">青 = smem</span>。两链时间上流水线重叠，共享环形 smem。</p>
+
+  <h3>2.3 线程分工与 fragment 索引<span class="case">CASE</span></h3>
+  <ul style="font-size:13.5px">
+    <li>拷贝：warp w 负责 tile 第 w 个 16 行段，warp 内 32 线程沿列；每线程一行 8×fp16 = 128-bit。</li>
+    <li>MMA：atom (4,1,1) 铺 M → warp w 负责行 [16w,16w+16)；8 列由相邻线程持有 → 归约只需 offset {1,2}。</li>
+    <li>Fragment：<code>4j+0/1 → row_a、4j+2/3 → row_b</code> ↔ 源码 <code>m_prev_a/b</code> 双状态。</li>
+  </ul>
+  <div class="callout co-info"><div class="ct">新 Kernel 检查点</div>① tile 谁切、多大？② 拷贝布局能否凑 128-bit？③ atom 对齐 tile（不齐→残差）？④ 两链分工差异多大（越大越易 conflict）？</div>
+</section>
+
+<!-- ================================================================ -->
+<section id="s3">
+  <h2><span class="num">03</span>同步与异步机制<span class="layer">第 3 层 · 语义</span></h2>
+
+  <div class="callout co-danger">
+    <div class="ct">四问清单（异步 Kernel 固定检查项）</div>
+    <b>①发出？</b>（≠到达）<b>②到达？</b>（需 wait_group/mbarrier，且仅发起线程可知）<b>③全 block 可见？</b>（必须 sync_threads）<b>④可覆盖？</b>（WAR，需循环尾 barrier + release）。「已 wait」只答②——缺③④即 race。
+  </div>
+
+  <h3>3.1 机制地图</h3>
+  <table>
+    <tr><th>类别</th><th>API</th><th>回答</th><th>场景</th></tr>
+    <tr><td><b>A · 同步拷贝</b></td><td><code>CopyUniversalOp</code> / load-store</td><td>①② 合一</td><td>简单实现、边界 guarded、调试基线</td></tr>
+    <tr><td><b>B · 异步拷贝</b></td><td><code>CopyG2SOp</code> + <code>commit_group</code> / <code>wait_group(N)</code></td><td>① / ②（线程局部）</td><td>隐藏 gmem 延迟、流水线</td></tr>
+    <tr><td><b>C · Block 同步</b></td><td><code>sync_threads()</code></td><td>③ / ④</td><td>生产者-消费者交接、复用前</td></tr>
+    <tr><td><b>D · Pipeline 抽象</b></td><td><code>PipelineAsync / PipelineTmaAsync</code></td><td>①–④ 显式化</td><td>生产级多 stage；读 vLLM/FlashInfer 前置</td></tr>
+  </table>
+
+  <h3>3.2 tile 生命周期<span class="case">CASE</span></h3>
+  <div class="life">
+    <div class="life-row">
+      <div class="life-node"><div class="dot" style="border-color:var(--orange)"></div><div class="lt">cp.async 发起</div><div class="ld">立即返回</div><span class="lq lq-1">① commit</span></div>
+      <div class="life-node"><div class="dot" style="border-color:var(--orange)"></div><div class="lt">在途</div><div class="ld">与计算并发</div><span class="lq lq-1">发出≠到达</span></div>
+      <div class="life-node"><div class="dot" style="border-color:var(--yellow)"></div><div class="lt">落地</div><div class="ld">仅发起线程组计数得知</div><span class="lq lq-2">② 到达</span></div>
+      <div class="life-node"><div class="dot" style="border-color:var(--yellow)"></div><div class="lt">wait+sync</div><div class="ld">wait_group(N−1)<br>+ sync_threads</div><span class="lq lq-2">②等待</span> <span class="lq lq-3">③可见</span></div>
+      <div class="life-node"><div class="dot" style="border-color:var(--teal)"></div><div class="lt">消费</div><div class="ld">ldmatrix + mma</div><span class="lq lq-3">③消费中</span></div>
+      <div class="life-node"><div class="dot" style="border-color:var(--green)"></div><div class="lt">循环尾 sync</div><div class="ld">sP WAR + 双缓冲 WAR</div><span class="lq lq-4">④不被读</span></div>
+      <div class="life-node"><div class="dot" style="border-color:var(--green)"></div><div class="lt">可覆写</div><div class="ld">归还空闲池</div><span class="lq lq-4">④→回①</span></div>
+    </div>
+    <div class="life-return"><span>↩ 下一轮 NSTAGES 轮转重新发起（回到最左节点）</span></div>
+  </div>
+
+  <h3>3.3 「谁在等谁」状态机（所有同步原语挂这条链）</h3>
+  <p style="font-size:13.5px">一条<b>闭环状态链</b>：S0 空闲 → acquire → 发起 → 在途 → 落地 → 可见 → 消费 → release → 归还，回到 S0。①②③④ 各出现且仅出现一次；<b>acquire 与 release 是同一对 barrier 的两端</b>——producer 的 acquire 要等上一轮 consumer 的 release 把 empty barrier 翻转。手写 commit/wait 版本里 acquire 隐含在「循环尾 barrier + 环形下标」中，mbarrier（<code>PipelineAsync</code>）把它显式化为独立 API。</p>
+
+  <div class="sm">
+    <div class="sm-state">
+      <div class="sm-box producer"><i class="sn">S0</i><div class="ft">[ Buffer 空闲 ]</div><div class="fd">在空闲池 · 可被 acquire</div></div>
+      <div class="sm-edge"><i class="line"></i>
+        <span class="api">producer.acquire<span class="sub">等 empty barrier 翻转（由 S6 的 release 解锁）</span></span>
+      </div>
+    </div>
+    <div class="sm-state">
+      <div class="sm-box producer"><i class="sn">S1</i><div class="ft">[ 可写入 ]</div><div class="fd">本 stage 被生产者独占</div></div>
+      <div class="sm-edge"><i class="line"></i>
+        <span class="api">cp.async 发起 + commit_group <span class="qq">①</span><span class="sub">打包成组 · 立即返回 · 发出≠到达</span></span>
+      </div>
+    </div>
+    <div class="sm-state">
+      <div class="sm-box producer"><i class="sn">S2</i><div class="ft">[ In-Flight 在途 ]</div><div class="fd">硬件搬运 · 与计算并发</div></div>
+      <div class="sm-edge"><i class="line"></i>
+        <span class="api">cp_async_wait_group(NSTAGES−1) <span class="qq">②</span><span class="sub">等本线程在途组 ≤ N · 仅发起线程语义</span></span>
+      </div>
+    </div>
+    <div class="sm-state">
+      <div class="sm-box producer"><i class="sn">S3</i><div class="ft">[ Data Ready 落地 ]</div><div class="fd">已写入 smem · 他人尚不可假设可见</div></div>
+      <div class="sm-edge"><i class="line"></i>
+        <span class="api">sync_threads <span class="qq">③</span><span class="sub">全体线程 barrier 会合 → 跨线程可见</span></span>
+      </div>
+    </div>
+    <div class="sm-state">
+      <div class="sm-box consumer"><i class="sn">S4</i><div class="ft">[ 全 block 可读 ]</div><div class="fd">消费者开始工作</div></div>
+      <div class="sm-edge"><i class="line"></i>
+        <span class="api">ldmatrix + mma.sync（消费，无 barrier）</span>
+      </div>
+    </div>
+    <div class="sm-state">
+      <div class="sm-box consumer"><i class="sn">S5</i><div class="ft">[ 已消费 ]</div><div class="fd">数据不再被读</div></div>
+      <div class="sm-edge"><i class="line"></i>
+        <span class="api">循环尾 sync_threads / consumer.release <span class="qq">④</span><span class="sub">翻转 empty barrier → 解锁下一轮的 acquire</span></span>
+      </div>
+    </div>
+    <div class="sm-state">
+      <div class="sm-box consumer"><i class="sn">S6</i><div class="ft">[ Buffer 可复用 ]</div><div class="fd">归还空闲池</div></div>
+    </div>
+    <div class="sm-return"><span>↩ S6 → S0：环形复用，NSTAGES 个 stage 各持一份独立的状态链</span></div>
+  </div>
+
+  <div class="callout co-info">
+    <div class="ct">读法与用途</div>
+    看任何新同步原语，先问：它对应 S0→S6 的哪个转移？<code>PipelineAsync</code> = 把 S0（acquire）与 S5（release）从「隐含在循环尾 barrier 里」变成显式 API，其余不变。判断 race 的方法：检查 S3→S4 之间是否漏了 ③、S5→S6→S0 之间是否漏了 ④——手写版的对应关系见下表。
+  </div>
+
+  <table>
+    <tr><th>手写（本案例）</th><th>cutlass.pipeline</th><th>状态机转移</th></tr>
+    <tr><td>循环尾 barrier + 环形下标 <code>cur = n_blk % NSTAGES</code>（隐式）</td><td><code>producer.acquire()</code></td><td>S0 → S1（等 empty ④）</td></tr>
+    <tr><td><code>cp_async_commit_group()</code></td><td><code>producer.commit()</code></td><td>S1 → S2（①）</td></tr>
+    <tr><td><code>cp_async_wait_group(N)</code></td><td><code>consumer.try_wait/wait()</code></td><td>S2 → S3（②）</td></tr>
+    <tr><td>wait 后的 <code>sync_threads()</code></td><td>（consumer_wait 内部含）</td><td>S3 → S4（③）</td></tr>
+    <tr><td>循环尾 <code>sync_threads()</code>（显式）</td><td><code>consumer.release()</code></td><td>S5 → S6（④）</td></tr>
+    <tr><td>残差「hole」规则（§6.3）</td><td><code>producer_acquire</code> 条件跳过</td><td>S0 → S1 的条件旁路</td></tr>
+  </table>
+  <div class="callout co-tip"><div class="ct">用哪套</div><span class="scope">限 sm_120</span> 手写 commit/wait 是正确路径（mbarrier 收益对比属 <span class="st st-exp">经验推断</span>，重构前先对照实验）；<span class="scope">限 Hopper+/读源码</span> 必修 <code>cutlass.pipeline</code>。</div>
+
+  <h3>3.4 参数速查 <span class="st st-spec">官方定义</span></h3>
+  <table>
+    <tr><th>API<span class="tier tier-a">🧠A</span></th><th>参数</th><th>要点</th></tr>
+    <tr><td><code>make_copy_atom(op, copy_internal_type, num_bits_per_copy)</code></td><td>op：Universal/G2S/LdMatrix；类型；128/64 bit</td><td>LdMatrix op 不收 dtype；128-bit 需 16B 对齐</td></tr>
+    <tr><td><code>cp_async_wait_group(N)</code></td><td>N：编译期立即数</td><td>等在途组 ≤ N；由 Python 常量算出</td></tr>
+    <tr><td><code>sync_threads()</code></td><td>无</td><td>staged 分支须同路到达（synccheck 验证）</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================ -->
+<section id="s4">
+  <h2><span class="num">04</span>Shared Memory 与 Swizzle<span class="layer">第 3 层 · 机制</span></h2>
+
+  <p style="font-size:13.5px"><b>改变了什么</b>：逻辑坐标→物理地址的 XOR 重排（挂 pointer，非新逻辑 layout）。<b>为什么</b>：两链分工不同（§2.2），不 swizzle 按 atom 布局读会命中同 bank。correctness 无法证伪参数——只有 ncu conflict 指标可以。</p>
+
+  <h3>4.1 什么时候才考虑 Swizzle（问题驱动）</h3>
+  <div class="dtree">
+    <div class="dnode"><div class="ft">SMEM 相关性能异常</div><div class="fd" style="font-size:11.5px;color:var(--text-dim)">（kernel 慢 / Short Scoreboard 高）</div></div>
+    <div class="vconn dim"></div>
+    <div class="dnode q"><div class="ft">ncu：bank conflict &gt; 0 ？</div></div>
+    <div class="fork" aria-hidden="true"><i class="stem"></i><i class="rail"></i><i class="dl"></i><i class="dr"></i></div>
+    <div class="branch">
+      <div>
+        <div class="dbranch-label dno">No ── 别急着 Swizzle</div>
+        <div class="dnode small">瓶颈在别处<br>回 §8.1 按指标重定位</div>
+      </div>
+      <div>
+        <div class="dbranch-label dyes">Yes ── 按序排查</div>
+        <div class="dnode small">① 谁在同时访问？（ldmatrix/Copy 线程布局，§2）</div>
+        <div class="vconn dim" style="height:12px"></div>
+        <div class="dnode small">② Tile 形状 / 行跨度是否 16B 整数倍</div>
+        <div class="vconn dim" style="height:12px"></div>
+        <div class="dnode small">③ 按 dtype + 访问粒度选 Swizzle 参数</div>
+        <div class="vconn dim" style="height:12px"></div>
+        <div class="dnode small">④ A/B 对照：ncu conflict 计数钉死或推翻</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>4.2 Swizzle 记录表（填表使用，不写成普适最优）</h3>
+  <table>
+    <tr><th>内容</th><th>记录什么</th><th>本案例<span class="case">CASE</span></th></tr>
+    <tr><td>原始 Layout</td><td>Shape、Stride</td><td>sK/sV/sP：fp16 行主序；<code>byte_alignment=16</code></td></tr>
+    <tr><td>参数含义</td><td>位操作定义</td><td><span class="st st-spec">官方定义</span> <code>make_swizzle(BBits=3, MBase=4, SShift=3)</code>：从 [MBase+SShift, +BBits) 取值下移 SShift，XOR 回 [MBase, +BBits)。<b>MBase=保留位 / BBits=掩码位 / SShift=提取偏移</b>（M/B 易记反）</td></tr>
+    <tr><td>访问模式</td><td>谁同时访问谁</td><td>atom 内 32 线程 128-bit ldmatrix 读；<code>&lt;3,4,3&gt;</code> = SW128 atom 规范值<span class="st st-spec">官方定义</span></td></tr>
+    <tr><td>硬件效果</td><td>conflict / 吞吐</td><td><span class="st st-todo">待验证</span> → Exp-2（§12.3）回填</td></tr>
+    <tr><td>验证</td><td>对照实验</td><td>有/无 swizzle 对比 conflict 计数（§09）</td></tr>
+  </table>
+  <div class="callout co-warn"><div class="ct">适用条件 <span class="scope">限 fp16 · 128-bit 粒度 · 行跨度为 16B 倍数</span></div>换 dtype（fp8）、tile、粒度都要重推重测；行跨度非 16B 倍数时模式可能不规则（CUTLASS 社区已知问题区）。</div>
+
+  <h3>4.3 分配 API 与两条规则</h3>
+  <div class="codeblock">
+    <div class="cb-head"><span class="lang">python</span><span>本案例五块分配</span></div>
+    <pre>sw128 = <span class="fn">cute.make_swizzle</span>(3, 4, 3)
+sQ     = smem.allocate_tensor(cutlass.Float16, <span class="fn">make_layout</span>((BM,D),(D,1)),        align=<span class="nm">16</span>)                       <span class="cm"># 8KB</span>
+sK_buf = smem.allocate_tensor(cutlass.Float16, <span class="fn">make_layout</span>((NSTAGES,BN,D),...),  align=<span class="nm">16</span>, swizzle=sw128)        <span class="cm"># 32KB</span>
+sV_buf = <span class="cm">...同 sK_buf...</span>                                                                    <span class="cm"># 32KB</span>
+sP     = smem.allocate_tensor(cutlass.Float16, <span class="fn">make_layout</span>((BM,BN),(BN,1)),       align=<span class="nm">16</span>, swizzle=sw128)        <span class="cm"># 8KB</span>
+sS     = smem.allocate_tensor(cutlass.Float32, <span class="fn">make_layout</span>((BM,BN),(BN,1)))                                      <span class="cm"># 16KB</span></pre>
+  </div>
+  <table>
+    <tr><th>规则<span class="tier tier-a">🧠A</span></th><th>内容</th><th>状态</th></tr>
+    <tr><td><b>#D 对齐</b></td><td>ldmatrix/cp.async 访问的 smem 必须 <code>byte_alignment=16</code></td><td><span class="st st-meas">已实测</span></td></tr>
+    <tr><td><b>#E 挂载点</b></td><td>swizzle 只在 allocate 传入；转置视图用裸 identity layout 再造，组合进 layout 会 MLIRError</td><td><span class="st st-meas">已实测</span></td></tr>
+  </table>
+</section>
+
+<!-- ================================================================ -->
+<section id="s5">
+  <h2><span class="num">05</span>Tensor Core 与 MMA<span class="layer">第 3 层 · 计算</span></h2>
+
+  <h3>5.1 MMA Atom → 每线程寄存器映射 <span class="st st-spec">官方定义</span>（m16n8k16 · fp16/fp32acc）</h3>
+  <div class="mma-wrap">
+    <div class="frag-cards">
+      <div class="fcard"><div class="ft">Atom <span class="fa">m16n8k16</span> <span class="tier tier-a">🧠A</span></div><div class="fd">M=16 输出行 · N=8 输出列 · K=16 内积；warp 32 线程一条 <code>mma.sync</code></div></div>
+      <div class="fcard"><div class="ft">A fragment（16×16）<span class="fa">a</span></div><div class="fd">每线程 <b>8×fp16 = 4 寄存器</b></div></div>
+      <div class="fcard"><div class="ft">B fragment（16×8）<span class="fb">b</span></div><div class="fd">每线程 <b>4×fp16 = 2 寄存器</b>；K-主序消费 → K 转置隐式完成</div></div>
+      <div class="fcard"><div class="ft">C fragment（16×8）<span class="fc">c</span></div><div class="fd">每线程 <b>4×fp32</b> → 即 <code>tCrS/tCrO</code> 的 size=4 与 <code>4j+0/1 / 4j+2/3</code> 规律</div></div>
+    </div>
+    <div class="gridbox">
+      <div class="gt">C 累加器 · 上半 8×8 象限线程归属（每 thread 持相邻 2 列）</div>
+      <div class="cgrid">
+        <span class="th0">T0</span><span class="th0">T0</span><span class="th1">T1</span><span class="th1">T1</span><span class="th2">T2</span><span class="th2">T2</span><span class="th3">T3</span><span class="th3">T3</span>
+        <span class="th0">T4</span><span class="th0">T4</span><span class="th1">T5</span><span class="th1">T5</span><span class="th2">T6</span><span class="th2">T6</span><span class="th3">T7</span><span class="th3">T7</span>
+        <span class="th0">T8</span><span class="th0">T8</span><span class="th1">T9</span><span class="th1">T9</span><span class="th2">T10</span><span class="th2">T10</span><span class="th3">T11</span><span class="th3">T11</span>
+        <span class="th0">T12</span><span class="th0">T12</span><span class="th1">T13</span><span class="th1">T13</span><span class="th2">T14</span><span class="th2">T14</span><span class="th3">T15</span><span class="th3">T15</span>
+        <span class="th0">T16</span><span class="th0">T16</span><span class="th1">T17</span><span class="th1">T17</span><span class="th2">T18</span><span class="th2">T18</span><span class="th3">T19</span><span class="th3">T19</span>
+        <span class="th0">T20</span><span class="th0">T20</span><span class="th1">T21</span><span class="th1">T21</span><span class="th2">T22</span><span class="th2">T22</span><span class="th3">T23</span><span class="th3">T23</span>
+        <span class="th0">T24</span><span class="th0">T24</span><span class="th1">T25</span><span class="th1">T25</span><span class="th2">T26</span><span class="th2">T26</span><span class="th3">T27</span><span class="th3">T27</span>
+        <span class="th0">T28</span><span class="th0">T28</span><span class="th1">T29</span><span class="th1">T29</span><span class="th2">T30</span><span class="th2">T30</span><span class="th3">T31</span><span class="th3">T31</span>
+      </div>
+      <div class="gnote">行 = lane/4，列对 = (lane%4)×2；下半 8 行同 pattern（c2/c3）→ 行内归约只需 offset {1,2}。</div>
+    </div>
+  </div>
+  <p style="font-size:13px">映射链：<code>Logical Matrix → Atom → TiledMMA((4,1,1)=4 warps) → Thread → Fragment → mma.sync</code>。写新 Kernel 推的是每步「每线程拿到什么」。</p>
+
+  <h3>5.2 dtype 流向<span class="case">CASE</span></h3>
+  <table>
+    <tr><th>环节</th><th>类型</th><th>API / 硬件</th><th>要点</th></tr>
+    <tr><td>① gmem→smem</td><td>fp16</td><td><code>CopyG2SOp</code> → cp.async</td><td>(32,4)×(1,8)，128-bit/线程</td></tr>
+    <tr><td>② smem→寄存器</td><td>fp16</td><td><code>LdMatrix8x8x16bOp</code></td><td>swizzled → atom fragment 排布</td></tr>
+    <tr><td>③④ MMA+累加</td><td>fp16 in / <b>fp32 acc</b></td><td><code>cute.gemm</code> → mma.sync</td><td>tCrS 每 tile 清零、tCrO 跨 tile 累加</td></tr>
+    <tr><td>⑤ 中间降级</td><td>fp32→fp16</td><td><code>cutlass.Float16(...)</code></td><td>P 写回 swizzled sP 供 GEMM2</td></tr>
+    <tr><td>⑥ 写回 gmem</td><td>fp16</td><td><code>partition_C(gO)</code></td><td>带 predicate（§07）</td></tr>
+  </table>
+  <p style="font-size:13px">设计检查点：<b>fp32 只在累加与 softmax 中间值</b>（数值稳定性），fp16 只在存储与 MMA 输入——f16 attention kernel 通用模板。</p>
+
+  <h3>5.3 指令族速览 <span class="tier tier-c">🔎C</span> <span class="st st-spec">官方定义</span></h3>
+  <table>
+    <tr><th>指令族</th><th>粒度</th><th>操作数来源</th><th>累加器</th><th>同步</th><th>CuTe 抽象</th><th>适用</th></tr>
+    <tr><td><code>mma.sync</code></td><td>warp</td><td>寄存器 fragment</td><td>寄存器</td><td>warp+barrier</td><td><code>warp.MmaF16BF16Op</code></td><td><span class="scope">限 sm_80+ 全系</span> ✅ 本案例</td></tr>
+    <tr><td><code>wgmma</code></td><td>warpgroup</td><td>A 可直读 smem</td><td>寄存器</td><td>mbarrier+fence</td><td>sm90 atoms</td><td><span class="scope">限 sm_90</span></td></tr>
+    <tr><td><code>tcgen05.mma</code></td><td>CTA 级</td><td>smem（TMA）</td><td><b>tmem</b></td><td>mbarrier+tmem</td><td>sm100 UMMA</td><td><span class="scope">限 sm_100 数据中心</span></td></tr>
+  </table>
+  <div class="callout co-tip"><div class="ct">转置处理 → 连到 Backward<span class="case">CASE</span></div>K 转置靠 B 操作数 K-主序 + <code>transpose=False</code> 隐式完成；V 用 <code>transpose=True</code> + 裸 identity 视图。bwd（dK=dSᵀ·Q、dV=Pᵀ·dO）几乎每个 GEMM 都对转置方向读——解法即此组合。</div>
+</section>
+
+<!-- ================================================================ -->
+<section id="s6">
+  <h2><span class="num">06</span>Kernel 调度与流水线<span class="layer">第 4 层 · 调度</span></h2>
+
+  <h3>6.1 硬件语义（通用规则）<span class="tier tier-a">🧠A</span></h3>
+  <ul style="font-size:13.5px">
+    <li>cp.async 与计算硬件级并发；同步点是组粒度；wait 参数必须编译期立即数。</li>
+    <li>wait 线程局部 → 跨线程可见性由 barrier 补齐（§03 ③④）。</li>
+    <li>缓冲复用前必须确认上一轮消费结束（WAR）。</li>
+    <li>每加深一级 smem 线性增长；smem/寄存器是 occupancy 硬顶。</li>
+  </ul>
+
+  <h3>6.2 状态机（4-stage）</h3>
+  <table class="pipe-tbl">
+    <tr><th>迭代</th><th>发起</th><th>等待</th><th>计算</th><th>缓冲</th></tr>
+    <tr><td>prologue</td><td class="iss">发 T0·T1·T2</td><td class="emp">—</td><td class="emp">—</td><td class="emp">—</td></tr>
+    <tr><td>#0</td><td class="iss">发 T3</td><td class="wt">wait(3)→T0</td><td class="cp">▶ T0</td><td class="bf">s[0]</td></tr>
+    <tr><td>#1</td><td class="iss">发 T4</td><td class="wt">wait(3)→T1</td><td class="cp">▶ T1</td><td class="bf">s[1]</td></tr>
+    <tr><td>#2</td><td class="iss">发 T5</td><td class="wt">wait(3)→T2</td><td class="cp">▶ T2</td><td class="bf">s[2]</td></tr>
+    <tr><td>#3</td><td class="iss">发 T6</td><td class="wt">wait(3)→T3</td><td class="cp">▶ T3</td><td class="bf">s[3]</td></tr>
+    <tr><td>#4</td><td class="iss">发 T7</td><td class="wt">wait(3)→T4</td><td class="cp">▶ T4</td><td class="bf">s[0] 轮转</td></tr>
+  </table>
+  <p style="font-size:13px">不变式：常规路径在途组数恒 = NSTAGES → <code>wait_group(NSTAGES-1)</code> 恰等当前 tile。两类扰动任何多 stage kernel 都要处理：尾段排空（<code>wait_group(0)</code>）、残差 tile（hole）。</p>
+
+  <h3>6.3 主循环四分支<span class="case">CASE</span></h3>
+  <div class="codeblock">
+    <div class="cb-head"><span class="lang">python</span><span>骨架</span></div>
+    <pre><span class="kw">for</span> n_blk <span class="kw">in</span> <span class="fn">cutlass.range</span>(n_tiles_eff):
+    cur = n_blk % <span class="nm">NSTAGES</span>
+    <span class="hl"><span class="kw">if</span> kv_has_res <span class="kw">and</span> n_blk == n_tiles_last:</span>
+        <span class="cm"># 残差：同步 guarded 拷贝（越界行写 0，V 必须清零防 NaN）；</span>
+        <span class="cm"># 不 commit_group；在途必为 0，无需 wait【设计选择】</span>
+        ...
+    <span class="hl"><span class="kw">elif</span> pf == n_tiles_last:</span>
+        cp_async_wait_group(<span class="nm">NSTAGES</span> - <span class="nm">2</span>) <span class="cm"># prefetch 目标是残差→跳过发起【设计选择】</span>
+    <span class="hl"><span class="kw">elif</span> pf &lt; n_tiles_eff:</span>
+        cp_async_commit_group(); cp_async_wait_group(<span class="nm">NSTAGES</span> - <span class="nm">1</span>) <span class="cm">#【状态机规则】</span>
+    <span class="hl"><span class="kw">else</span>:</span>
+        cp_async_wait_group(<span class="nm">0</span>)                              <span class="cm"># 尾段排空【状态机规则】</span>
+
+    sync_threads()        <span class="cm"># ③【硬件语义】</span>
+    <span class="cm"># GEMM1 → scale → mask → softmax → P 写 sP → GEMM2</span>
+    sync_threads()        <span class="cm"># ④ WAR【硬件语义】</span></pre>
+  </div>
+  <div class="callout co-warn"><div class="ct">hole 规则 <span class="st st-exp">经验推断</span></div>残差 tile 不发 cp.async → 前一迭代出现无在途组。消费残差的迭代无需 wait；prefetch 指向残差的迭代跳过发起、<code>wait_group(NSTAGES-2)</code> 等当前 tile——立即数约束下最好重叠。</div>
+
+  <h3>6.4 smem 预算：理论 vs 实测</h3>
+  <table>
+    <tr><th>项</th><th>内容</th><th>状态</th></tr>
+    <tr><td>理论分配</td><td>8+32+32+8+16 = <b>96KB</b> <span class="scope">限 BM=BN=D=64 · NSTAGES=4</span>（每级 +16KB，NSTAGES=5→112KB 超限）</td><td><span class="st st-exp">经验推断</span></td></tr>
+    <tr><td>实际分配</td><td>ncu Static Shared Memory 实测（含 padding）——<b>以此为准</b></td><td><span class="st st-todo">待验证</span> → Exp-1</td></tr>
+    <tr><td>架构限制</td><td>sm_120 单 SM smem 100KB 量级</td><td><span class="st st-spec">官方定义</span></td></tr>
+    <tr><td>第二瓶颈</td><td>寄存器也可能先顶死——用 Block Limit Registers vs Shared Mem 对比确认</td><td><span class="st st-todo">待验证</span> → Exp-3</td></tr>
+  </table>
+  <div class="callout co-info"><div class="ct">适用范围 <span class="scope">限当前配置</span></div>「96KB→1 block/SM→NSTAGES 只能向下扫」是<b>当前配置的瓶颈</b>，非普遍规律；减 BN / 省 sS 物化即改变。D=128 时 sQ/sK/sV 翻倍（≈160KB）必先减 NSTAGES/BN。</div>
+</section>
+
+<!-- ================================================================ -->
+<section id="s7">
+  <h2><span class="num">07</span>边界处理与数值正确性<span class="layer">第 4 层 · 鲁棒</span></h2>
+
+  <h3>7.1 边界模式表（可迁移）</h3>
+  <table>
+    <tr><th>场景</th><th>策略</th><th>依据</th></tr>
+    <tr><td>gmem 读越界（Q/K/V 残差）</td><td>guarded 同步拷贝，越界行一律写 0</td><td>cp.async 无验证过的逐行 predicate API<span class="st st-meas">已实测</span>；V 行 NaN/Inf 位型 → <b>P=0×NaN=NaN 污染累加器，mask 救不回</b>——垃圾必须写 0 消灭</td></tr>
+    <tr><td>S 逻辑越界列</td><td>统一 mask 插点 -NEG_INF</td><td>predicate 保访存、mask 保逻辑值，缺一不可</td></tr>
+    <tr><td>gmem 写越界（O）</td><td>行坐标 predicate 不写</td><td>越界写是 UB</td></tr>
+    <tr><td>残差 × 流水线</td><td>同步拷贝 + 不 commit + hole 规则</td><td>组计数语义不破坏</td></tr>
+  </table>
+
+  <h3>7.2 统一 mask 插点<span class="case">CASE</span></h3>
+  <div class="codeblock">
+    <div class="cb-head"><span class="lang">python</span><span>identity tensor 给坐标 · scale 后 softmax 前</span></div>
+    <pre>cS   = <span class="fn">cute.make_identity_tensor</span>((BM, BN)); tCcS = thr_mma_1.partition_C(cS)
+<span class="kw">if</span> need_mask:                        <span class="cm"># trace 期：整除且非 causal → 整段不生成</span>
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">cute.size</span>(tCrS)):
+        row = bidx * <span class="nm">BM</span> + tCcS[i][<span class="nm">0</span>]
+        col = n_blk * <span class="nm">BN</span> + tCcS[i][<span class="nm">1</span>]
+        <span class="kw">if</span> col &gt;= Skv_full:            tCrS[i] = cutlass.Float32(-<span class="nm">NEG_INF</span>)
+        <span class="kw">elif</span> causal != <span class="nm">0</span> <span class="kw">and</span> col &gt; row: tCrS[i] = cutlass.Float32(-<span class="nm">NEG_INF</span>)</pre>
+  </div>
+
+  <h3>7.3 正确性清单</h3>
+  <ul style="font-size:13.5px">
+    <li>精度链：fp16 → fp32 累加 → softmax 全程 fp32（减 max 防上溢）→ fp16 输出。</li>
+    <li>测试矩阵：整除基线 → 残差 32/32 → 8/40 → 残差+causal 叠加；<code>assert not isnan</code>（清零边界的哨兵）。</li>
+    <li>causal 截断收益 <span class="scope">限 BM=BN 且序列远大于 tile</span>：grid 后半 block 工作量近减半（对角块占比小）。</li>
+  </ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="s8">
+  <h2><span class="num">08</span>性能：症状 → 指标 → 假设 → 实验<span class="layer">第 4→5 层</span></h2>
+
+  <h3>8.1 统一决策表（现象只是入口，非根因；前后条件一致）</h3>
+  <table>
+    <tr><th>症状</th><th>指标</th><th>假设</th><th>修改</th><th>验证</th></tr>
+    <tr><td>kernel 整体慢</td><td>Duration + SOL 双低</td><td>latency bound / 串行</td><td>cp.async 流水线</td><td>nsys/ncu Duration</td></tr>
+    <tr><td>Long Scoreboard 高</td><td>Warp State</td><td>memory latency 未隐藏</td><td>调 cp.async / NSTAGES（查 §6.4 预算）</td><td>ncu Warp State</td></tr>
+    <tr><td>bank conflict</td><td><code>l1tex...bank_conflicts</code></td><td>SMEM 映射</td><td>走 §4.1 决策树</td><td>ncu A/B 对照</td></tr>
+    <tr><td>Tensor Core 吃不满</td><td><code>sm__pipe_tensor</code></td><td>MMA 喂不满</td><td>查 ldmatrix 往返、调 Tile</td><td>ncu tensor pipe</td></tr>
+    <tr><td>寄存器溢出</td><td>Local Memory 非零</td><td>register overflow</td><td>减 Tile / 累加器</td><td>ncu 归零</td></tr>
+    <tr><td>occupancy 低</td><td>Achieved Occupancy</td><td>SMEM/寄存器限制</td><td>先确认哪个是瓶颈（Exp-1/3）→ 减资源</td><td>ncu Occupancy</td></tr>
+    <tr><td>边界 shape 慢</td><td>Duration（残差 shape）</td><td>residue path 开销</td><td>残差 cp.async 化（<span class="st st-todo">待验证</span>）</td><td>分 shape ncu</td></tr>
+    <tr><td>race / 偶发错</td><td>racecheck</td><td>buffer 生命周期</td><td>补 barrier / 修 hole</td><td>sanitizer 清零</td></tr>
+    <tr><td>小 shape 慢</td><td>nsys kernel 间隙</td><td>Launch/Host 开销</td><td>融合 / CUDA Graph / 减包装</td><td>nsys 间隙消失</td></tr>
+  </table>
+
+  <h3>8.2 版本实验记录<span class="case">CASE</span>（模板可复用到 GEMM/conv/bwd）</h3>
+  <div class="lab"><div class="lh"><span class="ver">v0</span><span class="name">朴素同步</span></div><div class="lb"><table>
+    <tr><td style="width:100px"><b>瓶颈</b></td><td>GEMM 与访存串行（预期 SOL 双低 + Long Scoreboard 独高）</td></tr>
+    <tr><td><b>修改 / 验证</b></td><td><code>CopyUniversalOp</code> 全同步；整除 shape correctness 通过</td></tr>
+    <tr><td><b>代价 / 结论</b></td><td>smem 最省；仅作基线与调试参照，延迟完全暴露</td></tr>
+  </table></div></div>
+  <div class="lab"><div class="lh"><span class="ver">v1</span><span class="name">cp.async 双缓冲</span></div><div class="lb"><table>
+    <tr><td><b>瓶颈</b></td><td>v0 访存串行（Long Scoreboard 高）</td></tr>
+    <tr><td><b>修改 / 验证</b></td><td><code>CopyG2SOp</code> + commit/wait + prologue 预取；correctness 通过</td></tr>
+    <tr><td><b>代价 / 结论</b></td><td>smem 翻倍、分支复杂度增加；gmem 延迟主导的 kernel 先加异步重叠</td></tr>
+  </table></div></div>
+  <div class="lab"><div class="lh"><span class="ver">v2</span><span class="name">4-stage + ldmatrix + Swizzle</span></div><div class="lb"><table>
+    <tr><td><b>瓶颈</b></td><td>残余延迟 + smem 读瓶颈（conflict 非零、Short Scoreboard 升）</td></tr>
+    <tr><td><b>修改 / 验证</b></td><td>NSTAGES 2→4；S2R 改 ldmatrix；挂 <code>&lt;3,4,3&gt;</code>；correctness 通过（参数最优性不能由它证伪 → §4.2）</td></tr>
+    <tr><td><b>代价 / 结论</b></td><td>smem ≈96KB → occupancy 钉死；坑 #D/#E/#F 集中于此。延迟隐藏与 smem 预算是同一枚硬币的两面</td></tr>
+  </table></div></div>
+  <div class="lab"><div class="lh"><span class="ver">v3</span><span class="name">causal + 边界</span></div><div class="lb"><table>
+    <tr><td><b>瓶颈</b></td><td>功能缺口：自回归语义、非整除序列</td></tr>
+    <tr><td><b>修改 / 验证</b></td><td>causal flag + <code>n_tiles_eff</code> 截断；对角 mask；三处 guarded/predicate + V 清零；残差 shape 全通过 + NaN 断言</td></tr>
+    <tr><td><b>代价 / 结论</b></td><td>四分支 + mask 两次比较（可拆编译变体）；语义优化常比微优化收益大一个量级</td></tr>
+  </table></div></div>
+  <div class="trend">
+    <div class="row"><div class="lbl">v0 朴素同步</div><div class="bar t0" style="width:18%">低</div></div>
+    <div class="row"><div class="lbl">v1 cp.async 双缓冲</div><div class="bar t1" style="width:38%">中低</div></div>
+    <div class="row"><div class="lbl">v2 4-stage + ldmatrix + swizzle</div><div class="bar t2" style="width:62%">中高</div></div>
+    <div class="row"><div class="lbl">v3 + causal 截断</div><div class="bar t3" style="width:80%">高</div></div>
+  </div>
+  <p style="color:var(--text-dim);font-size:12px">※ 趋势示意（虚线 = 非实测）。实测数字记 GPU/shape/dtype/基准/方法于实验记录，与 torch SDPA 同条件对照。</p>
+
+  <h3>8.3 优化 Checklist</h3>
+  <table>
+    <tr><th>级</th><th>事项</th><th>理由</th></tr>
+    <tr><td class="p0">P0</td><td>Exp-1/2/3 三项实验（§12.3）并回填台账</td><td>消灭台账中全部 <span class="st st-todo">待验证</span> 核心项</td></tr>
+    <tr><td class="p1">P1</td><td>NSTAGES 向下扫（4→2→3）或减 BN 后重估</td><td><span class="scope">限当前预算</span> NSTAGES=5 即爆</td></tr>
+    <tr><td class="p1">P1</td><td>核查 sS 16KB 是否可消</td><td>当前配置下打开 occupancy 的最便宜路径</td></tr>
+    <tr><td class="p1">P1</td><td>causal 按 Python bool 拆编译变体</td><td>消运行时分支；与编译缓存兼容</td></tr>
+    <tr><td class="p1">P1</td><td>残差 cp.async 化（先 §09 验证 API）</td><td><span class="st st-todo">待验证</span></td></tr>
+    <tr><td class="p2">P2</td><td>P 降级寄存器往返合并 / host 开销 / D=128（先减 NSTAGES/BN）</td><td>微优化 / 小 shape 才显著 / ≈160KB 必爆</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================ -->
+<section id="s9">
+  <h2><span class="num">09</span>编译、调试与性能分析<span class="layer">第 5 层</span></h2>
+
+  <div class="tool-grid">
+    <div class="tool nsys"><h4>nsys = 时间线</h4><p style="font-size:13.5px">kernel 间隙、JIT 混入、隐藏同步。先定瓶颈类别。</p></div>
+    <div class="tool ncu"><h4>ncu = 单 kernel 显微镜</h4><p style="font-size:13.5px">SOL、conflict、stall、occupancy、寄存器。给决策找证据。</p></div>
+  </div>
+
+  <div class="term">
+    <div><span class="p">$</span> <span class="cmd">nsys profile -o flash_forward -t cuda,nvtx,osrt python flash_attn_v3.py</span></div>
+    <div><span class="p">$</span> <span class="cmd">nsys stats flash_forward.nsys-rep</span> <span class="cm2"># gpukernsum / cudaapitrace</span></div>
+    <div><span class="p">$</span> <span class="cmd">ncu -k "regex:flash" --launch-skip 5 --launch-count 3 --set full -o flash_v3 python flash_attn_v3.py</span></div>
+    <div><span class="p">$</span> <span class="cmd">compute-sanitizer --tool memcheck|racecheck|synccheck python flash_attn_v3.py</span></div>
+  </div>
+
+  <h3>问题 → 工具 → 证据</h3>
+  <table>
+    <tr><th>问题</th><th>工具</th><th>证据</th></tr>
+    <tr><td>MLIRError 看不出原因</td><td><code>CUTE_DSL_DEBUG=1</code></td><td>trace 期校验 + Python 堆栈定位构造点（#E 类一次定位）</td></tr>
+    <tr><td>布局 / swizzle 挂载疑错</td><td><code>cute.print_tensor</code> / layout 打印</td><td>swizzle 是否挂上 pointer、fragment 形状、分区</td></tr>
+    <tr><td>生成代码疑错</td><td><code>CUTE_DSL_KEEP=ir,ptx,sass</code></td><td>落盘 PTX grep 指令（如 ldmatrix .trans）</td></tr>
+    <tr><td>作用域 / yield 问题</td><td><code>CUTE_DSL_PRINT_IR=1</code></td><td>变量是否被 yield 带出 region</td></tr>
+    <tr><td>数值错不崩</td><td>sanitizer 三件套</td><td>memcheck / racecheck / synccheck</td></tr>
+    <tr><td>流水线没喂饱 MMA</td><td>ncu Warp State</td><td>Long/Short Scoreboard、Barrier 占比</td></tr>
+    <tr><td>stall 对不到源码</td><td><code>CUTE_DSL_LINEINFO=1</code> + ncu-ui</td><td>对回 Python 源行</td></tr>
+    <tr><td>值是编译期还是运行期？</td><td>trace 期 <code>print</code></td><td>动态值显示 <code>?</code> 反向辨别</td></tr>
+    <tr><td>坐标换算验证</td><td><code>cute.printf</code></td><td>device 运行时打印</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================ -->
+<section id="s10">
+  <h2><span class="num">10</span>案例落点总表<span class="layer">CASE · 串联</span></h2>
+  <p style="font-size:13.5px">Online Softmax：逐 tile 增量 <code>m_new = max(m_prev, rowmax)</code> → <code>alpha = exp(m_prev−m_new)</code> → 重缩放 O、更新 l → 收尾 <code>O /= l</code>。实现以源码 T7-flash-v3 为准；trace 期 vs 运行期：<code>q_residue</code>（shape 为编译期常量）是 Python bool 分支，整除时 predicate 代码不生成；<code>causal</code> 是运行时 Int32，每元素两次比较在热路径；staged 分支变量需分支前给初值、统一 DSL 类型。</p>
+  <table>
+    <tr><th>章</th><th>通用知识</th><th>本案例落点</th></tr>
+    <tr><td>§02</td><td>Layout 变换图 / 双链</td><td>local_tile → partition_A → fragment 4 值 → mma.sync ×(4,1,1)；拷贝 (32,4)×(1,8) ≠ MMA 布局 → swizzle 交接</td></tr>
+    <tr><td>§03</td><td>四问 + 状态机</td><td>wait(立即数)→sync→消费→循环尾 barrier；hole 规则</td></tr>
+    <tr><td>§04</td><td>分配 / swizzle</td><td>五块 ≈96KB；sK/sV/sP 挂 &lt;3,4,3&gt;；sV 裸 identity 转置（#E）</td></tr>
+    <tr><td>§05</td><td>fragment 映射</td><td>K 隐式转置；V 用 ldmatrix.trans；fp32 只在累加/softmax</td></tr>
+    <tr><td>§06</td><td>状态机 / 预算</td><td>4-stage 环形 + prologue；预算限 NSTAGES</td></tr>
+    <tr><td>§07</td><td>predicate/mask</td><td>causal 截断；统一插点；V 清零防 NaN</td></tr>
+    <tr><td>§08</td><td>决策 / 记录</td><td>v0→v3 记录卡；<code>cute.compile</code> 按 (shape, causal) 缓存</td></tr>
+  </table>
+</section>
+
+<!-- ================================================================ -->
+<section id="s11">
+  <h2><span class="num">11</span>API 问题检索表<span class="layer">速查</span></h2>
+  <table>
+    <tr><th>我遇到的问题</th><th>常用 API</th><th>下一步</th><th>层</th></tr>
+    <tr><td>把 Tensor 切成 tile</td><td><code>local_tile</code></td><td>检查 Shape / Coord</td><td><span class="tier tier-a">🧠A</span></td></tr>
+    <tr><td>决定谁搬数据</td><td><code>make_tiled_copy_tv</code></td><td>推 thr×val 是否凑 128-bit</td><td><span class="tier tier-a">🧠A</span></td></tr>
+    <tr><td>当前线程拿什么</td><td><code>get_slice</code> → <code>partition_S/D</code></td><td>print_tensor 验证</td><td><span class="tier tier-a">🧠A</span></td></tr>
+    <tr><td>把数据送进 MMA</td><td><code>partition_A/B/C</code> + <code>make_fragment_*</code></td><td>对照 §5.1 映射</td><td><span class="tier tier-a">🧠A</span></td></tr>
+    <tr><td>SMEM 冲突</td><td><code>make_swizzle</code></td><td>先 §4.1 决策树，再 A/B 对照</td><td><span class="tier tier-a">🧠A</span></td></tr>
+    <tr><td>G→S 太慢</td><td><code>CopyG2SOp</code> + commit/wait</td><td>查 NSTAGES 与预算</td><td><span class="tier tier-a">🧠A</span></td></tr>
+    <tr><td>pipeline race</td><td>wait + sync（§3.3 状态机）</td><td>racecheck 定位缺失转移</td><td><span class="tier tier-a">🧠A</span></td></tr>
+    <tr><td>TC 吃不满</td><td><code>make_tiled_mma</code></td><td>ncu tensor pipe + ldmatrix 往返</td><td><span class="tier tier-a">🧠A</span></td></tr>
+    <tr><td>寄存器爆炸</td><td><code>make_fragment_*</code></td><td>Reg/Thread + Local Memory</td><td><span class="tier tier-a">🧠A</span></td></tr>
+    <tr><td>occupancy 低</td><td>SMEM/Register 预算</td><td>ncu 确认瓶颈 → §8.3</td><td><span class="tier tier-a">🧠A</span></td></tr>
+    <tr><td>边界 shape 出错</td><td>guarded copy / identity mask</td><td>memcheck + NaN 断言</td><td><span class="tier tier-a">🧠A</span></td></tr>
+    <tr><td>层级化切分</td><td><code>logical/zipped_divide</code> · <code>composition</code></td><td>查官方文档；坐标变嵌套</td><td><span class="tier tier-b">📖B</span></td></tr>
+    <tr><td>fragment 朝向不匹配</td><td><code>retile</code></td><td>查版本签名</td><td><span class="tier tier-b">📖B</span></td></tr>
+    <tr><td>读生产级流水线</td><td><code>PipelineAsync/TmaAsync</code></td><td>对照 §3.3 看自动化了哪个转移</td><td><span class="tier tier-b">📖B</span></td></tr>
+    <tr><td>特殊 dtype / 指令</td><td>各 MMA Atom / TMA</td><td>按 §5.3 重查适用列</td><td><span class="tier tier-c">🔎C</span></td></tr>
+  </table>
+</section>
+
+<!-- ================================================================ -->
+<section id="s12">
+  <h2><span class="num">12</span>结论台账 · P0 实验 · 封版审计<span class="layer">速查 + 行动</span></h2>
+
+  <h3>12.1 结论状态台账</h3>
+  <table>
+    <tr><th>结论</th><th>状态</th><th>适用范围 / 证伪方式</th></tr>
+    <tr><td>smem ≈96KB → 1 block/SM</td><td><span class="st st-todo">待验证</span></td><td><span class="scope">限当前配置</span>；Exp-1 回填</td></tr>
+    <tr><td><code>&lt;3,4,3&gt;</code> 消除本 kernel conflict</td><td><span class="st st-todo">待验证</span></td><td>参数为 SW128 规范值<span class="st st-spec">官方定义</span>；<span class="scope">限 fp16/128b/16B 跨度</span>；Exp-2 回填</td></tr>
+    <tr><td>寄存器是/否第二瓶颈</td><td><span class="st st-todo">待验证</span></td><td>Exp-3 回填</td></tr>
+    <tr><td>LdMatrix 第一参是布尔 transpose；dtype 由 copy_atom 携带</td><td><span class="st st-meas">已实测</span></td><td>坑 #F；签名随版本核对</td></tr>
+    <tr><td>smem 必须 align=16；swizzle 不可组合进转置 layout</td><td><span class="st st-meas">已实测</span></td><td>坑 #D/#E</td></tr>
+    <tr><td>wait_group 参数必须编译期立即数</td><td><span class="st st-meas">已实测</span></td><td>编译失败验证</td></tr>
+    <tr><td>cp.async 无验证过的逐行 predicate API</td><td><span class="st st-meas">已实测</span></td><td>DSL 当前版本</td></tr>
+    <tr><td>残差 <code>idx//D</code>、动态二维下标、DSL Int32 <code>min()</code></td><td><span class="st st-todo">待验证</span></td><td>备选：双层循环 / 算术 select</td></tr>
+    <tr><td>causal 截断使后半 block 工作量近减半</td><td><span class="st st-meas">已实测</span></td><td><span class="scope">限 BM=BN 且长序列</span>；causal=0/1 Duration 对比</td></tr>
+    <tr><td>sm_120 走 cp.async+mma.sync 是正确通路</td><td><span class="st st-spec">官方定义</span></td><td><span class="scope">限 sm_120</span>；换卡按 §5.3 重查</td></tr>
+    <tr><td>mbarrier 相对手写收益有限</td><td><span class="st st-exp">经验推断</span></td><td>重构前先对照实验</td></tr>
+  </table>
+
+  <h3>12.2 封版流程状态</h3>
+  <p style="font-size:13.5px">① 结构与方法论 <span style="color:var(--green)">✔ 完成</span> → ② 三项 P0 实验 <span style="color:var(--yellow)">进行中（见下）</span> → ③ 错误信息审计 <span style="color:var(--green)">✔ 完成</span> → ④ 冗余压缩 <span style="color:var(--green)">✔ 完成</span> → 回填后封版。</p>
+
+  <h3>12.3 P0 实验执行卡（跑完把结果写进回填槽，并升级 12.1 状态）</h3>
+
+  <div class="exp">
+    <div class="eh"><span class="id">Exp-1</span><span class="name">Static Shared Memory 实测 + occupancy 限制者判定</span></div>
+    <div class="eb">
+      <div class="term" style="margin:8px 0">
+        <div><span class="p">$</span> <span class="cmd">ncu -k "regex:flash" --launch-skip 5 --launch-count 1 --set full -o exp1 python flash_attn_v3.py</span></div>
+      </div>
+      <ul style="font-size:13px">
+        <li><b>读数</b>：Launch Statistics → <code>Static Shared Memory / Block</code>；对比 <code>Block Limit Shared Mem</code> vs <code>Block Limit Registers</code> vs <code>Block Limit Warps</code> 取最小者。</li>
+        <li><b>判定</b>：实测 ≈96KB 且 Shared Mem 为最小限制 → 「96KB → 1 block/SM」升级 <span class="st st-meas">已实测</span>；若 Registers 更紧 → 第二瓶颈改写。</li>
+      </ul>
+      <div class="backfill">回填：§6.4 表 / §12.1 第 1 行 → 实测值：______ KB · 限制者：______</div>
+    </div>
+  </div>
+
+  <div class="exp">
+    <div class="eh"><span class="id">Exp-2</span><span class="name">Swizzle A/B 对照（bank conflict）</span></div>
+    <div class="eb">
+      <div class="term" style="margin:8px 0">
+        <div><span class="p">$</span> <span class="cm2"># A 版：allocate_tensor 去掉 swizzle=sw128，重编译；B 版：现版</span></div>
+        <div><span class="p">$</span> <span class="cmd">ncu -k "regex:flash" --launch-count 1 \</span></div>
+        <div><span class="cmd">&nbsp;&nbsp;--metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld,l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st,gpu__time_duration.sum \</span></div>
+        <div><span class="cmd">&nbsp;&nbsp;python flash_attn_v3.py</span> <span class="cm2"># 两版各跑一次</span></div>
+      </div>
+      <ul style="font-size:13px">
+        <li><b>判定</b>：B 版 conflict 显著下降（理想趋 0）且 Duration 改善 → <code>&lt;3,4,3&gt;</code> 对本 kernel 升级 <span class="st st-meas">已实测</span>；若 conflict 残留 → 回 §4.1 决策树查访问模式/行跨度。</li>
+      </ul>
+      <div class="backfill">回填：§4.2 表 / §12.1 第 2 行 → conflict A=______ B=______ · Duration A=______ B=______</div>
+    </div>
+  </div>
+
+  <div class="exp">
+    <div class="eh"><span class="id">Exp-3</span><span class="name">寄存器压力 / 溢出检查</span></div>
+    <div class="eb">
+      <ul style="font-size:13px">
+        <li><b>读数</b>（复用 Exp-1 报告）：Registers Per Thread、Local Memory（非零 = 溢出红灯）、Block Limit Registers。</li>
+        <li><b>判定</b>：Local Memory = 0 且 Register Limit &gt; SMEM Limit → 寄存器非当前瓶颈，occupancy 结论维持 SMEM 主导；反之调整 §6.4「第二瓶颈」行。</li>
+      </ul>
+      <div class="backfill">回填：§6.4 / §12.1 第 3 行 → Reg/Thread=______ · Local Mem=______ · 限制者=______</div>
+    </div>
+  </div>
+
+  <h3>12.4 错误信息审计记录（封版检查项，已执行）</h3>
+  <table>
+    <tr><th>曾风险写成普适的陈述</th><th>处理</th></tr>
+    <tr><td><code>&lt;3,4,3&gt;</code> 有效性</td><td>✔ 全文标注适用条件（§4.2 紫标签 + 待验证状态），不再作为断言</td></tr>
+    <tr><td><code>sm_120 → cp.async+mma.sync</code></td><td>✔ 标 <span class="scope">限 sm_120</span>；§5.3 各指令族标适用代际</td></tr>
+    <tr><td>96KB → 1 block/SM</td><td>✔ 标 <span class="scope">限当前配置</span>，状态改 <span class="st st-todo">待验证</span></td></tr>
+    <tr><td>causal 工作量近减半</td><td>✔ 标 <span class="scope">限 BM=BN 且长序列</span></td></tr>
+    <tr><td>mbarrier 收益有限</td><td>✔ 保持 <span class="st st-exp">经验推断</span>，注明重构前需对照实验</td></tr>
+    <tr><td>fragment 每线程寄存器数（§5.1）</td><td>✔ 标 <span class="st st-spec">官方定义</span>（PTX ISA m16n8k16）</td></tr>
+  </table>
+
+  <footer>
+    《CuTe DSL 复杂 Kernel 设计与优化手册》 · Flash Attention 为验证 CASE · sm_120<br>
+    使用顺序：§00 主线 → 卡点跳章 → §11 查 API → §12.1 查结论 → §12.3 跑实验回填 → 封版<br>
+    配套源码：T7-flash-v3
+  </footer>
+</section>
+
+</div>
+</body>
+</html>

@@ -82,9 +82,11 @@ tma_atom_a, tma_tensor_a = cute.nvgpu.cpasync.make_tiled_tma_atom(
 ```
 `tma_tensor_a` 是关键：它**不是**原始的 `mA`，而是一份绑定了 TMA Descriptor 的特殊张量视图。后续所有 `local_tile` / 坐标索引操作都要基于 `tma_tensor_a`（而非 `mA`），因为坐标需要映射进 Descriptor 内部的维度映射表，硬件才知道该从 gmem 的哪个物理地址取数。
 ### 2.3 为什么 Descriptor 必须知道 gmem 的全局信息
+
 朴素 LDG 的地址计算是"线程自己算"：线程 0 知道自己要读 `base + tid * stride`，它自己算出物理地址，直接发 LDG。
 TMA 把这个计算权移交给了硬件引擎。硬件引擎拿到 Descriptor 后，需要自己根据软件传入的坐标（如 `(tile_m, tile_k)`）反推出 gmem 的物理地址。如果 Descriptor 只知道"当前 tile 的地址"而不知道整张张量的 stride，它就无法在硬件层面做越界检查、地址映射和 swizzle 变换。
 **这就是 `make_tiled_tma_atom` 的第二个参数必须传整张 gmem 张量（而非某个 tile）的根本原因**：它不是在给当前搬运提供源地址，而是在给硬件引擎提供"整张矩阵的全局地图"，让引擎自己导航。
+
 ---
 ## 3. TMA 的三类搬运模式
 ### 3.1 G2S（Global → Shared）：`CopyBulkTensorTileG2SOp`

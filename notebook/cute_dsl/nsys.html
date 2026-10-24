@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPU 性能分析互动教程：nsys 全景 + ncu 定点（零基础版）</title>
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --fg:#c9d1d9;--fg2:#8b949e;--accent:#58a6ff;--green:#3fb950;
+  --red:#f85149;--yellow:#d29922;--purple:#bc8cff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4}
+h2{font-size:1.5em;border-bottom:1px solid var(--border);padding-bottom:.3em;margin-top:2.5em}
+h3{font-size:1.2em;margin-top:1.8em}
+code{background:var(--bg3);border-radius:4px;padding:.15em .4em;font:85%/1.6 "SF Mono",Consolas,monospace;color:#79c0ff}
+pre{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;overflow-x:auto;position:relative}
+pre code{background:none;padding:0;color:var(--fg);font-size:13px}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:14px}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg3)}
+blockquote{border-left:4px solid var(--accent);background:var(--bg2);margin:1em 0;padding:.6em 1.2em;border-radius:0 6px 6px 0;color:var(--fg2)}
+blockquote strong{color:var(--fg)}
+.warn{border-left-color:var(--yellow)}.warn::before{content:"⚠️ ";font-weight:bold}
+.ok{border-left-color:var(--green)}.ok::before{content:"✅ ";font-weight:bold}
+hr{border:none;border-top:1px solid var(--border);margin:2em 0}
+ul,ol{padding-left:1.6em}li{margin:.25em 0}
+
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:100}
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:280px;background:var(--bg2);border-right:1px solid var(--border);overflow-y:auto;padding:20px 16px;transition:transform .25s;z-index:50}
+#sidebar h3{margin:0 0 10px;font-size:15px}
+#tocFilter{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--fg);border-radius:6px;padding:6px 10px;margin-bottom:12px;font-size:13px}
+#toc a{display:block;padding:4px 8px;border-radius:5px;color:var(--fg2);font-size:13px}
+#toc a:hover{background:var(--bg3);text-decoration:none;color:var(--fg)}
+#toc a.active{background:#1f3a5f;color:#fff}
+#main{margin-left:280px;padding:40px 56px;max-width:1020px}
+@media(max-width:960px){#sidebar{transform:translateX(-100%)}#sidebar.open{transform:none}#main{margin-left:0;padding:24px 20px}}
+#menuBtn{position:fixed;top:12px;left:12px;z-index:60;display:none;background:var(--bg3);border:1px solid var(--border);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+@media(max-width:960px){#menuBtn{display:block}}
+
+.copyBtn{position:absolute;top:8px;right:8px;background:var(--bg3);border:1px solid var(--border);color:var(--fg2);border-radius:5px;padding:2px 9px;font-size:12px;cursor:pointer;opacity:0;transition:opacity .15s}
+pre:hover .copyBtn{opacity:1}
+.copyBtn:hover{color:var(--fg);border-color:var(--accent)}
+
+/* ===== 命令逐段解释 ===== */
+details.cmdx{background:var(--bg3);border:1px solid var(--border);border-radius:8px;margin:10px 0;font-size:13.5px}
+details.cmdx summary{cursor:pointer;padding:8px 14px;font-weight:600;color:var(--yellow);list-style:none;user-select:none}
+details.cmdx summary::before{content:"📖 "}
+details.cmdx[open] summary{border-bottom:1px dashed var(--border);margin-bottom:4px}
+.cmdline{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font:13px/1.7 "SF Mono",Consolas,monospace;color:#79c0ff;margin-bottom:10px;overflow-x:auto;white-space:pre}
+.cxoverall{color:var(--fg2);margin-bottom:8px}
+.cxoverall b{color:var(--fg)}
+.cmdx table{margin:0;font-size:13px}
+.cmdx th{padding:4px 10px;font-size:12.5px}
+.cmdx td{padding:5px 10px}
+.cmdx td:first-child{font-family:"SF Mono",Consolas,monospace;color:#79c0ff;white-space:nowrap}
+.cxnote{color:var(--fg2);font-size:12.5px;margin-top:8px}
+
+.widget{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin:1.5em 0}
+.widget>.wtitle{font-weight:700;font-size:16px;margin-bottom:4px}
+.widget>.whint{color:var(--fg2);font-size:13px;margin-bottom:14px}
+.wbtn{background:var(--bg3);border:1px solid var(--border);color:var(--fg);border-radius:20px;padding:6px 15px;cursor:pointer;font-size:13px;transition:all .15s;margin:2px}
+.wbtn:hover{border-color:var(--accent);color:var(--accent)}
+.wbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.wbtn.grn.on{background:var(--green);border-color:var(--green)}
+.wlabel{font-size:13px;color:var(--fg2);margin:8px 0 2px;display:flex;justify-content:space-between}
+.wlabel b{color:var(--fg)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.wresult{margin-top:12px;padding:12px 14px;background:var(--bg3);border-radius:8px;font-size:14px}
+.gauge{height:16px;background:var(--bg3);border-radius:8px;overflow:hidden;margin:4px 0 10px}
+.gauge>div{height:100%;border-radius:8px;transition:width .3s,background .3s}
+.verdict{font-weight:700;font-size:15px;padding:4px 0}
+
+#flow{display:flex;align-items:stretch;gap:0;margin:1.5em 0;flex-wrap:wrap}
+.fstep{flex:1;min-width:150px;background:var(--bg2);border:2px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;transition:all .2s}
+.fstep:hover{border-color:var(--accent)}
+.fstep.on{border-color:var(--accent);background:#1f3a5f33;box-shadow:0 0 12px #58a6ff33}
+.fstep .fnum{display:inline-flex;width:26px;height:26px;background:var(--accent);color:#fff;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-right:6px}
+.fstep h4{margin:6px 0 2px;font-size:14px}
+.fstep p{margin:0;font-size:12px;color:var(--fg2);line-height:1.5}
+.farrow{align-self:center;color:var(--fg2);font-size:20px;padding:0 6px;flex:0 0 auto}
+#flowDetail{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin-top:12px}
+#flowDetail h4{margin:0 0 8px;color:var(--accent)}
+#flowDetail ul{margin:0}
+.loopnote{font-size:12px;color:var(--purple);margin-top:10px;text-align:right}
+
+.svgbox{background:var(--bg3);border-radius:8px;padding:10px;overflow-x:auto}
+.svgbox svg{display:block;margin:0 auto}
+
+#diag .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#diagResult{margin-top:12px}
+.diagItem{background:var(--bg3);border-radius:8px;padding:10px 14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}
+.diagItem small{color:var(--fg2)}
+details.card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;margin:10px 0;overflow:hidden}
+details.card summary{cursor:pointer;padding:12px 16px;font-weight:600;user-select:none;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.card summary::after{content:"▸";color:var(--fg2);transition:transform .2s}
+details.card[open] summary::after{transform:rotate(90deg)}
+details.card summary:hover{background:var(--bg3)}
+details.card .body{padding:0 18px 14px;border-top:1px solid var(--border)}
+.tag{display:inline-block;font-size:11px;border-radius:10px;padding:1px 9px;margin-left:8px;vertical-align:2px}
+.t-mem{background:#1f3a2f;color:var(--green);border:1px solid #2ea043}
+.t-cmp{background:#3a2f1f;color:var(--yellow);border:1px solid #d29922}
+.t-lat{background:#2f2440;color:var(--purple);border:1px solid #bc8cff}
+.t-cpu{background:#3a1f24;color:var(--red);border:1px solid #f85149}
+
+.onboard{counter-reset:ob}
+.obstep{display:flex;gap:14px;padding:12px 0;border-bottom:1px dashed var(--border)}
+.obstep::before{counter-increment:ob;content:counter(ob);flex:0 0 30px;height:30px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 30px}
+.obstep .obbody{flex:1;min-width:0}
+.obstep h4{margin:2px 0 6px}
+.ck{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px dashed var(--border)}
+.ck input{margin-top:5px;accent-color:var(--green)}
+.ck input:checked+span{color:var(--fg2);text-decoration:line-through}
+.ckhint{color:var(--fg2);font-size:13px;display:block;margin-left:0}
+.chip{display:inline-block;background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:2px 12px;font-size:13px;margin:3px}
+
+.logbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+#logWrap{overflow-x:auto}
+#logTable{min-width:860px;margin:0}
+#logTable th{font-size:12.5px;white-space:nowrap}
+#logTable th small{font-weight:400;color:var(--fg2)}
+#logTable td{padding:3px 6px}
+.cellInput{width:100%;background:transparent;border:none;color:var(--fg);font:inherit;padding:3px 5px;border-radius:4px}
+.cellInput:focus{outline:2px solid var(--accent);outline-offset:-2px;background:var(--bg3)}
+.cellInput.num{text-align:right;font-variant-numeric:tabular-nums}
+.cellInput::placeholder{color:#55606c}
+.dcell{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.d-good{color:var(--green)}.d-bad{color:var(--red)}.d-na{color:#55606c}
+.rowop{white-space:nowrap;text-align:center}
+.rowop a{font-size:12px;margin:0 3px;cursor:pointer}
+.baseRow td{border-top:2px solid var(--accent)}
+
+@media print{
+  #sidebar,#menuBtn,#progress,.copyBtn{display:none!important}
+  #main{margin:0;padding:0;max-width:none}
+  body{background:#fff;color:#111}
+  pre,table,blockquote,.widget{border-color:#ccc;background:#f6f6f6;color:#111}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<button id="menuBtn">☰ 目录</button>
+
+<nav id="sidebar">
+  <h3>📑 目录</h3>
+  <input id="tocFilter" placeholder="过滤章节…">
+  <div id="toc"></div>
+</nav>
+
+<main id="main">
+<h1>GPU 性能分析互动教程：nsys 全景 + ncu 定点</h1>
+<blockquote>
+<p><strong>两步法工作流</strong>：先用 <code>nsys</code> 拿到时间线全景，找到热点与低效区间；再用 <code>ncu</code> 对热点 kernel 做深度剖析，定位具体瓶颈。</p>
+<p><strong>适用对象</strong>：CUDA / CuTe DSL 开发者，<strong>零基础友好</strong>——每条命令首次出现都有"📖 逐段解释"，点开即可看懂每个字段。示例环境为 RTX 5070 Ti（Blackwell, <strong>sm_120</strong>）。</p>
+</blockquote>
+<blockquote class="warn"><strong>环境差异提醒</strong>：不同机器、不同工具链上 metric 名和 sqlite 表结构可能有差异。<strong>每次换机器</strong>务必走一遍 §2.0 上手流程核对，以你机器的实际输出为准。</blockquote>
+
+<h2 id="s0p">0. 先看懂：Linux 命令的通用结构</h2>
+<p>本教程所有命令都长一个样。花 1 分钟看懂这个结构，后面每条命令你都能自己拆：</p>
+<div class="widget" style="padding:16px">
+<div class="cmdline">程序名   子命令      选项（开关）           参数（对象）
+nsys    profile     -o r --duration=60     python my_script.py
+ncu     （无）       --set basic -k "x"     python my_script.py</div>
+<table>
+<tr><th>部分</th><th>作用</th><th>本教程的例子</th></tr>
+<tr><td><b>程序名</b></td><td>你要运行的工具，像 <code>python</code>、<code>git</code> 一样，先敲名字</td><td><code>nsys</code>（系统级剖析）、<code>ncu</code>（kernel 级剖析）、<code>nvidia-smi</code>（看显卡状态）、<code>sqlite3</code>（读数据库）</td></tr>
+<tr><td><b>子命令</b></td><td>告诉这个工具"做哪件事"。有的工具有多种功能，用子命令区分</td><td><code>nsys profile</code>=采集报告；<code>nsys stats</code>=看统计；<code>nsys export</code>=转格式</td></tr>
+<tr><td><b>选项</b></td><td>调节"怎么做"。以 <code>-</code> 或 <code>--</code> 开头，后面常跟一个值（空格隔开）</td><td><code>-o r</code>=输出文件名叫 r；<code>--set basic</code>=用最小组采集</td></tr>
+<tr><td><b>参数</b></td><td>命令作用的对象，通常写在最后</td><td><code>python my_script.py</code>=要剖析的程序</td></tr>
+</table>
+<div class="cxnote">💡 两个高频符号：<code>|</code>（管道）把左边命令的输出"输送"给右边命令处理，如 <code>ncu --query-metrics | grep tensor</code> = 先列出所有指标，再从中筛出含 tensor 的行；<code>#</code> 后面是注释，敲命令时不用输入。另外：遇到 <code>sudo</code> 开头表示"以管理员权限运行"（普通权限不够时才需要，输完会要密码）。</div>
+</div>
+
+<h2 id="s1">1. 工作流总览（点击步骤查看详情）</h2>
+<p>性能分析的正确顺序是<strong>先粗后细</strong>——不要一上来就 <code>ncu --set full</code> 扫全部 kernel。点击下方每个环节查看具体做法：</p>
+
+<div class="widget" style="padding:16px">
+<div id="flow">
+  <div class="fstep on" data-k="0"><span class="fnum">0</span><h4>建立基线</h4><p>正确性验证 + 端到端耗时记录</p></div>
+  <div class="farrow">→</div>
+  <div class="fstep" data-k="1"><span class="fnum">1</span><h4>nsys 全景</h4><p>找热点 kernel、GPU 空泡、多余 memcpy</p></div>
+  <div class="farrow">→</div>
+  <div class="fstep" data-k="2"><span class="fnum">2</span><h4>ncu 定点</h4><p>对热点 kernel 做 SOL / 访存 / 停顿分析</p></div>
+  <div class="farrow">→</div>
+  <div class="fstep" data-k="3"><span class="fnum">3</span><h4>优化复测</h4><p>按诊断结论改代码 → 回到 Step 0</p></div>
+</div>
+<div id="flowDetail"></div>
+<div class="loopnote">⟲ Step 3 改完立即回到 Step 0 复测，循环直到达标</div>
+</div>
+
+<p><strong>三条经验法则</strong>：</p>
+<ul>
+<li><strong>每次只改一个变量</strong>，改完立刻复测，否则无法归因；</li>
+<li><strong>先看耗时占比</strong>再优化：占比 &lt; 5% 的 kernel 值得怀疑是否值得动；</li>
+<li><strong>优化前先想理论上限</strong>（算术强度、带宽），算出还有多少空间可挖（试试 §5.6 的互动 Roofline）。</li>
+</ul>
+
+<h2 id="s2">2. 环境准备</h2>
+
+<h3 id="s20">2.0 新环境上手流程（每次换机器必做，约 5 分钟）</h3>
+
+<div class="onboard">
+<div class="obstep"><div class="obbody"><h4>确认 GPU 与驱动 → 得到架构</h4>
+<pre><code class="lang-bash">nvidia-smi</code></pre>
+<details class="cmdx"><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">nvidia-smi</div>
+<div class="cxoverall"><b>整体</b>：打印显卡的实时状态——型号、驱动版本、显存占用、各进程占用情况。相当于显卡的"任务管理器"。</div>
+<table>
+<tr><th>片段</th><th>含义</th></tr>
+<tr><td>nvidia-smi</td><td><b>NVIDIA</b> <b>S</b>ystem <b>M</b>anagement <b>I</b>nterface，NVIDIA 显卡自带的状态查看工具。装好驱动就有，不需要额外安装。</td></tr>
+</table>
+<div class="cxnote">看输出时关注两行：第一行 <code>Driver Version</code>（驱动版本）和表格里 GPU 型号（如 <b>RTX 5070 Ti</b>）。由型号推出"计算能力"（compute capability）：5070 Ti → <code>sm_120</code>，H100 → <code>sm_90</code>。这个代号后面第③步要用。</div>
+</div></details>
+</div></div>
+
+<div class="obstep"><div class="obbody"><h4>记录工具链版本</h4>
+<pre><code class="lang-bash">nsys --version && ncu --version</code></pre>
+<details class="cmdx"><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">nsys --version && ncu --version</div>
+<div class="cxoverall"><b>整体</b>：分别打印两个剖析工具的版本号，确认它们装好了、记下版本以便日后对比。</div>
+<table>
+<tr><th>片段</th><th>含义</th></tr>
+<tr><td>nsys</td><td>Nsight Systems 的命令行程序（系统级时间线剖析工具，§3 的主角）</td></tr>
+<tr><td>ncu</td><td>Nsight Compute 的命令行程序（单个 kernel 深度剖析工具，§5 的主角）</td></tr>
+<tr><td>--version</td><td>"选项"的典型用法：<code>--</code> 开头 + 英文单词，意思是"显示版本号然后退出"。几乎所有命令行工具都支持</td></tr>
+<tr><td>&amp;&amp;</td><td>"并且"：前一条成功才执行后一条。这里只是把两条命令连起来少敲一次回车</td></tr>
+</table>
+<div class="cxnote">报"command not found"说明工具没装/不在 PATH 里。这两个工具随 CUDA Toolkit 安装。</div>
+</div></details>
+</div></div>
+
+<div class="obstep"><div class="obbody"><h4>设置架构环境变量</h4>
+<pre><code class="lang-bash">export CUTE_DSL_ARCH=sm_120</code></pre>
+<details class="cmdx"><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">export CUTE_DSL_ARCH=sm_120</div>
+<div class="cxoverall"><b>整体</b>：设置一个名叫 CUTE_DSL_ARCH 的环境变量，值是 sm_120，告诉 CuTe DSL 编译时按什么 GPU 架构生成代码。</div>
+<table>
+<tr><th>片段</th><th>含义</th></tr>
+<tr><td>export</td><td>Linux 内置命令：设置<b>环境变量</b>（一种"传给之后所有程序的便签"）。不加 export 只是普通变量，子程序看不到</td></tr>
+<tr><td>CUTE_DSL_ARCH</td><td>变量名，是 CUTLASS 的 Python DSL（CuTe DSL）约定读取的名字，相当于一句暗号</td></tr>
+<tr><td>=sm_120</td><td>值：目标 GPU 架构代号，来自第①步（5070 Ti → sm_120）。换卡就换值</td></tr>
+</table>
+<div class="cxnote">⚠️ 只在当前终端有效，关掉终端就没了。想永久生效，把这行写进 <code>~/.bashrc</code> 文件末尾，然后 <code>source ~/.bashrc</code>。漏掉它的典型症状：DSL 报架构不匹配、tcgen05 相关报错。</div>
+</div></details>
+</div></div>
+
+<div class="obstep"><div class="obbody"><h4>验证 ncu 权限</h4>
+<pre><code class="lang-bash">ncu --set basic python -c "import torch; torch.zeros(4,device='cuda').sum()"</code></pre>
+<details class="cmdx"><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">ncu --set basic python -c "import torch; torch.zeros(4,device='cuda').sum()"</div>
+<div class="cxoverall"><b>整体</b>：用 ncu 剖析一个只有 1 行 GPU 计算的小程序，验证采集权限是否正常（权限不对会报 ERR_NVGPUCTRPERM）。</div>
+<table>
+<tr><th>片段</th><th>含义</th></tr>
+<tr><td>ncu</td><td>Nsight Compute 命令行</td></tr>
+<tr><td>--set basic</td><td>采集"哪一组指标"。<code>basic</code> 是最小的一组（几秒出结果），用来做冒烟测试正合适</td></tr>
+<tr><td>python -c "..."</td><td><code>python -c</code> 表示"执行引号里的这段代码"，而不是去运行某个 .py 文件——临时验证用，省得建文件</td></tr>
+<tr><td>"import torch; ..."</td><td>被测的迷你程序：在 GPU 上建一个 4 元素张量并求和。分号分隔两条语句，是压缩写法</td></tr>
+</table>
+<div class="cxnote">若报 <code>ERR_NVGPUCTRPERM</code>（权限拒绝）：Linux 原生机器执行 <code>sudo sysctl kernel.perf_event_paranoid=1</code>（允许普通用户读性能计数器；sysctl 是读写内核参数的工具）；WSL2 则要在 <b>Windows 侧</b>的 Nsight 设置里开权限，这条 Linux 命令管不到。</div>
+</div></details>
+</div></div>
+
+<div class="obstep"><div class="obbody"><h4>核对 metric 名（与 §2.5 对照）</h4>
+<pre><code class="lang-bash">ncu --query-metrics | grep -i tensor
+ncu --query-metrics | grep -i l1tex | head</code></pre>
+<details class="cmdx"><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">ncu --query-metrics | grep -i tensor</div>
+<div class="cxoverall"><b>整体</b>：列出本机 ncu 支持的所有指标名，然后只显示含"tensor"的行——用来核对 §2.5 表格里的指标名在你机器上是否存在。</div>
+<table>
+<tr><th>片段</th><th>含义</th></tr>
+<tr><td>--query-metrics</td><td>"查询指标"：打印这台 GPU 上<b>所有可用指标的名字</b>（几百行），本身不采集任何东西</td></tr>
+<tr><td>|</td><td>管道：把左边命令的几百行输出，送给右边命令继续处理</td></tr>
+<tr><td>grep -i tensor</td><td>grep = 在文本里<b>搜索</b>含指定关键词的行；<code>-i</code> = 忽略大小写（Tensor/TENSOR 都算）；tensor = 搜索词</td></tr>
+<tr><td>| head</td><td>第二条末尾的 <code>head</code> = 只显示前 10 行，防止刷屏</td></tr>
+</table>
+</div></details>
+</div></div>
+
+<div class="obstep"><div class="obbody"><h4>端到端冒烟测试</h4>
+<pre><code class="lang-bash">nsys profile -o smoke python -c "import torch; torch.zeros(4096,4096,device='cuda').softmax(-1).sum().item()"
+nsys stats smoke.nsys-rep | head -30</code></pre>
+<details class="cmdx"><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">nsys profile -o smoke python -c "..."</div>
+<div class="cxoverall"><b>整体</b>：完整跑一遍"采集→出报告"流程，验证整条链路是通的（能生成报告、能读报告）。命令各段含义见 §3.1 的详解，这里 <code>-o smoke</code> 只是把输出文件命名为 smoke（生成 smoke.nsys-rep）。</div>
+<div class="cmdline">nsys stats smoke.nsys-rep | head -30</div>
+<div class="cxoverall"><b>整体</b>：读取刚生成的报告并打印统计表，只看前 30 行确认有内容。</div>
+<div class="cxnote">两张表都能出来 → 环境就绪，可以按 §1 工作流干活了。</div>
+</div></details>
+</div></div>
+</div>
+
+<h4>上手清单（勾选自动保存）</h4>
+<div id="checklist"></div>
+<button id="ckReset" class="wbtn" style="margin-top:8px">清空勾选（新环境时用）</button>
+
+<h3 id="s22">2.2 WSL2 vs 远程 Linux</h3>
+<table>
+<tr><th>事项</th><th>本机 WSL2</th><th>远程 Linux（c220 / 5070 Ti）</th></tr>
+<tr><td>nsys</td><td>可用</td><td>可用，推荐</td></tr>
+<tr><td>ncu 权限</td><td>需 Windows 侧开权限</td><td><strong>免配置</strong>，直接跑</td></tr>
+<tr><td>ncu 采集</td><td>偶发 CUPTI_ERROR</td><td>稳定</td></tr>
+</table>
+
+<h3 id="s25">2.5 常用 Tensor Core 指标（c220 实机核对）</h3>
+<table>
+<tr><th>用途</th><th>指标名</th></tr>
+<tr><td>TC 利用率（首选，百分比）</td><td><code>sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_active</code></td></tr>
+<tr><td>TC 指令数（总量）</td><td><code>sm__inst_executed_pipe_tensor.sum</code></td></tr>
+<tr><td>TC 指令数（浮点 MMA）</td><td><code>sm__inst_executed_pipe_tensor_subpipe_hmma.sum</code>（HMMA/QMMA/OMMA 合并统计）</td></tr>
+<tr><td>TC FLOP（按精度分）</td><td><code>sm__ops_path_tensor_src_bf16_dst_fp32.sum</code><br><code>sm__ops_path_tensor_src_fp8_dst_fp16.sum</code>（另有 fp4/fp6 路径）</td></tr>
+<tr><td>SOL / DRAM / 合并性 / occupancy</td><td>见 §9 速查表</td></tr>
+</table>
+<blockquote class="ok"><strong>要点</strong>：tcgen05 发出的指令在统计上归入 tensor pipe 的 hmma 子管道，用上面的指标即可覆盖。另外，<code>ops_path</code> 按精度指标可以<strong>验证低精度是否真的生效</strong>——跑 fp8 GEMM 后，若 fp8 路径有计数而 bf16 路径为 0 → 确实走了 fp8；反之说明某处被静默提升了精度。</blockquote>
+
+<h2 id="s3">3. nsys 整体分析</h2>
+<h3 id="s31">3.1 采集与统计（逐段讲透）</h3>
+
+<p><b>第一条命令：采集一份性能报告。</b></p>
+<pre><code class="lang-bash">nsys profile -o r --trace=cuda,nvtx --duration=60 python my_script.py</code></pre>
+<details class="cmdx" open><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">nsys profile -o r --trace=cuda,nvtx --duration=60 python my_script.py</div>
+<div class="cxoverall"><b>整体</b>：让 nsys"包住"你的程序运行——程序照常跑，nsys 在旁边全程录像，记录每一次 GPU kernel 启动、每一次显存拷贝、每一次你打的 NVTX 标记，最后存成一个报告文件 <code>r.nsys-rep</code>。相当于给程序装了个行车记录仪。</div>
+<table>
+<tr><th>片段</th><th>含义</th><th>能省吗</th></tr>
+<tr><td><code>nsys</code></td><td>程序名：NVIDIA Nsight Systems 命令行工具。作用是"系统级"观测——看整个程序的时间都花在哪（kernel、拷贝、CPU、等待）</td><td>—</td></tr>
+<tr><td><code>profile</code></td><td>子命令：告诉 nsys"这次要采集一份剖析报告"。nsys 还有别的子命令：stats（看统计，下一条）、export（转格式，§4）</td><td>否，必须指定要干嘛</td></tr>
+<tr><td><code>-o r</code></td><td><code>-o</code> 是选项"output（输出）"的缩写；<code>r</code> 是你给报告起的名字。最终生成 <code>r.nsys-rep</code> 文件（.nsys-rep 是 nsys 专有格式，只能用 nsys 工具打开）</td><td>可省，省略则用默认名 report1、report2…但起名方便管理</td></tr>
+<tr><td><code>--trace=cuda,nvtx</code></td><td>"追踪哪些活动"。等号后面是逗号分隔的清单：<br>• <code>cuda</code> = 记录所有 CUDA 活动（kernel 启动、显存拷贝、API 调用）——<b>没有它，报告里就没有 GPU 记录，等于白跑</b><br>• <code>nvtx</code> = 记录你代码里打的 NVTX 标记（§3.3），让时间线能按业务逻辑分段<br>• 还可加 <code>osrt</code>（操作系统运行时）、<code>cuda,nvtx,osrt</code> 三件套是常见组合</td><td>可省，但默认可能不含完整 CUDA 追踪，<b>强烈建议显式写</b></td></tr>
+<tr><td><code>--duration=60</code></td><td>"最多录 60 秒，到时自动停"。防止程序跑飞或忘记停，报告无限膨胀。值按你的程序时长改</td><td>可省，默认不限时（Ctrl+C 可手动停）</td></tr>
+<tr><td><code>python my_script.py</code></td><td>被测程序——就是你平时怎么跑，这里就怎么写。nsys 会启动它、监控它、等它结束。换成 <code>python train.py</code>、<code>./a.out</code> 都行</td><td>否，没有它 nsys 不知道测谁</td></tr>
+</table>
+<div class="cxnote">💡 跑完后终端会打印报告保存路径。此时<b>程序已经正常运行完毕</b>，你的输出不受影响，多出来的只有那个 .nsys-rep 文件。</div>
+</div></details>
+
+<p><b>第二条命令：看报告里的统计表。</b></p>
+<pre><code class="lang-bash">nsys stats r.nsys-rep</code></pre>
+<details class="cmdx"><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">nsys stats r.nsys-rep</div>
+<div class="cxoverall"><b>整体</b>：读取上一步生成的报告文件，在终端打印十几张统计表格（kernel 耗时排名、API 耗时、memcpy 统计等）。没有 GUI 时的首选读法，远程服务器上尤其方便。</div>
+<table>
+<tr><th>片段</th><th>含义</th></tr>
+<tr><td>nsys stats</td><td>子命令 stats = "统计"。区别于 profile（生成报告），stats 是"读报告、出汇总"</td></tr>
+<tr><td>r.nsys-rep</td><td>参数：要读的报告文件，就是 -o r 生成的那个。文件名对不上会报"找不到文件"</td></tr>
+</table>
+<div class="cxnote">💡 不加任何选项时输出所有表，信息量大。只想看指定的表 → 用下一条命令的 <code>-r</code> 选项。</div>
+</div></details>
+
+<p><b>第三条命令：只看指定的几张表。</b></p>
+<pre><code class="lang-bash">nsys stats -r cuda_gpu_kern_sum -r cuda_api_sum r.nsys-rep</code></pre>
+<details class="cmdx"><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">nsys stats -r cuda_gpu_kern_sum -r cuda_api_sum r.nsys-rep</div>
+<div class="cxoverall"><b>整体</b>：只打印两张最有用的统计表——"GPU 上哪些 kernel 最耗时"和"CPU 侧 CUDA API 调用耗时"，忽略其余十几张，输出干净。</div>
+<table>
+<tr><th>片段</th><th>含义</th></tr>
+<tr><td>-r cuda_gpu_kern_sum</td><td><code>-r</code> = report（指定报表名）。<code>cuda_gpu_kern_sum</code> 这张表 = <b>所有 GPU kernel 按总耗时排名</b>：哪一行排第一，哪个就是你的热点 kernel，也是下一步 ncu 的目标</td></tr>
+<tr><td>-r cuda_api_sum</td><td>第二个 <code>-r</code>：选项可以<b>重复出现</b>，一张表写一个。<code>cuda_api_sum</code> = <b>CPU 侧调用的 CUDA API 耗时统计</b>——如果 cudaStreamSynchronize 高，说明 CPU 在干等 GPU</td></tr>
+<tr><td>r.nsys-rep</td><td>照旧：报告文件放最后</td></tr>
+</table>
+<div class="cxnote">💡 其他常用表名：<code>cuda_gpu_mem_time_sum</code>（显存拷贝耗时）、<code>nvtx_kern_sum</code>（按 NVTX 标记聚合）。运行 <code>nsys stats --help-report</code> 可列出全部表名。</div>
+</div></details>
+
+<h3 id="s33">3.2 互动：读懂 timeline 的"坏味道"</h3>
+<div class="widget">
+<div class="wtitle">模拟 nsys timeline：同一个程序的两种形态</div>
+<div class="whint">切换按钮，观察 CPU launch、GPU 执行与 gap 的变化——这是 nsys timeline 上最常见的两种模式：</div>
+<div style="margin-bottom:10px">
+<button class="wbtn on" id="tlBase">❌ 基线：逐个 launch + 每步 sync</button>
+<button class="wbtn" id="tlGraph">✅ 优化：CUDA Graph + 异步</button>
+</div>
+<div class="svgbox"><svg id="tlSvg" width="820" height="150" viewBox="0 0 820 150"></svg></div>
+<div class="wresult" id="tlResult"></div>
+</div>
+
+<h3 id="s34">3.3 时间线五类坏味道 → 对策</h3>
+<div>
+<span class="chip">🕳️ GPU 空泡 → CUDA Graph / 异步预取</span>
+<span class="chip">🐜 长串小 kernel(&lt;20µs) → fusion / Graph</span>
+<span class="chip">📦 大块 memcpy → pinned + async</span>
+<span class="chip">🚂 默认流串行 → 多流并发</span>
+<span class="chip">⏳ 大段 sync 等待 → 删循环内同步</span>
+</div>
+<p>NVTX 打标让时间线按业务逻辑分段（<code>pip install nvtx</code>）：</p>
+<pre><code class="lang-python">import nvtx
+with nvtx.annotate("attention_forward", color="blue"):
+    out = sdpa(fused_qkv_proj(x))</code></pre>
+<details class="cmdx"><summary>这段代码每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cxoverall"><b>整体</b>：NVTX 是 NVIDIA 的"打标"库——在你代码里插入标记，nsys 采集时就能在时间线上按标记分段、染色，否则时间线上一堆 <code>elementwise_kernel</code> 分不清谁是谁。</div>
+<table>
+<tr><th>片段</th><th>含义</th></tr>
+<tr><td>import nvtx</td><td>导入 Python 版 NVTX 库（需先 <code>pip install nvtx</code>）</td></tr>
+<tr><td>with nvtx.annotate("名字", color="颜色")</td><td><code>with</code> 代码块 = 这个块内执行的所有 GPU 操作，在时间线上会被归到叫 "attention_forward" 的蓝色区间下。名字按你的业务逻辑起</td></tr>
+<tr><td>range_push / range_pop</td><td>另一种手写风格：push 开始一个区间，pop 结束它，效果同 with 写法，适合不方便用 with 的场景</td></tr>
+</table>
+<div class="cxnote">💡 前提：nsys 采集时要带 <code>--trace=cuda,nvtx</code>（见 §3.1），否则打了标也录不进来。PyTorch 用户也可用 <code>from torch.cuda.nvtx import range</code>。</div>
+</div></details>
+
+<h2 id="s4">4. nsys 进阶：sqlite 自定义统计</h2>
+<pre><code class="lang-bash">nsys export --type sqlite -o r.sqlite r.nsys-rep && sqlite3 r.sqlite</code></pre>
+<details class="cmdx"><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">nsys export --type sqlite -o r.sqlite r.nsys-rep</div>
+<div class="cxoverall"><b>整体</b>：把 nsys 的专有格式报告"翻译"成一个 SQLite 数据库文件，之后就能用 SQL 语句做 GUI 做不到的灵活统计。</div>
+<table>
+<tr><th>片段</th><th>含义</th></tr>
+<tr><td>nsys export</td><td>子命令：格式转换——从 .nsys-rep 导出成其他格式</td></tr>
+<tr><td>--type sqlite</td><td>目标格式 = SQLite（一种单文件的轻量数据库）。也可导 csv 等</td></tr>
+<tr><td>-o r.sqlite</td><td>输出文件名（老朋友 -o）</td></tr>
+<tr><td>r.nsys-rep</td><td>源文件，放最后</td></tr>
+<tr><td>&amp;&amp; sqlite3 r.sqlite</td><td>转换成功后立即用 <code>sqlite3</code> 程序打开它。<code>sqlite3</code> 是读取 SQLite 数据库的命令行工具，进入后可以敲 SQL 语句</td></tr>
+</table>
+<div class="cxnote">⚠️ 进入 sqlite3 后先跑 <code>.tables</code>（列出所有表）和 <code>.schema NVTX_EVENTS</code>（看某张表的结构）——注意以 <code>.</code> 开头的是 sqlite3 自己的命令，不是 SQL。枚举值随环境可能不同，写 SQL 前先确认。退出 sqlite3 输入 <code>.quit</code>。</div>
+</div></details>
+<pre><code class="lang-sql">-- GPU 空泡总量
+WITH k AS (SELECT start, end FROM CUPTI_ACTIVITY_KIND_KERNEL ORDER BY start)
+SELECT SUM(next_start - end) AS total_gap_ns
+FROM (SELECT end, LEAD(start) OVER () AS next_start FROM k);</code></pre>
+<details class="cmdx"><summary>这条 SQL 在干嘛（点开）</summary>
+<div class="cx">
+<div class="cxoverall"><b>整体</b>：算出"每个 kernel 结束到下一个 kernel 开始之间的空档"加起来一共多久——空档越大，说明 GPU 越经常在等 CPU 喂活。</div>
+<table>
+<tr><th>片段</th><th>含义</th></tr>
+<tr><td>CUPTI_ACTIVITY_KIND_KERNEL</td><td>nsys 导出的表名：每行记录一次 kernel 执行，有 <code>start</code>/<code>end</code> 两列（纳秒时间戳）</td></tr>
+<tr><td>LEAD(start) OVER ()</td><td>SQL 窗口函数："取下一行的 start"——于是 当前行的 end 到下一行的 start 就是一个 gap</td></tr>
+<tr><td>SUM(...)</td><td>把所有 gap 加总</td></tr>
+</table>
+</div></details>
+
+<h2 id="s5">5. ncu kernel 分析</h2>
+<h3 id="s51">5.1 采集策略（消费级卡上 <code>--set full</code> 很慢！）</h3>
+<table>
+<tr><th>阶段</th><th>命令</th><th>耗时</th></tr>
+<tr><td>日常迭代</td><td><code>ncu --set basic -o r python s.py</code></td><td>秒级</td></tr>
+<tr><td>定向深挖</td><td><code>ncu --section MemoryWorkloadAnalysis ...</code></td><td>中</td></tr>
+<tr><td>最终确认</td><td><code>ncu --set full -k "regex:foo" -c 3 -o r python s.py</code></td><td>每 kernel 几十秒⚠️</td></tr>
+</table>
+
+<pre><code class="lang-bash">ncu --set basic -o r python my_script.py</code></pre>
+<details class="cmdx" open><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">ncu --set basic -o r python my_script.py</div>
+<div class="cxoverall"><b>整体</b>：用 ncu 逐个剖析程序里的 GPU kernel——对每个 kernel 反复重放多次以采集硬件计数器，最后把每个 kernel 的"体检报告"存进 r.ncu-rep。与 nsys 的区别：nsys 看"全程谁花时间多"，ncu 看"单个 kernel 内部为什么慢"。</div>
+<table>
+<tr><th>片段</th><th>含义</th><th>能省吗</th></tr>
+<tr><td><code>ncu</code></td><td>程序名：NVIDIA Nsight Compute，kernel 级深度剖析器。它的工作方式是<b>重放（replay）</b>：同一个 kernel 跑好几遍，每遍测不同的硬件计数器</td><td>—</td></tr>
+<tr><td><code>--set basic</code></td><td>"采集哪一组指标"。<code>set</code> = 预打包的指标集合：basic 含最关键的 SOL（SM/显存利用率）、occupancy、launch 统计——判断瓶颈方向够用了。可选值：basic（快）/ detailed（中）/ full（全，很慢）</td><td>可省，默认 basic</td></tr>
+<tr><td><code>-o r</code></td><td>输出到文件 r.ncu-rep（不加则只在终端打印文本摘要，不存文件）</td><td>可省，但建议存，方便 GUI 打开和 A/B 对比</td></tr>
+<tr><td><code>python my_script.py</code></td><td>被测程序，同 nsys 用法</td><td>否</td></tr>
+</table>
+<div class="cxnote">⚠️ 注意：ncu 会<b>拖慢程序</b>（每个 kernel 要重放多次），且程序默认会打印每个 kernel 的结果再继续。所以别对训练全程开 ncu——先用 nsys 找到热点 kernel，再用 ncu 定点打它（§6 的过滤）。</div>
+</div></details>
+
+<pre><code class="lang-bash">ncu --import r.ncu-rep</code></pre>
+<details class="cmdx"><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">ncu --import r.ncu-rep</div>
+<div class="cxoverall"><b>整体</b>：打开已生成的报告文件，弹出 Nsight Compute 的图形界面（GUI）查看。</div>
+<table>
+<tr><th>片段</th><th>含义</th></tr>
+<tr><td>--import</td><td>"导入并查看"，而不是"采集"。区别于 profile 阶段，这步不会再跑你的程序</td></tr>
+<tr><td>r.ncu-rep</td><td>要打开的报告</td></tr>
+</table>
+<div class="cxnote">💡 远程服务器上没有显示器，把 .ncu-rep 文件 <code>scp</code> 回本地电脑，用本机装的 Nsight Compute GUI 打开即可。</div>
+</div></details>
+
+<h3 id="s54">5.4 Warp State 停顿对照</h3>
+<table>
+<tr><th>stall</th><th>含义</th><th>对策</th></tr>
+<tr><td><code>Long Scoreboard</code></td><td>等全局内存</td><td>更多 warp 掩盖延迟、向量化加载</td></tr>
+<tr><td><code>Short Scoreboard</code></td><td>等 shared memory</td><td>bank conflict（§7.2）</td></tr>
+<tr><td><code>Wait</code></td><td>等依赖链</td><td><code>#pragma unroll</code>、指令级并行</td></tr>
+<tr><td><code>Barrier</code></td><td>等 <code>__syncthreads</code></td><td>减少块内同步</td></tr>
+<tr><td><code>Math Pipe Throttle</code></td><td>计算管线满</td><td>compute-bound（§7.4）</td></tr>
+</table>
+
+<h3 id="s56">5.6 互动 Roofline：你的 kernel 距屋顶有多远</h3>
+<div class="widget">
+<div class="wtitle">Roofline 模型（按 5070 Ti 估算：FP16 峰值 ≈ 90 TFLOP/s，带宽 ≈ 672 GB/s，脊点 AI ≈ 134 FLOP/Byte）</div>
+<div class="whint">点击预设场景或拖动"算术强度"滑块，看点在屋顶的位置：</div>
+<div style="margin-bottom:8px">
+<button class="wbtn" data-ai="0.25">elementwise（AI≈0.25）</button>
+<button class="wbtn" data-ai="2">softmax（AI≈2）</button>
+<button class="wbtn" data-ai="8">朴素 GEMM（AI≈8）</button>
+<button class="wbtn" data-ai="150">优化 GEMM（AI≈150）</button>
+</div>
+<div class="svgbox"><svg id="rlSvg" width="720" height="340" viewBox="0 0 720 340"></svg></div>
+<div class="wlabel" style="max-width:600px"><span>算术强度 AI（FLOP/Byte，对数轴）</span><b id="rlAiV"></b></div>
+<input type="range" id="rlAi" min="-2" max="3" step="0.01" value="0.4" style="max-width:600px">
+<div class="wresult" id="rlResult"></div>
+</div>
+
+<h2 id="s6">6. ncu 进阶：精确制导（每个选项讲透）</h2>
+
+<pre><code class="lang-bash">ncu -k "regex:gemm" --launch-skip 10 --launch-count 3 python s.py</code></pre>
+<details class="cmdx" open><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">ncu -k "regex:gemm" --launch-skip 10 --launch-count 3 python s.py</div>
+<div class="cxoverall"><b>整体</b>：只采集名字里含 "gemm" 的 kernel，跳过程序开头的 10 次启动（warmup），之后最多采集 3 次就收手——<b>这是日常使用 ncu 的标准姿势</b>：不设过滤的话，程序里几百个 kernel 每个都重放采集，会跑到天荒地老。</div>
+<table>
+<tr><th>片段</th><th>含义</th><th>能省吗</th></tr>
+<tr><td><code>-k "regex:gemm"</code></td><td><code>-k</code> = kernel 过滤，只剖析匹配的 kernel。值有两种写法：<code>regex:</code> 前缀表示按<b>正则表达式</b>匹配（gemm 能匹配 cutlass_gemm_128x256 之类）；不加 regex: 则要求完全同名。可写 <code>"regex:gemm|sdpa"</code> 匹配多个（| 表示"或"）</td><td>强烈不建议省——不写就是全量采集，极慢</td></tr>
+<tr><td><code>--launch-skip 10</code></td><td>"跳过前 10 次 kernel 启动再开始采集"。程序开头通常有 warmup（首次运行要初始化 CUDA、编译 kernel，又慢又不代表真实性能），跳过它数据才准。数字按你 warmup 次数改</td><td>可省；没有 warmup 的程序不需要</td></tr>
+<tr><td><code>--launch-count 3</code></td><td>"最多采集 3 次就停"。即使该 kernel 被调用 1000 次，也只深挖前 3 次——数据代表性够了，时间省了 99%</td><td>可省；省略则该 kernel 每次启动都采集</td></tr>
+<tr><td><code>python s.py</code></td><td>被测程序</td><td>否</td></tr>
+</table>
+</div></details>
+
+<pre><code class="lang-bash">ncu --metrics sm__throughput.avg.pct_of_peak_sustained_elapsed,\
+  dram__throughput.avg.pct_of_peak_sustained_elapsed,\
+  l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum,\
+  l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum,\
+  sm__warps_active.avg.pct_of_peak_sustained_active,\
+  sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_active \
+  python s.py</code></pre>
+<details class="cmdx" open><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">ncu --metrics 指标1,指标2,... python s.py</div>
+<div class="cxoverall"><b>整体</b>：不整包采集（--set），而是<b>精确点名只要这几个指标</b>——重放次数从几十次降到两三次，速度快一个数量级，是日常迭代最快的方式。行尾的 <code>\</code> 是"续行符"：命令太长换行写，Shell 会把下一行接上来当作同一条命令（复制时注意保留）。</div>
+<table>
+<tr><th>片段</th><th>含义</th></tr>
+<tr><td>--metrics</td><td>"用自定义指标清单"，值为逗号分隔的指标名列表（中间换行要配 <code>\</code>）</td></tr>
+<tr><td>sm__throughput.avg.pct_of_peak_sustained_elapsed</td><td>指标名本身就是分段说明书：<code>sm__</code>（哪个单元：SM）+ <code>throughput</code>（测什么：吞吐）+ <code>.avg</code>（怎么聚合：平均）+ <code>pct_of_peak_sustained_elapsed</code>（单位：占峰值可持续性能的百分比）。这个就是 SOL 页的 SM% 那个数字</td></tr>
+<tr><td>dram__throughput.avg...</td><td>显存带宽利用率（Memory 侧的对应指标）</td></tr>
+<tr><td>l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum</td><td>L1/纹理单元记录的"全局内存读取产生了多少个 32B 扇区"——和理论值一比就知道访存合不合（§7.1）</td></tr>
+<tr><td>l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum</td><td>shared memory 读取的 bank 冲突次数（§7.2），&gt;0 就有冲突</td></tr>
+<tr><td>sm__warps_active.avg.pct_of_peak_sustained_active</td><td>实际达到的 occupancy（SM 上平均同时活着的 warp 占峰值比例）</td></tr>
+<tr><td>sm__pipe_tensor_cycles_active.avg...</td><td>Tensor Core 利用率（c220 实机核对，§2.5）</td></tr>
+</table>
+<div class="cxnote">💡 指标名记不住？先跑 <code>ncu --query-metrics | grep 关键词</code> 查（见 §2.0 第⑤步），或直接用 GUI 里 section 页显示的名字。</div>
+</div></details>
+
+<pre><code class="lang-bash">ncu --import baseline.ncu-rep --import optimized.ncu-rep --page details</code></pre>
+<details class="cmdx"><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">ncu --import baseline.ncu-rep --import optimized.ncu-rep --page details</div>
+<div class="cxoverall"><b>整体</b>：同时打开优化前、优化后两份报告做<b>对比视图</b>——每项指标会显示两列数值和差异，一眼看出改动有没有效果、效果在哪。</div>
+<table>
+<tr><th>片段</th><th>含义</th></tr>
+<tr><td>--import × 2</td><td>导入选项可以写两次：第一个是基准（baseline），第二个是对比对象（optimized）</td></tr>
+<tr><td>--page details</td><td>打开后直接跳到"详情页"（各项指标的对比列表），不用手动翻页</td></tr>
+</table>
+</div></details>
+
+<pre><code class="lang-bash">ncu --replay-mode application -k "regex:my_kernel" -c 1 python s.py</code></pre>
+<details class="cmdx"><summary>这条命令每个部分是什么意思（点开）</summary>
+<div class="cx">
+<div class="cmdline">ncu --replay-mode application -k "regex:my_kernel" -c 1 python s.py</div>
+<div class="cxoverall"><b>整体</b>：换一种"重放"方式采集。默认重放是"单个 kernel 重跑几遍"，如果你的 kernel 有副作用（比如每跑一次就推进随机数状态、修改全局标志），重跑会破坏程序逻辑——这时改用"整个程序重跑几遍"。</div>
+<table>
+<tr><th>片段</th><th>含义</th></tr>
+<tr><td>--replay-mode application</td><td>重放模式 = 应用级：每个采集 pass 都<b>从头跑一遍整个程序</b>。代价是程序慢的话采集极慢；kernel replay（默认）则是保存/恢复显存后只重跑单个 kernel，快但怕副作用</td></tr>
+<tr><td>-k / -c</td><td>同 §6.1：名字过滤 + 限次</td></tr>
+</table>
+</div></details>
+
+<p>经验法则：<strong>ncu 指标用于横向对比（改代码前后），绝对值仅供参考</strong>；真实端到端耗时回到 nsys / CUDA event 计时。</p>
+
+<h2 id="s7">7. 常见慢因诊断手册（含互动演示）</h2>
+<div id="diag" class="widget">
+<strong>🔎 瓶颈速查诊断器</strong><br>
+<small style="color:var(--fg2)">根据 SOL / timeline 观察到的现象点击：</small>
+<div class="btns" id="diagBtns"></div>
+<div id="diagResult"></div>
+</div>
+
+<details class="card" id="c1" data-cat="mem">
+<summary>7.1 访存未合并<span class="tag t-mem">memory</span></summary>
+<div class="body">
+<p><strong>症状</strong>：<code>l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum</code> 远超理论值。</p>
+<div class="widget" style="margin:12px 0">
+<div class="wtitle">互动：warp 访存合并演示</div>
+<div class="whint">32 个线程各读一个 float（4B）。拖动 stride，观察需要多少个 32B 内存扇区（理论最少 4 个）：</div>
+<div class="wlabel"><span>线程间访存 stride（单位：float 元素）</span><b id="czStrideV">1</b></div>
+<input type="range" id="czStride" min="1" max="32" value="1" style="max-width:400px">
+<div class="svgbox"><svg id="czSvg" width="800" height="120" viewBox="0 0 800 120"></svg></div>
+<div class="wresult" id="czResult"></div>
+</div>
+<p><strong>解决</strong>：让相邻线程访问相邻地址；AoS→SoA；tile swizzle（<code>Swizzle&lt;3,3,3&gt;</code>）；向量化 <code>float4</code>。</p>
+</div></details>
+
+<details class="card" id="c2" data-cat="mem lat">
+<summary>7.2 shared memory bank conflict<span class="tag t-mem">memory</span></summary>
+<div class="body">
+<p><strong>症状</strong>：<code>l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum</code> &gt; 0，<code>Short Scoreboard</code> 高。</p>
+<div class="widget" style="margin:12px 0">
+<div class="wtitle">互动：bank conflict 演示</div>
+<div class="whint">32×32 fp32 tile 按列访问：每列的 32 个线程落进哪些 bank？切换 padding 看冲突如何消失：</div>
+<div style="margin-bottom:8px">
+<button class="wbtn on" id="bcNoPad">stride=32（无 padding）</button>
+<button class="wbtn grn" id="bcPad">stride=33（padding 修复）</button>
+</div>
+<div class="svgbox"><svg id="bcSvg" width="800" height="170" viewBox="0 0 800 170"></svg></div>
+<div class="wresult" id="bcResult"></div>
+</div>
+<p><strong>解决</strong>：padding（32→33）或 CuTe <code>Swizzle&lt;B,M,S&gt;</code>（XOR 地址位，零额外存储）。</p>
+</div></details>
+
+<details class="card" id="c3" data-cat="lat">
+<summary>7.3 occupancy 低 / 延迟未掩盖<span class="tag t-lat">latency</span></summary>
+<div class="body"><p><strong>症状</strong>：<code>sm__warps_active.avg.pct_of_peak_sustained_active</code> &lt; 25%；issue slot 低。</p>
+<p><strong>确认</strong>：Occupancy 页看 limiter——Registers（<code>__launch_bounds__</code>）/ Shared mem（减 tile）/ Block size（太小）。</p>
+<p><strong>解决</strong>：提高驻留 warp 数；小 kernel 考虑 fusion。</p></div></details>
+
+<details class="card" id="c4" data-cat="cmp">
+<summary>7.4 指令瓶颈（compute-bound）<span class="tag t-cmp">compute</span></summary>
+<div class="body"><p><strong>症状</strong>：<code>sm__pipe_alu_cycles_active</code> 高，SM SOL 高但 <code>sm__pipe_tensor_cycles_active.avg...</code> 低。</p>
+<p><strong>解决</strong>：换 Tensor Core（CuTe <code>MMA_Atom</code>，Blackwell 用 <code>tcgen05</code> + <code>CUTE_DSL_ARCH=sm_120</code>）；fp32→bf16/fp8/fp4 成倍提速。</p></div></details>
+
+<details class="card" id="c5" data-cat="cmp lat">
+<summary>7.5 TC 供数不足（大 GEMM 跑不快）<span class="tag t-cmp">compute</span></summary>
+<div class="body"><p><strong>症状</strong>：SOL 都中等，stall 以 <code>Wait</code>/<code>Long Scoreboard</code> 为主——MMA 在等数据。</p>
+<p><strong>解决</strong>：<code>cp.async</code>/TMA 预取 + 双缓冲 multistage pipeline；对照 CUTLASS 示例检查。</p></div></details>
+
+<details class="card" id="c6" data-cat="cpu">
+<summary>7.6 launch 开销主导<span class="tag t-cpu">CPU/nsys</span></summary>
+<div class="body"><p><strong>症状</strong>：密集小 kernel + gap（见 §3.2 互动演示的基线模式）。</p>
+<p><strong>解决</strong>：CUDA Graph / kernel fusion / <code>torch.compile</code>。</p></div></details>
+
+<details class="card" id="c7" data-cat="cpu">
+<summary>7.7 过度同步与 CPU 瓶颈<span class="tag t-cpu">CPU/nsys</span></summary>
+<div class="body"><p><strong>症状</strong>：<code>cuda_api_sum</code> 里 sync 巨大；CPU 段长。</p>
+<p><strong>解决</strong>：删循环内同步；警惕隐式同步点（<code>.item()</code>、<code>.cpu()</code>、非 async <code>cudaMemcpy</code>）。</p></div></details>
+
+<details class="card" id="c8" data-cat="cpu mem">
+<summary>7.8 显存搬运浪费<span class="tag t-cpu">CPU/nsys</span></summary>
+<div class="body"><p><strong>症状</strong>：H2D/D2H 占比高。</p>
+<p><strong>解决</strong>：pinned memory + <code>cudaMemcpyAsync</code>；合并小传输；检查隐式 <code>.contiguous()</code>。</p></div></details>
+
+<h2 id="s8">8. 优化闭环：实验记录</h2>
+<p>每次只改一个变量，改完立即复测并记录。<strong>第 0 行是基线，下面的行会自动计算相对基线的 kernel 提速百分比</strong>；数据自动保存，支持导出/导入 JSON：</p>
+
+<div class="widget" style="padding:16px">
+<div class="logbar">
+  <button class="wbtn" id="addRow" type="button">＋ 添加空行</button>
+  <select class="wbtn" id="tplSel" style="padding:6px 10px">
+    <option value="">从模板添加…</option>
+    <option value="pad">bank conflict → padding</option>
+    <option value="swz">访存未合并 → swizzle</option>
+    <option value="pipe">TC 供数不足 → 双缓冲</option>
+    <option value="graph">launch 开销 → CUDA Graph</option>
+  </select>
+  <button class="wbtn" id="exportLog" type="button">⬇ 导出 JSON</button>
+  <label class="wbtn" style="cursor:pointer">⬆ 导入 JSON<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+  <button class="wbtn" id="resetLog" type="button" style="color:var(--red)">重置为示例</button>
+  <span id="saveHint" style="margin-left:auto;color:var(--green);font-size:13px"></span>
+</div>
+<div id="logWrap">
+<table id="logTable">
+<thead><tr>
+<th style="width:36px">#</th>
+<th>假设（瓶颈）</th><th>证据（ncu 指标）</th><th>修改内容</th>
+<th style="width:96px">kernel耗时<small>（ms）</small></th>
+<th style="width:96px">端到端</th>
+<th style="width:86px">Δ vs 基线</th>
+<th>结论</th>
+<th style="width:70px">操作</th>
+</tr></thead>
+<tbody id="logBody"></tbody>
+</table>
+</div>
+<p class="whint" style="margin:8px 0 0">Δ 列自动计算：当前行 kernel 耗时相对第 0 行（基线）的变化率，填纯数字（如 <code>1.87</code>）即可。<span style="color:var(--green)">绿色=变快</span>，<span style="color:var(--red)">红色=变慢</span>。</p>
+</div>
+
+<h3>复测脚本模板（逐行讲）</h3>
+<pre><code class="lang-python">def bench(fn, iters=50, warmup=10):
+    for _ in range(warmup): fn()
+    torch.cuda.synchronize()
+    t0 = time.perf_counter()
+    for _ in range(iters): fn()
+    torch.cuda.synchronize()
+    return (time.perf_counter() - t0) / iters * 1e3   # ms</code></pre>
+<details class="cmdx"><summary>这段代码每行在干嘛（点开）</summary>
+<div class="cx">
+<table>
+<tr><th>行</th><th>含义</th></tr>
+<tr><td>def bench(fn, iters=50, warmup=10)</td><td>定义测速函数：fn 是被测操作；iters=正式计时跑 50 次；warmup=先空跑 10 次不计时</td></tr>
+<tr><td>for _ in range(warmup): fn()</td><td><b>为什么要 warmup</b>：首次调用要初始化 CUDA 上下文、可能触发编译（JIT），慢得不代表真实性能，先跑几遍"热身"</td></tr>
+<tr><td>torch.cuda.synchronize()</td><td><b>为什么要有它</b>：CUDA 的 launch 是异步的——Python 这边"发完指令就返回"，GPU 可能还没干完。此行强制 CPU 等 GPU 全部干完，保证计时边界干净。没有它测的是"发指令的速度"不是"执行速度"</td></tr>
+<tr><td>t0 = time.perf_counter()</td><td>记开始时刻。perf_counter 是 Python 精度最高的计时钟</td></tr>
+<tr><td>for _ in range(iters): fn()</td><td>正式计时区：跑 50 次取平均，摊平单次抖动</td></tr>
+<tr><td>return ... / iters * 1e3</td><td>总秒数 ÷ 次数 × 1000 = 每次多少毫秒（ms）</td></tr>
+</table>
+</div></details>
+<p><strong>验收</strong>：提升 ≥10% 才值得合入；3 轮取中位数，波动 &gt;5% 先查环境。</p>
+
+<h2 id="s9">9. 命令速查表（✅ c220 实机核对）</h2>
+<pre><code class="lang-bash"># nsys（各段含义见 §3.1 / §4 详解）
+nsys profile -o r --trace=cuda,nvtx python s.py && nsys stats r.nsys-rep
+nsys export --type sqlite -o r.sqlite r.nsys-rep
+# ncu（各段含义见 §5.1 / §6 详解）
+ncu --set basic python s.py                      # 日常首选
+ncu --set full -k "regex:foo" -c 3 -o r python s.py   # 慢！最终确认用
+ncu --import a.ncu-rep --import b.ncu-rep        # A/B 对比
+# 核对（每次新环境，见 §2.0 第⑤步）
+ncu --query-metrics | grep -i tensor
+# 常用 metrics（sm_120 实测）
+# TC 利用率 : sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_active
+# TC FLOP  : sm__ops_path_tensor_src_{bf16,fp8,fp4}_*.sum  ← 兼验 dtype 路径
+# 合并性   : l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum
+# conflict : l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum
+# occupancy: sm__warps_active.avg.pct_of_peak_sustained_active
+# 环境
+export CUTE_DSL_ARCH=sm_120</code></pre>
+
+<h2 id="s10">10. 练习</h2>
+<ol>
+<li><strong>找空泡</strong>：sqlite 统计 gap 占比 → CUDA Graph 改写复测（对照 §3.2 演示）。</li>
+<li><strong>合并性</strong>：按列读 2048² fp32 的 reduction，验证 sectors 膨胀倍数（见 §7.1 演示），修好后复测。</li>
+<li><strong>bank conflict</strong>：32×32 转置，padding 前后对比 conflicts 指标（对照 §7.2 演示），再写 CuTe Swizzle 版。</li>
+<li><strong>occupancy</strong>：调 block size / <code>__launch_bounds__</code>，achieved occupancy &lt;25% → &gt;50%。</li>
+<li><strong>Roofline</strong>：把 elementwise 和大 GEMM 标到 §5.6 的图上，解释位置差异。</li>
+<li><strong>dtype 验证</strong>：fp8 GEMM 跑完后用 <code>ops_path</code> 指标确认没有静默精度提升。</li>
+</ol>
+
+<h2 id="sapp">附：延伸阅读</h2>
+<ul>
+<li>Nsight Compute 文档：Metric Reference；Nsight Systems：stats 报表与 sqlite schema</li>
+<li>CUTLASS / CuTe DSL 示例：<code>examples/</code> 下的 GEMM pipeline</li>
+<li>《CUDA C++ Best Practices Guide》性能分析章节</li>
+</ul>
+</main>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const memStore={};
+const store={
+  ok:(function(){try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return true;}catch(e){return false;}})(),
+  get(k){if(this.ok){try{return localStorage.getItem(k);}catch(e){}}return memStore[k]??null;},
+  set(k,v){memStore[k]=v;if(this.ok){try{localStorage.setItem(k,v);}catch(e){}}}
+};
+function guard(name,fn){try{fn();}catch(e){console.error('[module:'+name+']',e);}}
+
+/* 代码复制（跳过 cmdline 内嵌块） */
+guard('copy',()=>{
+  document.querySelectorAll('pre > code').forEach(code=>{
+    const pre=code.parentElement;
+    if(pre.parentElement.classList.contains('cmdx'))return;
+    const b=document.createElement('button');
+    b.className='copyBtn';b.type='button';b.textContent='📋 复制';
+    b.addEventListener('click',()=>navigator.clipboard.writeText(pre.innerText.trim()).then(()=>{b.textContent='✅';setTimeout(()=>b.textContent='📋 复制',1200);}).catch(()=>{}));
+    pre.appendChild(b);
+  });
+});
+
+/* TOC */
+guard('toc',()=>{
+  const heads=[...document.querySelectorAll('#main h2, #main h3')];
+  const toc=$('toc');
+  heads.forEach(h=>{
+    if(!h.id)h.id='h_'+Math.random().toString(36).slice(2,8);
+    const a=document.createElement('a');
+    a.href='#'+h.id;a.textContent=h.textContent;
+    a.style.paddingLeft=(h.tagName==='H3'?'22px':'8px');
+    a.dataset.id=h.id;toc.appendChild(a);
+  });
+  $('tocFilter').addEventListener('input',e=>{
+    const q=e.target.value.toLowerCase();
+    [...toc.children].forEach(a=>a.style.display=a.textContent.toLowerCase().includes(q)?'':'none');
+  });
+  const spy=()=>{let cur=heads[0];
+    heads.forEach(h=>{if(h.getBoundingClientRect().top<120)cur=h;});
+    [...toc.children].forEach(a=>a.classList.toggle('active',a.dataset.id===cur.id));};
+  window.addEventListener('scroll',spy);spy();
+  window.addEventListener('scroll',()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    $('progress').style.width=(h>0?scrollY/h*100:0)+'%';
+  });
+  $('menuBtn').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
+  document.addEventListener('click',e=>{
+    if(innerWidth<=960&&!e.target.closest('#sidebar')&&!e.target.closest('#menuBtn'))
+      $('sidebar').classList.remove('open');
+  });
+});
+
+/* 流程图 */
+guard('flow',()=>{
+  const flowData=[
+   {t:'Step 0 · 建立基线',d:'先确认代码正确，再记录端到端耗时作为对照基准。',items:['python my_script.py 记录 wall time','用 §8 的 bench() 模板保证口径一致','跑 3 轮取中位数，波动 >5% 先查环境']},
+   {t:'Step 1 · nsys 全景',d:'回答"时间都花在哪"，不改代码只观察。',items:['nsys profile -o r --trace=cuda,nvtx python my_script.py','nsys stats 看 cuda_gpu_kern_sum（热点排名）','timeline 找空泡 / 小 kernel / memcpy / sync（见 §3.2 互动演示）']},
+   {t:'Step 2 · ncu 定点',d:'只对 Step 1 找到的热点 kernel 深挖。',items:['ncu --set basic（日常）或 -k 过滤 + --metrics','先看 §5.2 互动 SOL 诊断器判断方向','memory→§7.1/7.2，compute→§7.4/7.5，都低→§7.3/7.6']},
+   {t:'Step 3 · 优化复测',d:'一次只改一个变量，改完立即回 Step 0。',items:['按诊断手册对应卡片的"解决"项修改','记录到 §8 实验记录表','提升 <10% 谨慎合入，复杂度也是成本']}];
+  const fDetail=$('flowDetail');
+  const show=k=>{
+    document.querySelectorAll('.fstep').forEach(s=>s.classList.toggle('on',s.dataset.k==k));
+    const d=flowData[k];
+    fDetail.innerHTML=`<h4>${d.t}</h4><p>${d.d}</p><ul>${d.items.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+  };
+  document.querySelectorAll('.fstep').forEach(s=>s.addEventListener('click',()=>show(s.dataset.k)));
+  show(0);
+});
+
+/* 时间线演示 */
+guard('timeline',()=>{
+  const TL_SCALE=820/300;
+  const tlData={
+   base:{cpu:[[0,12],[45,12],[90,12],[135,12],[180,12],[225,62]],
+         gpu:[[26,20],[71,20],[116,20],[161,20],[206,20]],
+         gaps:'4 个 gap × ~45µs + 结尾 sync 等待 ~30µs',total:'≈ 287 µs',
+         msg:'❌ 基线：CPU 逐个 launch，每步之间 GPU 在等（空泡）；结尾 CPU 傻等 sync。端到端被 launch 开销和 gap 拉长。'},
+   graph:{cpu:[[0,10]],
+         gpu:[[14,20],[34,20],[54,20],[74,20],[94,20]],
+         gaps:'0 个 gap（kernel 背靠背）',total:'≈ 120 µs',
+         msg:'✅ CUDA Graph：整个序列捕获成图一次 launch，GPU 满负载背靠背执行。相同 5 个 kernel，快 2.4×。'}};
+  const draw=k=>{
+    const d=tlData[k],svg=$('tlSvg');let s='';
+    s+=`<text x="4" y="34" fill="#8b949e" font-size="12">CPU</text>`;
+    s+=`<text x="4" y="84" fill="#8b949e" font-size="12">GPU</text>`;
+    d.cpu.forEach(([st,w])=>s+=`<rect x="${8+st*TL_SCALE}" y="20" width="${w*TL_SCALE}" height="22" rx="3" fill="#bc8cff88"><title>launch / api</title></rect>`);
+    d.gpu.forEach(([st,w])=>s+=`<rect x="${8+st*TL_SCALE}" y="70" width="${w*TL_SCALE}" height="22" rx="3" fill="#3fb95088"><title>kernel</title></rect>`);
+    svg.innerHTML=s;
+    $('tlResult').innerHTML=`<span class="verdict">${d.msg}</span><br><small>GPU 空泡：${d.gaps}｜端到端：${d.total}</small>`;
+  };
+  $('tlBase').addEventListener('click',()=>{$('tlBase').classList.add('on');$('tlGraph').classList.remove('on');draw('base');});
+  $('tlGraph').addEventListener('click',()=>{$('tlGraph').classList.add('on');$('tlBase').classList.remove('on');draw('graph');});
+  draw('base');
+});
+
+/* SOL 诊断器 */
+guard('sol',()=>{
+  const update=()=>{
+    const sm=+$('solSm').value,mem=+$('solMem').value;
+    $('solSmV').textContent=sm+'%';$('solMemV').textContent=mem+'%';
+    const sb=$('solSmBar'),mb=$('solMemBar');
+    sb.style.width=sm+'%';mb.style.width=mem+'%';
+    let v,col;
+    if(mem>=70&&sm<50){v='Memory-bound（访存受限）→ 排查 §7.1 未合并 / §7.2 bank conflict / §7.8 搬运';col='var(--green)';}
+    else if(sm>=70&&mem<50){v='Compute-bound（计算受限）→ 排查 §7.4 指令瓶颈 / §7.5 TC 供数；看 Tensor Core 利用率';col='var(--yellow)';}
+    else if(sm<40&&mem<40){v='Latency-bound（延迟受限）→ 排查 §7.3 occupancy / §7.6 launch 开销；stall 看长 Scoreboard';col='var(--purple)';}
+    else{v='双高：接近均衡负载。若仍未达理论峰值，用 §5.6 Roofline 判断还能挖多少。';col='var(--accent)';}
+    sb.style.background=col;mb.style.background=col;
+    $('solResult').innerHTML=`<span class="verdict">${v}</span>`;
+  };
+  $('solSm').addEventListener('input',update);
+  $('solMem').addEventListener('input',update);
+  update();
+});
+
+/* Roofline */
+guard('roofline',()=>{
+  const RL={ridge:90/672*1000};
+  const RW=720,RH=340,MX=60,MY=30;
+  const rlX=ai=>MX+(Math.log10(Math.max(ai,0.01))+2)/5*(RW-MX-20);
+  const rlY=pct=>RH-MY-pct/100*(RH-MY-20);
+  let pts=[];
+  for(let i=0;i<=200;i++){const ai=Math.pow(10,-2+i*(5/200));pts.push([rlX(ai),rlY(Math.min(100,ai/RL.ridge*100))]);}
+  const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
+  let s=`<line x1="${MX}" y1="${RH-MY}" x2="${RW-20}" y2="${RH-MY}" stroke="#8b949e"/><line x1="${MX}" y1="${MY}" x2="${MX}" y2="${RH-MY}" stroke="#8b949e"/>`;
+  s+=`<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
+  for(let e=-2;e<=3;e++){const ai=Math.pow(10,e);s+=`<text x="${rlX(ai)}" y="${RH-MY+16}" fill="#8b949e" font-size="11" text-anchor="middle">${ai}</text>`;}
+  for(let p=0;p<=100;p+=25)s+=`<text x="${MX-8}" y="${rlY(p)+4}" fill="#8b949e" font-size="11" text-anchor="end">${p}%</text>`;
+  s+=`<text x="${(MX+RW)/2}" y="${RH-4}" fill="#8b949e" font-size="12" text-anchor="middle">算术强度（FLOP/Byte，log）</text>`;
+  s+=`<text x="16" y="${MY+40}" fill="#8b949e" font-size="12" transform="rotate(-90 16 ${MY+40})" text-anchor="middle">达到峰值比例</text>`;
+  s+=`<text x="${rlX(RL.ridge)}" y="${MY-8}" fill="#8b949e" font-size="11" text-anchor="middle">脊点 AI≈134</text>`;
+  s+=`<circle id="rlDot" r="6" fill="var(--red)" stroke="#fff" stroke-width="1.5"/>`;
+  $('rlSvg').innerHTML=s;
+  const update=()=>{
+    const ai=Math.pow(10,+$('rlAi').value);
+    const pct=Math.min(100,ai/RL.ridge*100);
+    $('rlAiV').textContent=ai<1?ai.toFixed(2):ai.toFixed(0);
+    const dot=$('rlDot');
+    dot.setAttribute('cx',rlX(ai));dot.setAttribute('cy',rlY(pct));
+    document.getElementById('rlResult').innerHTML=
+     `<span class="verdict">AI = ${ai<1?ai.toFixed(2):ai.toFixed(0)} FLOP/Byte → 达到 FP16 峰值的 ${pct<1?pct.toFixed(2):pct.toFixed(0)}%　<span class="tag ${ai<RL.ridge?'t-mem':'t-cmp'}">${ai<RL.ridge?'Memory-bound':'Compute-bound'}</span></span><br>
+      <small>${ai<RL.ridge
+        ?`受限侧：带宽（672 GB/s）。当前等效带宽 = ${(ai*672/1000).toFixed(0)} GB/s。优化方向：减少访存量 / 提高合并性 / 提高数据复用（tile）来抬 AI。`
+        :`受限侧：计算。距屋顶还有 ${(100-pct).toFixed(0)}% 空间。优化方向：Tensor Core / 更低精度 / 减少32位指令。`}</small>`;
+    document.querySelectorAll('[data-ai]').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.ai-ai)<ai*0.05));
+  };
+  $('rlAi').addEventListener('input',update);
+  document.querySelectorAll('[data-ai]').forEach(b=>b.addEventListener('click',()=>{$('rlAi').value=Math.log10(+b.dataset.ai);update();}));
+  update();
+});
+
+/* 访存合并演示 */
+guard('coalesce',()=>{
+  const draw=()=>{
+    const stride=+$('czStride').value;
+    $('czStrideV').textContent=stride;
+    const cell=18,x0=8,secs=new Set(),cells=[];
+    for(let t=0;t<32;t++){const idx=t*stride;cells[idx]=1;secs.add(Math.floor(idx/8));}
+    let s='';
+    for(let i=0;i<128;i++){
+      const hit=cells[i],sector=Math.floor(i/8);
+      s+=`<rect x="${x0+i*(cell+1)}" y="40" width="${cell}" height="${cell}" rx="2" fill="${hit?'var(--red)':'#21262d'}" stroke="${hit?'none':'#30363d'}"><title>元素 ${i}（扇区 ${sector}）</title></rect>`;
+    }
+    for(let sec=0;sec<=16;sec++)s+=`<line x1="${x0+sec*8*(cell+1)-1}" y1="34" x2="${x0+sec*8*(cell+1)-1}" y2="64" stroke="${sec%2?'#3fb95044':'#58a6ff44'}" stroke-dasharray="3,3"/>`;
+    s+=`<text x="${x0}" y="24" fill="#8b949e" font-size="12">128 个 float（4B）连续内存 · 虚线 = 32B 扇区边界 · 红色 = 本 warp 访问的元素</text>`;
+    s+=`<text x="${x0}" y="90" fill="#8b949e" font-size="12">thread i 读 a[i × ${stride}]</text>`;
+    $('czSvg').innerHTML=s;
+    const n=secs.size,eff=(32/(n*8)*100);
+    const verdict=n<=4?'✅ 完全合并（理论最少 4 扇区）':n<=8?'⚠️ 部分合并':n>=16?'❌ 严重未合并':'⚠️ 未合并';
+    $('czResult').innerHTML=
+     `<span class="verdict">${verdict}</span>本次访存消耗 <b>${n}</b> 个 32B 扇区（理论最少 4），带宽有效利用率 <b>${eff.toFixed(0)}%</b>
+      ${n>=8?'<br><small>→ 对应 ncu 中 l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum 膨胀，memory SOL 高但 DRAM 吃不满</small>':''}`;
+  };
+  $('czStride').addEventListener('input',draw);draw();
+});
+
+/* bank conflict 演示 */
+guard('bank',()=>{
+  let isPad=false;
+  const draw=()=>{
+    const stride=isPad?33:32,col=5;
+    const counts=new Array(32).fill(0);
+    for(let t=0;t<32;t++)counts[(col*stride+t)%32]++;
+    const bw=22,gap=2,x0=8,y0=110;
+    let s=`<text x="${x0}" y="16" fill="#8b949e" font-size="12">32 个线程读 tile 第 ${col} 列（元素 c×stride + t）→ 各线程命中的 bank：</text>`;
+    const maxC=Math.max(...counts);
+    for(let b=0;b<32;b++){
+      const h=counts[b]/32*60;
+      const color=counts[b]>1?'var(--red)':counts[b]===1?'var(--green)':'#30363d';
+      s+=`<rect x="${x0+b*(bw+gap)}" y="${y0-h}" width="${bw}" height="${Math.max(h,2)}" rx="2" fill="${color}"><title>bank ${b}: ${counts[b]} 线程</title></rect>`;
+      if(b%4===0)s+=`<text x="${x0+b*(bw+gap)+bw/2}" y="${y0+14}" fill="#8b949e" font-size="10" text-anchor="middle">${b}</text>`;
+    }
+    s+=`<text x="${x0}" y="${y0+30}" fill="#8b949e" font-size="11">bank 0</text><text x="${x0+31*(bw+gap)}" y="${y0+30}" fill="#8b949e" font-size="11" text-anchor="middle">31</text>`;
+    $('bcSvg').innerHTML=s;
+    const conf=maxC>1?maxC:0;
+    $('bcResult').innerHTML=conf
+     ?`<span class="verdict">❌ ${conf}-way bank conflict</span>32 个线程全部命中同一 bank → 该次访存被串行化成 ${conf} 次传输，ncu 中 l1tex__data_bank_conflicts... 上升，warp stall 出现 Short Scoreboard。`
+     :`<span class="verdict" style="color:var(--green)">✅ 无冲突（stride=33 padding）</span>32 个线程恰好均匀落到 32 个不同 bank → 1 次并行传输完成。padding 只多用 1 列空间（32→33），是最低成本的修复；CuTe Swizzle 用 XOR 地址位可零额外存储达到同样效果。`;
+  };
+  $('bcNoPad').addEventListener('click',()=>{isPad=false;$('bcNoPad').classList.add('on');$('bcPad').classList.remove('on');draw();});
+  $('bcPad').addEventListener('click',()=>{isPad=true;$('bcPad').classList.add('on');$('bcNoPad').classList.remove('on');draw();});
+  draw();
+});
+
+/* 诊断器 */
+guard('diag',()=>{
+  const diagMap={
+   mem:{label:'Memory SOL 高',items:[[1,'sector 数远超理论值 → 未合并'],[2,'Short Scoreboard 高 / conflicts>0']]},
+   cmp:{label:'SM SOL 高',items:[[4,'alu pipe 高，TC 利用率低'],[5,'tensor pipe 占比低 → TC 供数不足']]},
+   lat:{label:'两者都低（latency）',items:[[3,'occupancy 低 / stall 多'],[6,'密集小 kernel + launch 开销']]},
+   cpu:{label:'CPU / API 问题',items:[[6,'launch 开销主导'],[7,'sync API 耗时巨大'],[8,'memcpy 占比高']]}};
+  const dBtns=$('diagBtns'),dRes=$('diagResult');
+  Object.entries(diagMap).forEach(([k,v])=>{
+    const b=document.createElement('button');
+    b.className='wbtn';b.type='button';b.textContent=v.label;
+    b.addEventListener('click',()=>{
+      [...dBtns.children].forEach(x=>x.classList.toggle('on',x===b));
+      dRes.innerHTML=v.items.map(([id,why])=>{
+        const card=document.getElementById('c'+id);
+        const title=card.querySelector('summary').childNodes[0].textContent.trim();
+        return `<div class="diagItem"><div><a href="#c${id}" onclick="document.getElementById('c${id}').open=true">${title}</a><br><small>线索：${why}</small></div><a href="#c${id}" onclick="document.getElementById('c${id}').open=true">→ 查看</a></div>`;
+      }).join('');
+    });
+    dBtns.appendChild(b);
+  });
+});
+
+/* checklist */
+guard('checklist',()=>{
+  const CK_KEY='prof_ck_v3';
+  const ckItems=[
+   ['GPU → 架构确认','nvidia-smi → 5070 Ti → sm_120'],
+   ['工具链版本记录','nsys --version && ncu --version'],
+   ['CUTE_DSL_ARCH 已设置','export CUTE_DSL_ARCH=sm_120（写入 ~/.bashrc）'],
+   ['ncu 权限验证','最小 kernel 试跑，无 ERR_NVGPUCTRPERM'],
+   ['tensor 指标名核对','ncu --query-metrics | grep -i tensor，与 §2.5 比对'],
+   ['l1tex/dram 指标核对','grep -i l1tex / grep -i dram'],
+   ['sqlite schema 核对','.tables + .schema NVTX_EVENTS'],
+   ['端到端冒烟测试','nsys profile 最小程序 → stats 出表']];
+  let state={};
+  try{state=JSON.parse(store.get(CK_KEY)||'{}')||{};}catch(e){}
+  const div=$('checklist');
+  const render=()=>{
+    div.innerHTML='';
+    ckItems.forEach(([t,h],i)=>{
+      const d=document.createElement('label');d.className='ck';
+      d.innerHTML=`<input type="checkbox" ${state[i]?'checked':''}><span><strong>${t}</strong><span class="ckhint">${h}</span></span>`;
+      d.querySelector('input').addEventListener('change',e=>{state[i]=e.target.checked;store.set(CK_KEY,JSON.stringify(state));});
+      div.appendChild(d);
+    });
+  };
+  render();
+  $('ckReset').addEventListener('click',()=>{
+    if(confirm('清空全部勾选？')){state={};store.set(CK_KEY,'{}');render();}
+  });
+});
+
+/* 实验记录表 */
+guard('log',()=>{
+  const LOG_KEY='prof_log_v2';
+  const tplMap={
+   pad :{hyp:'smem bank conflict',evi:'conflicts>0 / Short Scoreboard 高',mod:'tile 32→33 padding'},
+   swz :{hyp:'访存未合并',evi:'sectors 远超理论值',mod:'输出 tile swizzle / SoA'},
+   pipe:{hyp:'TC 供数不足',evi:'TC 利用率低 + Wait/Long Scoreboard 多',mod:'cp.async/TMA 双缓冲'},
+   graph:{hyp:'launch 开销',evi:'密集小 kernel + gap',mod:'CUDA Graph 捕获'}};
+  const seedLog=[{hyp:'baseline',evi:'—',mod:'—',kms:'2.35',e2e:'41.2 s',note:'—'}];
+  let rows;
+  try{rows=JSON.parse(store.get(LOG_KEY));}catch(e){rows=null;}
+  if(!Array.isArray(rows)||!rows.length||typeof rows[0]!=='object')
+    rows=JSON.parse(JSON.stringify(seedLog));
+
+  const tbody=$('logBody');
+  const hint=$('saveHint');
+  let hintTimer=null;
+
+  const flash=msg=>{
+    hint.textContent=msg;
+    hint.style.color=store.ok?'var(--green)':'var(--yellow)';
+    clearTimeout(hintTimer);
+    hintTimer=setTimeout(()=>hint.textContent='',2500);
+  };
+  const persist=()=>{
+    store.set(LOG_KEY,JSON.stringify(rows));
+    flash(store.ok?('✓ 已保存 '+new Date().toLocaleTimeString()):'⚠ 已保存（本次会话，浏览器存储不可用）');
+  };
+  const parseMs=v=>{const m=parseFloat(String(v??'').replace(/[^\d.]/g,''));return isNaN(m)?null:m;};
+
+  const calcAll=()=>{
+    const base=parseMs(rows[0]&&rows[0].kms);
+    tbody.querySelectorAll('tr[data-r]').forEach(tr=>{
+      const r=+tr.dataset.r,cell=tr.querySelector('.dcell');
+      if(r===0){cell.textContent='—';cell.className='dcell d-na';return;}
+      const cur=parseMs(rows[r].kms);
+      if(base&&cur){
+        const pct=(cur-base)/base*100;
+        cell.textContent=(pct>0?'+':'')+pct.toFixed(1)+'%';
+        cell.className='dcell '+(pct<0?'d-good':'d-bad');
+      }else{cell.textContent='—';cell.className='dcell d-na';}
+    });
+  };
+
+  const render=()=>{
+    tbody.innerHTML='';
+    rows.forEach((row,r)=>{
+      const tr=document.createElement('tr');tr.dataset.r=r;
+      if(r===0)tr.className='baseRow';
+      const numTd=document.createElement('td');
+      numTd.textContent=r===0?'⭐':r;
+      numTd.style.cssText='text-align:center;color:'+(r===0?'var(--accent)':'var(--fg2)');
+      tr.appendChild(numTd);
+      const mk=(key,cls,ph)=>{
+        const td=document.createElement('td');
+        const inp=document.createElement('input');
+        inp.type='text';inp.className='cellInput'+(cls?' '+cls:'');
+        inp.placeholder=ph||'';inp.value=row[key]??'';
+        inp.addEventListener('input',()=>{row[key]=inp.value;persist();calcAll();});
+        td.appendChild(inp);tr.appendChild(td);
+      };
+      mk('hyp',null,r===0?'baseline（基线，不可比）':'如：smem bank conflict');
+      mk('evi',null,'如：conflicts>0');
+      mk('mod',null,'如：tile 32→33 padding');
+      mk('kms','num',r===0?'2.35':'纯数字，ms');
+      mk('e2e',null,'如：41.2 s');
+      const dTd=document.createElement('td');dTd.innerHTML='<span class="dcell d-na">—</span>';tr.appendChild(dTd);
+      mk('note',null,'如：✅ -20%');
+      const op=document.createElement('td');op.className='rowop';
+      const cp=document.createElement('a');cp.textContent='复制';cp.title='复制该行';
+      cp.addEventListener('click',()=>{rows.splice(r+1,0,JSON.parse(JSON.stringify(row)));persist();render();});
+      const del=document.createElement('a');del.textContent='删';del.style.color='var(--red)';
+      del.addEventListener('click',()=>{
+        if(rows.length<=1){alert('至少保留一行');return;}
+        if(r===0&&!confirm('删除基线行后，Δ 将以新的第 0 行为基准，确定？'))return;
+        rows.splice(r,1);persist();render();
+      });
+      op.append(cp,del);tr.appendChild(op);
+      tbody.appendChild(tr);
+    });
+    calcAll();
+  };
+
+  $('addRow').addEventListener('click',()=>{
+    rows.push({hyp:'',evi:'',mod:'',kms:'',e2e:'',note:''});
+    persist();render();
+    const last=tbody.lastElementChild;
+    if(last)last.querySelector('input').focus();
+  });
+
+  $('tplSel').addEventListener('change',e=>{
+    const k=e.target.value;if(!k)return;
+    const t=tplMap[k];
+    rows.push({hyp:t.hyp,evi:t.evi,mod:t.mod,kms:'',e2e:'',note:''});
+    e.target.value='';persist();render();
+    const last=tbody.lastElementChild;
+    if(last)last.querySelector('.num').focus();
+  });
+
+  $('exportLog').addEventListener('click',()=>{
+    try{
+      const blob=new Blob([JSON.stringify(rows,null,2)],{type:'application/json'});
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='prof_log_'+new Date().toISOString().slice(0,10)+'.json';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    }catch(e){alert('导出失败：'+e.message);}
+  });
+
+  $('importFile').addEventListener('change',e=>{
+    const f=e.target.files[0];if(!f)return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      try{
+        const arr=JSON.parse(rd.result);
+        if(!Array.isArray(arr)||!arr.length)throw new Error('应为非空数组');
+        rows=arr.map(o=>({hyp:o.hyp??'',evi:o.evi??'',mod:o.mod??'',kms:o.kms??'',e2e:o.e2e??'',note:o.note??''}));
+        persist();render();
+      }catch(err){alert('JSON 格式不对：'+err.message);}
+    };
+    rd.readAsText(f);e.target.value='';
+  });
+
+  $('resetLog').addEventListener('click',()=>{
+    if(confirm('重置为示例数据？当前记录将丢失（可先导出 JSON 备份）')){
+      rows=JSON.parse(JSON.stringify(seedLog));persist();render();
+    }
+  });
+
+  render();
+  if(!store.ok)flash('⚠ 当前环境浏览器存储不可用，刷新后数据会丢失（可导出 JSON 备份）');
+});
+})();
+</script>
+</body>
+</html>

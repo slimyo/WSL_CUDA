@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shared Memory Bank Conflict · 交互式学习笔记</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0f13; --panel:#121922; --panel2:#0a0f14;
+  --border:#212c37; --border2:#2c3945;
+  --text:#e8eef4; --muted:#a7b4c0; --dim:#7f8d9a;
+  --accent:#9be15d; --accent2:#76b900; --red:#ff6b52; --orange:#ffb454; --cyan:#5ad7e0;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --sans:'Noto Sans SC',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15.5px;line-height:1.78;
+  background-image:radial-gradient(rgba(155,225,93,.045) 1px,transparent 1px);background-size:26px 26px}
+::selection{background:rgba(155,225,93,.28)}
+
+/* 关键修复：内容默认可见，仅 JS 可用时才启用淡入 */
+.reveal{transition:opacity .6s ease,transform .6s ease}
+html.js .reveal{opacity:0;transform:translateY(16px)}
+html.js .reveal.in{opacity:1;transform:none}
+
+.layout{max-width:1180px;margin:0 auto;padding:0 22px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:36px}
+.toc{position:sticky;top:0;align-self:start;padding:34px 0 60px;height:100vh;overflow:auto}
+.toc-title{font-size:11px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase;margin-bottom:14px;font-weight:700}
+.toc a{display:block;color:var(--muted);text-decoration:none;font-size:13px;padding:5px 10px;border-left:2px solid var(--border);transition:.2s;line-height:1.5}
+.toc a:hover{color:var(--text)}
+.toc a.on{color:var(--accent);border-left-color:var(--accent);background:linear-gradient(90deg,rgba(155,225,93,.08),transparent)}
+main{padding:0 0 90px;min-width:0}
+@media(max-width:1020px){.layout{grid-template-columns:1fr}.toc{display:none}}
+
+.hero{padding:66px 0 46px;display:flex;gap:40px;align-items:center;flex-wrap:wrap}
+.hero-left{flex:1;min-width:300px}
+.kicker{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.18em;border:1px solid rgba(155,225,93,.35);display:inline-block;padding:4px 12px;border-radius:99px;margin-bottom:20px}
+h1{font-size:clamp(30px,4.6vw,48px);font-weight:900;line-height:1.16;letter-spacing:-.01em}
+h1 .hl{color:var(--accent)}
+.hero-sub{color:var(--muted);margin-top:14px;font-size:16.5px;max-width:560px}
+.meta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.meta-pill{font-size:12.5px;color:var(--muted);background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:7px 13px}
+.meta-pill b{color:var(--accent);font-weight:600;margin-right:6px}
+.wave{display:flex;gap:4px;align-items:flex-end;height:130px;padding-bottom:6px}
+.wave i{width:11px;border-radius:3px 3px 1px 1px;background:hsl(var(--h),78%,58%);height:24%;animation:wv 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.13s);opacity:.9}
+@keyframes wv{0%,100%{height:20%}50%{height:98%}}
+@media(max-width:760px){.wave{height:64px;order:-1;width:100%}.wave i{width:6px}}
+
+section{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:32px 34px;margin-bottom:30px}
+@media(max-width:640px){section{padding:24px 18px}}
+h2{font-size:24px;font-weight:800;display:flex;align-items:baseline;gap:14px;margin-bottom:8px;flex-wrap:wrap}
+h2 .num{font-family:var(--mono);font-size:14px;color:var(--accent);font-weight:600}
+.sec-line{width:44px;height:3px;background:var(--accent);border-radius:2px;margin:6px 0 20px}
+h3{font-size:17.5px;font-weight:700;margin:26px 0 10px}
+h3 .tag-en{font-family:var(--mono);font-size:12px;color:var(--dim);font-weight:400;margin-left:8px}
+p{color:var(--muted);margin:10px 0}
+p strong,h3 strong{color:var(--text)}
+code{font-family:var(--mono);font-size:.88em;background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:1.5px 6px;color:var(--cyan)}
+ul.pts{color:var(--muted);margin:10px 0 4px 22px}
+.formula{font-family:var(--mono);background:var(--panel2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:12px 16px;margin:14px 0;color:var(--text);font-size:14px;overflow-x:auto}
+.formula .cm{color:var(--dim)}
+.note{border-left:3px solid var(--orange);background:rgba(255,180,84,.06);border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0;color:var(--muted);font-size:14.5px}
+.note b{color:var(--orange)}
+.good{color:var(--accent);font-weight:600}.bad{color:var(--red);font-weight:600}.warn{color:var(--orange);font-weight:600}
+
+.codebox{background:var(--panel2);border:1px solid var(--border);border-radius:11px;margin:16px 0;overflow:hidden}
+.codebar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid var(--border);background:#0d1218}
+.codebar .fn{font-family:var(--mono);font-size:11.5px;color:var(--dim);letter-spacing:.06em}
+.copy{font-family:var(--mono);font-size:11px;color:var(--muted);background:transparent;border:1px solid var(--border2);border-radius:6px;padding:3px 10px;cursor:pointer;transition:.2s}
+.copy:hover{color:var(--accent);border-color:var(--accent)}
+pre{padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.72;color:#c6d3de}
+pre .c{color:#5f7a6a;font-style:italic}pre .k{color:var(--accent)}pre .s{color:#e5c07b}
+pre .n{color:#ff9e64}pre .f{color:#7cc7ff}pre .p{color:#c792ea}
+
+.bank-strip{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:18px 0 8px}
+.bank-strip .c1{height:30px;border-radius:4px;background:hsl(var(--h),70%,52%);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9.5px;color:rgba(0,0,0,.65);font-weight:700}
+.capt{font-family:var(--mono);font-size:11.5px;color:var(--dim);text-align:center;margin:6px 0}
+
+.widget{background:var(--panel2);border:1px solid var(--border);border-radius:13px;padding:20px;margin:20px 0}
+.widget-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.widget-title{font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;color:var(--accent);text-transform:uppercase;font-weight:600}
+.btn{font-family:var(--mono);font-size:12.5px;padding:7px 16px;border-radius:8px;border:1px solid var(--border2);background:#141c25;color:var(--muted);cursor:pointer;transition:.18s}
+.btn:hover{color:var(--text);border-color:var(--dim)}
+.btn.primary{background:rgba(155,225,93,.12);border-color:rgba(155,225,93,.5);color:var(--accent);font-weight:600}
+.btn.primary:hover{background:rgba(155,225,93,.22)}
+.btn.on{background:rgba(155,225,93,.16);border-color:var(--accent);color:var(--accent)}
+.btn-group{display:flex;flex-wrap:wrap;gap:8px}
+input[type=range]{accent-color:var(--accent);cursor:pointer}
+.stride-ctl{display:none;align-items:center;gap:12px;margin:6px 0 14px;flex-wrap:wrap;font-family:var(--mono);font-size:13px;color:var(--muted)}
+.stride-ctl.show{display:flex}
+.stride-ctl output{color:var(--accent);font-weight:600}
+
+.lab-stage{position:relative;border:1px solid var(--border);border-radius:11px;overflow:hidden;background:#0a0e13;margin-top:14px}
+.lab-stage canvas{display:block;width:100%;height:342px}
+.lab-info{font-family:var(--mono);font-size:12px;color:var(--dim);padding:8px 14px;border-top:1px solid var(--border);background:#0d1218;min-height:36px}
+.lab-stats{display:grid;grid-template-columns:110px 1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:640px){.lab-stats{grid-template-columns:1fr 1fr}}
+.stat{background:#0d1218;border:1px solid var(--border);border-radius:10px;padding:12px 16px}
+.stat .lb{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.stat .v{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--accent);line-height:1.25}
+.stat .v.conf{color:var(--red)}
+.effbar{height:8px;background:#1a242e;border-radius:4px;margin-top:9px;overflow:hidden}
+.effbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:4px;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.effbar i.conf{background:linear-gradient(90deg,#a83226,var(--red))}
+#labStatus{font-size:14px;font-weight:600;padding-top:2px}
+
+.word-grid{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:14px 0 10px}
+.word-grid .w{aspect-ratio:1.15;border-radius:4px;background:hsl(var(--h),68%,46%);cursor:pointer;transition:transform .12s,outline .12s;outline:2px solid transparent}
+.word-grid .w:hover{transform:scale(1.22);outline-color:#fff;z-index:2;position:relative}
+#wordInfo{font-family:var(--mono);font-size:13px;color:var(--muted);background:#0d1218;border:1px solid var(--border);border-radius:8px;padding:10px 14px;min-height:42px}
+#wordInfo b{color:var(--accent)}
+
+.tri{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.tri-bank{flex:1;min-width:190px;background:#0d1218;border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:.2s}
+.tri-bank:hover{border-color:var(--dim)}
+.tri-bank.on{border-color:var(--accent);background:rgba(155,225,93,.05)}
+.tri-bank h4{font-size:13.5px;margin-bottom:4px}
+.tri-bank p{font-size:12px;margin:0;color:var(--muted)}
+.tri-stage{display:flex;gap:5px;align-items:flex-end;height:110px;padding:10px;background:#0a0e13;border:1px solid var(--border);border-radius:10px}
+.tri-slot{flex:1;height:100%;background:#111922;border:1px solid #1d2833;border-radius:4px;display:flex;flex-direction:column-reverse;align-items:center;gap:3px;padding:5px 2px}
+.tri-dot{width:11px;height:11px;border-radius:50%;background:hsl(var(--h),80%,60%)}
+.tri-verdict{margin-top:12px;font-family:var(--mono);font-size:13.5px;padding:10px 14px;border-radius:8px;background:#0d1218;border:1px solid var(--border)}
+.rule3{display:grid;gap:8px;margin-top:14px}
+.rule3 div{font-size:13.5px;padding:8px 14px;border-radius:8px;background:#0d1218;border:1px solid var(--border);font-family:var(--mono)}
+.rule3 .r-bad{border-left:3px solid var(--red)}.rule3 .r-good{border-left:3px solid var(--accent)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.tab{font-family:var(--mono);font-size:12.5px;padding:8px 15px;border-radius:9px 9px 0 0;border:1px solid var(--border);border-bottom:none;background:#0d1218;color:var(--muted);cursor:pointer}
+.tab.on{color:var(--accent);background:var(--panel2);border-color:var(--border2)}
+.tab .bc{font-size:10.5px;padding:1px 7px;border-radius:99px;margin-left:7px;font-weight:700}
+.tab .bc.g{background:rgba(155,225,93,.15);color:var(--accent)}
+.tab .bc.r{background:rgba(255,107,82,.15);color:var(--red)}
+.pane{display:none}.pane.on{display:block}
+
+.pad-grid{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:16px 0 10px}
+.pad-cell{aspect-ratio:.9;border-radius:4px;background:#111922;border:1px solid #1d2833;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9.5px;font-weight:700;color:transparent;transition:background .25s,color .25s}
+.pad-cell.n{color:var(--text)}
+.pad-ctrl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:13px;color:var(--muted)}
+#padVerdict{font-family:var(--mono);font-size:13.5px;padding:10px 14px;border-radius:8px;background:#0d1218;border:1px solid var(--border);margin-top:12px}
+
+.pbench{display:grid;gap:12px;margin:18px 0}
+.pb-row{display:grid;grid-template-columns:190px 1fr 90px;gap:12px;align-items:center;font-size:13.5px}
+@media(max-width:640px){.pb-row{grid-template-columns:120px 1fr 70px}}
+.pb-name{font-family:var(--mono);color:var(--muted)}
+.pb-track{height:22px;background:#0d1218;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.pb-fill{height:100%;border-radius:5px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.pb-cyc{font-family:var(--mono);font-weight:700;text-align:right}
+
+.tbl-wrap{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
+th{background:#0d1218;color:var(--accent);font-weight:600;text-align:left;padding:10px 14px;border:1px solid var(--border);font-size:12.5px;letter-spacing:.04em}
+td{padding:9px 14px;border:1px solid var(--border);color:var(--muted)}
+td:first-child{color:var(--text)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.dot.g{background:var(--accent)}.dot.r{background:var(--red)}
+
+.ck-list{display:grid;gap:10px;margin:18px 0}
+.ck{display:flex;gap:13px;align-items:flex-start;background:#0d1218;border:1px solid var(--border);border-radius:10px;padding:13px 16px;cursor:pointer;transition:.2s}
+.ck:hover{border-color:var(--dim)}
+.ck input{display:none}
+.ck .box{flex:none;width:19px;height:19px;border:2px solid var(--border2);border-radius:5px;position:relative;margin-top:4px;transition:.2s}
+.ck input:checked+.box{background:rgba(155,225,93,.15);border-color:var(--accent)}
+.ck input:checked+.box::after{content:'';position:absolute;left:4px;top:0;width:5px;height:10px;border:solid var(--accent);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
+.ck input:checked~.txt{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(155,225,93,.4)}
+.ck .txt{color:var(--muted);font-size:14.5px}
+.ck-bar{height:9px;background:#1a242e;border-radius:5px;overflow:hidden;margin-top:6px}
+.ck-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:5px;transition:width .5s}
+#ckPct{font-family:var(--mono);font-size:12.5px;color:var(--accent)}
+
+.ref-list{display:grid;gap:10px}
+.ref-list div{font-size:14px;color:var(--muted);padding:10px 16px;background:#0d1218;border:1px solid var(--border);border-radius:9px}
+.ref-list b{color:var(--accent);font-family:var(--mono);font-weight:600;margin-right:8px}
+footer{text-align:center;color:var(--dim);font-size:12.5px;font-family:var(--mono);padding:30px 0 10px}
+</style>
+</head>
+<body>
+
+<div class="layout">
+<aside class="toc">
+  <div class="toc-title">Contents</div>
+  <a href="#s1">1 · Shared Memory Bank 结构</a>
+  <a href="#s2">2 · Bank Conflict 的定义</a>
+  <a href="#s3">3 · 连续 vs 跨步访问</a>
+  <a href="#s3b">LAB · Bank Conflict 实验室</a>
+  <a href="#s33">3.3 · 三个 Kernel 对比</a>
+  <a href="#s4">4 · 为什么 Padding 有效</a>
+  <a href="#s5">5 · 特例：Broadcast</a>
+  <a href="#s6">6 · NCU 实战诊断</a>
+  <a href="#s7">7 · 场景与方案速查</a>
+  <a href="#s8">8 · 学习检查清单</a>
+  <a href="#s9">9 · 参考阅读</a>
+</aside>
+
+<main>
+<header class="hero">
+  <div class="hero-left">
+    <div class="kicker">CUDA LEARNING NOTES · PUZZLE</div>
+    <h1>Shared Memory<br><span class="hl">Bank Conflict</span> 学习笔记</h1>
+    <p class="hero-sub">从 32 个 Bank 的物理结构出发，理解冲突为何产生、Padding 为何有效，并亲手"发射" 32 个线程请求观察串行化的全过程。</p>
+    <div class="meta-row">
+      <div class="meta-pill"><b>对应文件</b>src/Puzzle/bank_conflict.cu</div>
+      <div class="meta-pill"><b>前置知识</b>Puzzle 8/11 · reduce_warp_learning.md</div>
+      <div class="meta-pill"><b>面试重点</b>产生原因 · Padding 原理 · 如何判断</div>
+    </div>
+  </div>
+  <div class="wave" id="wave" aria-hidden="true"></div>
+</header>
+
+<!-- ============ 1 ============ -->
+<section id="s1" class="reveal">
+  <h2><span class="num">01</span>Shared Memory Bank 结构</h2>
+  <div class="sec-line"></div>
+  <p>每个 SM 的 Shared Memory 被物理划分为 <strong>32 个 Bank</strong>，每个 Bank 宽度为 <strong>4 Bytes（32 bits）</strong>——意味着每个 Bank 每个周期能服务一个 32-bit 访问请求：</p>
+  <div class="bank-strip" id="bankStrip"></div>
+  <div class="capt">Bank 0 — Bank 31 · 每个 Bank 宽 4B · 竖向为不同"行"的存储位置</div>
+
+  <h3>地址映射公式 <span class="tag-en">address mapping</span></h3>
+  <div class="formula">bank_id = (byte_address / 4) % 32;<br><span class="cm">// 等价于: bank_id = word_address % 32; (以 4-byte 为单位寻址)</span></div>
+
+  <h3>互动：悬停任意 word，看它落在哪个 Bank</h3>
+  <p>下面是 64 个连续的 4-byte word（word 0 ~ 63）。颜色即所属 Bank，注意 <strong>连续 32 个 word 恰好铺满 32 个 Bank，随后绕回 Bank 0</strong>：</p>
+  <div class="word-grid" id="wordGrid"></div>
+  <div id="wordInfo">将鼠标悬停（或点击）任意格子，查看公式代入过程……</div>
+
+  <h3>连续地址特性</h3>
+  <div class="codebox"><div class="codebar"><span class="fn">连续 32 个 float 的映射</span></div>
+<pre id="c1"></pre></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2" class="reveal">
+  <h2><span class="num">02</span>Bank Conflict 的定义</h2>
+  <div class="sec-line"></div>
+  <p>当<strong>同一 Warp 内的多个线程</strong>访问<strong>同一个 Bank</strong> 的<strong>不同地址</strong>时，就会发生 Bank Conflict。</p>
+  <ul class="pts">
+    <li><strong>无冲突 (1-way)：</strong>Warp 内每个线程访问不同 Bank（或同一地址）。耗时 <strong>1 cycle</strong>。</li>
+    <li><strong>n-way Conflict：</strong>Warp 内有 <code>n</code> 个线程访问同一 Bank 的不同地址。硬件将这 <code>n</code> 个请求<strong>串行化</strong>，耗时 <strong>n cycles</strong>。</li>
+  </ul>
+
+  <h3>互动：三种访问情形（以 8 线程 · 8 Bank 为例）<span class="tag-en">点击卡片切换</span></h3>
+  <div class="widget">
+    <div class="tri" id="tri"></div>
+    <div class="tri-stage" id="triStage"></div>
+    <div class="tri-verdict" id="triVerdict"></div>
+    <div class="rule3">
+      <div class="r-good"><span class="dot g"></span>不同 Bank &nbsp;→&nbsp; No Conflict（并行，快）</div>
+      <div class="r-good"><span class="dot g"></span>同 Bank + 同地址 &nbsp;→&nbsp; Broadcast 广播（并行，快）</div>
+      <div class="r-bad"><span class="dot r"></span>同 Bank + 不同地址 &nbsp;→&nbsp; Conflict 冲突（串行，慢）</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3" class="reveal">
+  <h2><span class="num">03</span>经典场景：连续访问 vs 跨步访问</h2>
+  <div class="sec-line"></div>
+  <div class="note"><b>注意：</b>下文假设 Shared Memory 为行主序存储 <code>smem[Row][Col]</code>。</div>
+
+  <h3>3.1 场景一：连续访问（No Conflict）—— 读取列</h3>
+  <div class="codebox"><div class="codebar"><span class="fn">读取一列：线程索引对应列索引</span></div>
+<pre id="c2"></pre></div>
+  <p><strong>地址分析：</strong>线程 <code>k</code> 访问 <code>smem[0][k]</code>，线性地址 = <code>(0*32 + k) * 4</code> bytes，<strong>Bank ID</strong> = <code>(0*32 + k) % 32 = k</code>。</p>
+  <p><span class="good">结论：32 个线程分别访问 Bank 0~31，每 Bank 仅被访问 1 次 —— 无冲突，1 cycle 完成。</span></p>
+
+  <h3>3.2 场景二：跨步访问（Conflict）—— 读取行</h3>
+  <div class="codebox"><div class="codebar"><span class="fn">读取同一列：线程索引对应行索引（性能杀手）</span></div>
+<pre id="c3"></pre></div>
+  <p><strong>地址分析：</strong>线程 <code>k</code> 访问 <code>smem[k][0]</code>，线性地址 = <code>(k*32 + 0) * 4 = k * 128</code> bytes，<strong>Bank ID</strong> = <code>(k*32 + 0) % 32 = 0</code>。</p>
+  <p><span class="bad">结论：32 个线程全部访问 Bank 0 的不同地址 —— 32-way Conflict，耗时 32 cycles，性能暴跌 32 倍。</span></p>
+</section>
+
+<!-- ============ LAB ============ -->
+<section id="s3b" class="reveal">
+  <h2><span class="num">LAB</span>Bank Conflict 实验室</h2>
+  <div class="sec-line"></div>
+  <p>选择一种访问模式，点击「发起访问」：<strong>32 个线程请求（按线程编号着色）同时飞向各自的 Bank</strong>。同一 Bank 内的多个请求会被硬件串行化处理——观察 cycle 计数器如何累加。</p>
+  <div class="widget">
+    <div class="widget-head">
+      <span class="widget-title">Access Pattern Selector</span>
+      <div class="btn-group">
+        <button class="btn mode" data-mode="col">列访问 smem[0][tid]</button>
+        <button class="btn mode on" data-mode="row">行访问 smem[tid][0]</button>
+        <button class="btn mode" data-mode="rowpad">行 + Padding (33)</button>
+        <button class="btn mode" data-mode="bcast">广播 smem[0]</button>
+        <button class="btn mode" data-mode="stride">自定义步长</button>
+      </div>
+    </div>
+    <div class="stride-ctl" id="strideCtl">
+      <span>addr(tid) = tid × stride</span>
+      <input type="range" id="strideRange" min="0" max="40" value="8" step="1">
+      <output id="strideOut">stride = 8</output>
+      <span style="color:var(--dim)">试试 0 / 2 / 8 / 16 / 32 / 33</span>
+    </div>
+    <div class="btn-group" style="margin-bottom:4px">
+      <button class="btn primary" id="labRun">发起访问</button>
+      <button class="btn" id="labReset">重置</button>
+    </div>
+    <div class="lab-stage">
+      <canvas id="labCanvas"></canvas>
+      <div class="lab-info" id="labInfo">将鼠标悬停在线程方块或 Bank 条上查看详细映射……</div>
+    </div>
+    <div class="lab-stats">
+      <div class="stat"><div class="lb">Cycles</div><div class="v" id="labCycles">—</div></div>
+      <div class="stat"><div class="lb">诊断</div><div id="labStatus">选择模式后发起访问</div></div>
+      <div class="stat"><div class="lb">等效吞吐 (32 请求 / cycle)</div>
+        <div class="effbar"><i id="labEff"></i></div>
+        <div style="font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:6px" id="labEffTxt">—</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3.3 ============ -->
+<section id="s33" class="reveal">
+  <h2><span class="num">3.3</span>代码实战：Bank Conflict 修正对比</h2>
+  <div class="sec-line"></div>
+  <p>以下三个 Kernel 演示了如何通过 Padding 消除跨步访问带来的冲突。点击标签切换：</p>
+  <div class="tabs" id="kTabs">
+    <button class="tab on" data-i="0">Kernel A · Baseline<span class="bc g">1 cycle</span></button>
+    <button class="tab" data-i="1">Kernel B · Conflict<span class="bc r">32 cycles</span></button>
+    <button class="tab" data-i="2">Kernel C · Padding<span class="bc g">1 cycle</span></button>
+  </div>
+  <div class="pane on" id="pane0">
+    <div class="codebox"><div class="codebar"><span class="fn">Kernel A — 列访问，无冲突</span><button class="copy">复制</button></div>
+<pre id="c4"></pre></div>
+  </div>
+  <div class="pane" id="pane1">
+    <div class="codebox"><div class="codebar"><span class="fn">Kernel B — 行访问，全冲突</span><button class="copy">复制</button></div>
+<pre id="c5"></pre></div>
+    <div class="note"><b>注意：</b>Kernel B 中每次循环迭代 <code>i</code>，所有线程都会同时访问 Bank <code>i</code>，导致严重的 32-way conflict。</div>
+  </div>
+  <div class="pane" id="pane2">
+    <div class="codebox"><div class="codebar"><span class="fn">Kernel C — Padding 修正</span><button class="copy">复制</button></div>
+<pre id="c6"></pre></div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4" class="reveal">
+  <h2><span class="num">04</span>为什么 Padding 能消除冲突？</h2>
+  <div class="sec-line"></div>
+  <p><strong>核心原理：打破 32 的整除关系。</strong></p>
+  <p>在 Kernel B（无 Padding）中：Row Stride = 32，跨行跳转地址 = <code>tid * 32</code>。由于 <code>32 % 32 = 0</code>，无论 <code>tid</code> 是多少，跨行的地址偏移量都落在 <strong>Bank 0</strong> 上。</p>
+  <p>在 Kernel C（Padding）中：Row Stride = 33（手动扩了一列），跨行跳转地址 = <code>tid * 33</code>。由于 <code>33 % 32 = 1</code>，<strong>每一行的起始地址在 Bank 环中相对上一行偏移 1 位</strong>：</p>
+  <div class="formula">第 0 行起始 Bank: 0<br>第 1 行起始 Bank: (0 + 1) % 32 = 1<br>...<br>第 tid 行起始 Bank: (tid * 1) % 32 = tid &nbsp;&nbsp;<span class="cm">// 32 线程 → 32 个不同 Bank，冲突消除！</span></div>
+
+  <h3>互动：拖动 Row Stride，观察每行起始 Bank 的分布</h3>
+  <div class="widget">
+    <div class="widget-head">
+      <span class="widget-title">Row Start Bank Distribution</span>
+      <div class="btn-group">
+        <button class="btn" data-ps="32">stride = 32（冲突）</button>
+        <button class="btn" data-ps="33">stride = 33（Padding）</button>
+      </div>
+    </div>
+    <div class="pad-ctrl">
+      <span>row stride</span>
+      <input type="range" id="padRange" min="28" max="36" value="32" step="1">
+      <output id="padOut" style="color:var(--accent);font-weight:600">stride = 32</output>
+      <span style="color:var(--dim)">每行起始元素 word 地址 = row × stride</span>
+    </div>
+    <div class="pad-grid" id="padGrid"></div>
+    <div class="capt">Bank 0 — 31 · 格内数字 = 落在该 Bank 上的行数 · 落点越集中越红</div>
+    <div id="padVerdict"></div>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5" class="reveal">
+  <h2><span class="num">05</span>特例：Broadcast（广播）</h2>
+  <div class="sec-line"></div>
+  <p><strong>Broadcast 并不是 Conflict。</strong>如果一个 Warp 中的所有 32 个线程读取<strong>同一个 Bank 的同一个地址</strong>，这被称为广播。硬件支持这种操作，通常只需要 <strong>1 cycle</strong>（或极低开销）。</p>
+  <div class="codebox"><div class="codebar"><span class="fn">所有线程都读 smem[0]</span><button class="copy">复制</button></div>
+<pre id="c7"></pre></div>
+  <p>可以在上方「实验室」中选择 <code>广播 smem[0]</code> 模式，或将自定义步长拖到 <code>0</code>，直观看到：请求全部挤进 Bank 0，却依然 1 cycle 完成。</p>
+  <div class="rule3">
+    <div class="r-bad"><span class="dot r"></span>同 Bank + 不同地址 &nbsp;→&nbsp; Conflict（串行，慢）</div>
+    <div class="r-good"><span class="dot g"></span>同 Bank + 同地址 &nbsp;→&nbsp; Broadcast（并行，快）</div>
+    <div class="r-good"><span class="dot g"></span>不同 Bank &nbsp;→&nbsp; No Conflict（并行，快）</div>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6" class="reveal">
+  <h2><span class="num">06</span>实战诊断：使用 NCU 测量</h2>
+  <div class="sec-line"></div>
+  <p>使用 NVIDIA Nsight Compute (NCU) 的 <code>l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld_sum</code> 指标可直接观测 Shared Memory 的 Bank Conflict 次数：</p>
+  <div class="codebox"><div class="codebar"><span class="fn">terminal</span><button class="copy">复制</button></div>
+<pre id="c8"></pre></div>
+
+  <h3>理论执行周期对比（相对最长 32 cycles）</h3>
+  <div class="pbench" id="pbench"></div>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Kernel</th><th>访问模式</th><th>Bank Conflicts 次数（近似）</th><th>性能</th></tr>
+    <tr><td>smem_read_no_conflict</td><td>列访问 (Stride 1)</td><td>~0</td><td class="good">最快</td></tr>
+    <tr><td>smem_read_conflict</td><td>行访问 (Stride 32)</td><td>~32 × 32 × N（巨大）</td><td class="bad">最慢</td></tr>
+    <tr><td>smem_read_padding</td><td>行访问 (Stride 33)</td><td>~0</td><td class="good">快（略浪费空间）</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7" class="reveal">
+  <h2><span class="num">07</span>常见冲突场景与解决方案速查</h2>
+  <div class="sec-line"></div>
+  <div class="tbl-wrap"><table>
+    <tr><th>场景</th><th>访问模式示例</th><th>是否 Conflict</th><th>解决方案</th></tr>
+    <tr><td>向量 / 数组加载</td><td><code>smem[0][tid]</code></td><td><span class="dot g"></span>No</td><td>无需处理</td></tr>
+    <tr><td>矩阵转置（写）</td><td><code>smem[y][x] = val</code></td><td><span class="dot g"></span>No</td><td>无需处理（连续写入）</td></tr>
+    <tr><td>矩阵转置（读）</td><td><code>val = smem[x][y]</code></td><td><span class="dot r"></span><b class="bad">Yes</b></td><td>Padding 或 Bank Swizzling</td></tr>
+    <tr><td>多维数组 Reduce</td><td><code>smem[tid][i]</code>（行累加）</td><td><span class="dot r"></span><b class="bad">Yes</b></td><td>改为列累加 <code>smem[i][tid]</code> 或 Padding</td></tr>
+  </table></div>
+
+  <h3>Padding 策略总结</h3>
+  <p>如果需要以 <code>32</code>（或 32 的倍数）为步长跨越行（例如矩阵转置中的读取），<strong>必须进行 Padding</strong>：</p>
+  <div class="codebox"><div class="codebar"><span class="fn">通用 Padding 模板 — 列数多开 1</span><button class="copy">复制</button></div>
+<pre id="c9"></pre></div>
+  <div class="tbl-wrap"><table>
+    <tr><th>数据类型</th><th>Bank 宽度</th><th>冲突步长</th><th>Padding 建议</th></tr>
+    <tr><td>float / int (4B)</td><td>32</td><td>32, 64, 96…</td><td><code>COLS + 1</code></td></tr>
+    <tr><td>double / long long (8B)</td><td>32（每次访问 2 个 bank 或对齐）</td><td>16, 32…</td><td><code>COLS + 1</code>（逻辑列数 +1）</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8" class="reveal">
+  <h2><span class="num">08</span>学习检查清单</h2>
+  <div class="sec-line"></div>
+  <p>点击勾选，进度自动保存在本地（<span id="ckPct">0 / 6</span>）：</p>
+  <div class="ck-bar"><i id="ckFill"></i></div>
+  <div class="ck-list" id="ckList" style="margin-top:16px"></div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9" class="reveal">
+  <h2><span class="num">09</span>参考阅读</h2>
+  <div class="sec-line"></div>
+  <div class="ref-list">
+    <div><b>[1]</b><code>src/Puzzle/bank_conflict.cu</code> — 亲自运行感受性能差异。</div>
+    <div><b>[2]</b>LeetCUDA <code>layer_norm.cu</code> — 观察 <code>__shared__ float shared[NUM_WARPS]</code> 的使用，为何不需要 Padding（因为访问模式通常是连续的）。</div>
+    <div><b>[3]</b>CUDA C++ Best Practices Guide — "Shared Memory" 章节。</div>
+  </div>
+  <footer>BANK CONFLICT · INTERACTIVE NOTES · 32 BANKS × 4B</footer>
+</section>
+</main>
+</div>
+
+<script>
+'use strict';
+/* 渐进增强开关：JS 正常运行时才启用淡入动画与互动组件 */
+document.documentElement.classList.add('js');
+
+/* 故障隔离：单个模块出错不影响其余内容 */
+function safe(name,fn){try{fn();}catch(e){console.error('[module:'+name+']',e);}}
+
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const bankHue=b=>Math.round((b%32)*(360/32));
+const thCol=t=>'hsl('+bankHue(t)+',80%,60%)';
+function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+
+/* ============ 代码高亮 ============ */
+safe('highlight',()=>{
+  const SRC={
+c1:'float data[32];\n// data[0]  -> word_addr 0  -> Bank 0\n// data[1]  -> word_addr 1  -> Bank 1\n// ...\n// data[31] -> word_addr 31 -> Bank 31\n// data[32] -> word_addr 32 -> Bank 0 (循环)',
+c2:'__shared__ float smem[32][32];\nint tid = threadIdx.x;\nfloat val = smem[0][tid];  // 线程 0 读 [0][0], 线程 1 读 [0][1] ...',
+c3:'__shared__ float smem[32][32];\nint tid = threadIdx.x;\nfloat val = smem[tid][0];  // 线程 0 读 [0][0], 线程 1 读 [1][0] ...',
+c4:'__global__ void smem_read_no_conflict(float *output) {\n    __shared__ float smem[32][32];\n    int tid = threadIdx.x;\n    // 写入：列访问，无冲突\n    for (int i = 0; i < 32; i++) smem[i][tid] = tid * 32 + i;\n    __syncthreads();\n\n    float sum = 0.0f;\n    // 读取：列访问，无冲突\n    // smem[i][tid] -> Bank = (i*32 + tid) % 32 = tid (各线程不同)\n    for (int i = 0; i < 32; i++) sum += smem[i][tid];\n    output[tid] = sum;\n}',
+c5:'__global__ void smem_read_conflict(float *output) {\n    __shared__ float smem[32][32];\n    int tid = threadIdx.x;\n    // 写入：行访问，这里写入有冲突，但我们主要关注读取\n    for (int i = 0; i < 32; i++) smem[tid][i] = tid * 32 + i;\n    __syncthreads();\n\n    float sum = 0.0f;\n    // 读取：行访问，严重冲突！\n    // smem[tid][i] -> Bank = (tid*32 + i) % 32 = i (所有线程访问同一列)\n    for (int i = 0; i < 32; i++) sum += smem[tid][i];\n    output[tid] = sum;\n}',
+c6:'__global__ void smem_read_padding(float *output) {\n    // 关键：列数从 32 变为 33\n    __shared__ float smem[32][33];\n    int tid = threadIdx.x;\n\n    // 写入：行 stride 变成了 33 (奇数)\n    for (int i = 0; i < 32; i++) smem[tid][i] = tid * 33 + i;\n    __syncthreads();\n\n    float sum = 0.0f;\n    // 读取：行访问，但因为 stride 是奇数，Bank 被错开\n    // smem[tid][i] -> Bank = (tid*33 + i) % 32 = (tid + i) % 32\n    // 对于固定的 i，当 tid 从 0 变到 31，Bank 也会从 0 遍历到 31\n    for (int i = 0; i < 32; i++) sum += smem[tid][i];\n    output[tid] = sum;\n}',
+c7:'__shared__ float smem[32];\nfloat val = smem[0]; // 所有线程都读 smem[0]',
+c8:'# 编译 (SM80/A100)\nnvcc -arch=sm_80 -O2 -o bank_conflict bank_conflict.cu\n\n# 运行 NCU 采集 Shared Memory Bank Conflicts 指标\nncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld_sum \\\n    ./bank_conflict',
+c9:'// 定义 Shared Memory 时，列数多开 1\nconstexpr int TILE_DIM = 32;\n__shared__ float smem[TILE_DIM][TILE_DIM + 1]; // +1 是关键'
+  };
+  function hl(src){
+    const re=/(\/\/[^\n]*)|(#\w+)|("(?:[^"\\\n]|\\.)*")|(__global__|__shared__|__device__|__host__|__syncthreads|__restrict__|constexpr|while|for|if|else|return|sizeof|void|int|float|double|long|unsigned|const|break|continue)|(\b\d[\d.]*f?\b)|([A-Za-z_]\w*)(?=\s*\()/g;
+    let out='',last=0,m;
+    while((m=re.exec(src))){
+      out+=esc(src.slice(last,m.index));const s=esc(m[0]);
+      if(m[1])out+='<span class="c">'+s+'</span>';
+      else if(m[2])out+='<span class="p">'+s+'</span>';
+      else if(m[3])out+='<span class="s">'+s+'</span>';
+      else if(m[4])out+='<span class="k">'+s+'</span>';
+      else if(m[5])out+='<span class="n">'+s+'</span>';
+      else out+='<span class="f">'+s+'</span>';
+      last=m.index+m[0].length;
+    }
+    return out+esc(src.slice(last));
+  }
+  for(const id in SRC){const el=document.getElementById(id);if(el)el.innerHTML=hl(SRC[id]);}
+  $$('.copy').forEach(b=>b.addEventListener('click',()=>{
+    const pre=b.closest('.codebox').querySelector('pre');
+    if(navigator.clipboard)navigator.clipboard.writeText(pre.textContent).then(()=>{b.textContent='已复制 ✓';setTimeout(()=>b.textContent='复制',1400);});
+  }));
+});
+
+/* ============ Hero 波形 + Bank 条 ============ */
+safe('hero',()=>{
+  let h='';for(let i=0;i<32;i++)h+='<i style="--h:'+bankHue(i)+';--i:'+i+'"></i>';
+  $('#wave').innerHTML=h;
+  let s='';for(let b=0;b<32;b++)s+='<div class="c1" style="--h:'+bankHue(b)+'"><span>'+b+'</span></div>';
+  $('#bankStrip').innerHTML=s;
+});
+
+/* ============ word 网格 ============ */
+safe('wordgrid',()=>{
+  const g=$('#wordGrid'),info=$('#wordInfo');let h='';
+  for(let w=0;w<64;w++)h+='<div class="w" data-w="'+w+'" style="--h:'+bankHue(w%32)+'"></div>';
+  g.innerHTML=h;
+  function show(w){
+    info.innerHTML='word_addr = <b>'+w+'</b> &nbsp;·&nbsp; byte_addr = '+w+' × 4 = <b>'+(w*4)+'</b> &nbsp;·&nbsp; bank_id = ('+w+') % 32 = <b>'+(w%32)+'</b>'+(w>=32?' <span style="color:var(--orange)">← 绕回</span>':'');
+  }
+  g.addEventListener('mouseover',e=>{const t=e.target.closest('.w');if(t)show(+t.dataset.w);});
+  g.addEventListener('click',e=>{const t=e.target.closest('.w');if(t)show(+t.dataset.w);});
+});
+
+/* ============ 三态对比 ============ */
+safe('tri',()=>{
+  const scenes=[
+    {name:'不同 Bank',desc:'每个线程落在不同 Bank',verdict:'<span class="good">No Conflict — 所有请求并行服务，1 cycle 完成</span>',pt:t=>({b:t%8,addr:t})},
+    {name:'同 Bank · 同地址',desc:'全部读 Bank 3 的同一地址',verdict:'<span class="good">Broadcast — 硬件合并为一次读取，1 cycle 完成（不是冲突！）</span>',pt:()=>({b:3,addr:7})},
+    {name:'同 Bank · 不同地址',desc:'全部落在 Bank 3，地址各异',verdict:'<span class="bad">8-way Conflict — 硬件被迫串行化，8 cycles 完成（真实 Warp 为 32-way）</span>',pt:t=>({b:3,addr:t*8})}
+  ];
+  const tri=$('#tri'),stage=$('#triStage'),vd=$('#triVerdict');let cur=0;
+  tri.innerHTML=scenes.map((s,i)=>'<div class="tri-bank'+(i===0?' on':'')+'" data-i="'+i+'"><h4>'+s.name+'</h4><p>'+s.desc+'</p></div>').join('');
+  tri.addEventListener('click',e=>{const c=e.target.closest('.tri-bank');if(c)sel(+c.dataset.i);});
+  function sel(i){cur=i;
+    $$('.tri-bank').forEach((el,j)=>el.classList.toggle('on',j===i));
+    vd.innerHTML=scenes[i].verdict;render();}
+  function render(){
+    const sc=scenes[cur],slots=[];
+    for(let b=0;b<8;b++)slots.push([]);
+    for(let t=0;t<8;t++)slots[sc.pt(t).b].push(t);
+    stage.innerHTML=slots.map((ts,b)=>'<div class="tri-slot"'+(ts.length?' style="border-color:hsl('+bankHue(b)+',60%,40%)"':'')+'>'+
+      ts.map(t=>'<div class="tri-dot" style="--h:'+bankHue(t)+'" title="T'+t+' → Bank '+b+'"></div>').join('')+'</div>').join('');}
+  sel(0);
+});
+
+/* ============ Kernel Tabs ============ */
+safe('tabs',()=>{
+  $('#kTabs').addEventListener('click',e=>{
+    const t=e.target.closest('.tab');if(!t)return;
+    $$('#kTabs .tab').forEach(x=>x.classList.toggle('on',x===t));
+    for(let i=0;i<3;i++){const p=document.getElementById('pane'+i);if(p)p.classList.toggle('on',i===+t.dataset.i);}
+  });
+});
+
+/* ============ Padding 分布 ============ */
+safe('pad',()=>{
+  const grid=$('#padGrid'),out=$('#padOut'),vd=$('#padVerdict'),rg=$('#padRange');
+  let h='';for(let b=0;b<32;b++)h+='<div class="pad-cell" data-b="'+b+'"></div>';
+  grid.innerHTML=h;const cells=$$('.pad-cell');
+  function render(s){
+    out.textContent='stride = '+s;rg.value=s;
+    const cnt=[];for(let b=0;b<32;b++)cnt.push(0);
+    for(let r=0;r<32;r++)cnt[(r*s)%32]++;
+    const max=Math.max.apply(null,cnt);
+    cells.forEach(c=>{
+      const n=cnt[+c.dataset.b];c.textContent=n>0?n:'';c.classList.toggle('n',n>0);
+      if(n===0)c.style.background='#111922';
+      else if(n===1)c.style.background='rgba(155,225,93,.55)';
+      else c.style.background='rgba(255,107,82,'+(.25+.75*n/max)+')';
+    });
+    vd.innerHTML = max===1
+      ? '<span class="good">stride='+s+' → 32 行起始地址均匀散落在 32 个 Bank（每 Bank 恰好 1 行）→ 无冲突，Padding 策略生效。</span>'
+      : max===32
+      ? '<span class="bad">stride='+s+' → 全部 32 行的起始地址都堆在 1 个 Bank 上 → 若跨行读取即 32-way Conflict！</span>'
+      : '<span class="warn">stride='+s+' → 最集中的 Bank 落了 '+max+' 行 → 存在 '+max+'-way 冲突。只有 stride 与 32 互质才能完全散开。</span>';
+  }
+  rg.addEventListener('input',()=>render(+rg.value));
+  $$('[data-ps]').forEach(b=>b.addEventListener('click',()=>render(+b.dataset.ps)));
+  render(32);
+});
+
+/* ============ 性能条形图 ============ */
+safe('pbench',()=>{
+  const data=[{n:'no_conflict',c:1,col:'var(--accent)'},{n:'conflict',c:32,col:'var(--red)'},{n:'padding',c:1,col:'var(--cyan)'}];
+  $('#pbench').innerHTML=data.map(d=>
+    '<div class="pb-row"><span class="pb-name">smem_read_'+d.n+'</span>'+
+    '<div class="pb-track"><div class="pb-fill" data-w="'+Math.max(100*d.c/32,2.5)+'" style="width:0;background:'+d.col+'"></div></div>'+
+    '<span class="pb-cyc" style="color:'+d.col+'">'+d.c+' cycle'+(d.c>1?'s':'')+'</span></div>').join('');
+  const t=$('#pbench');
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){
+      $$('#pbench .pb-fill').forEach(f=>f.style.width=f.dataset.w+'%');io.disconnect();}},{threshold:.4});
+    io.observe(t);
+  }else $$('#pbench .pb-fill').forEach(f=>f.style.width=f.dataset.w+'%');
+});
+
+/* ============ 检查清单 ============ */
+safe('ck',()=>{
+  const items=['能画出 32 Banks 的物理结构图','能默写 bank_id = (word_addr) % 32 公式',
+    '能解释为什么 smem[tid][0] 会导致 Conflict，而 smem[0][tid] 不会',
+    '理解 Padding 是通过改变 Row Stride 为奇数来错开 Bank 的',
+    '知道 Broadcast 和 Conflict 的本质区别','能使用 NCU 指标验证 Kernel 是否存在 Bank Conflict'];
+  const KEY='bc-checklist-v1';let saved=[];
+  try{saved=JSON.parse(localStorage.getItem(KEY))||[];}catch(e){}
+  $('#ckList').innerHTML=items.map((t,i)=>
+    '<label class="ck"><input type="checkbox" data-i="'+i+'"'+(saved[i]?' checked':'')+'><span class="box"></span><span class="txt">'+t+'</span></label>').join('');
+  function upd(){
+    const cks=$$('#ckList input');let n=0;
+    cks.forEach(c=>{if(c.checked)n++;saved[c.dataset.i]=c.checked;});
+    $('#ckPct').textContent=n+' / '+items.length;
+    $('#ckFill').style.width=(n/items.length*100)+'%';
+    try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}
+  }
+  $('#ckList').addEventListener('change',upd);upd();
+});
+
+/* ============ TOC 高亮 + Reveal ============ */
+safe('scrollfx',()=>{
+  if(!('IntersectionObserver' in window)){
+    $$('.reveal').forEach(s=>s.classList.add('in'));return;
+  }
+  const links=[...$$('.toc a')];
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));});
+  },{rootMargin:'-15% 0px -70% 0px'});
+  $$('main section').forEach(s=>io.observe(s));
+  const io2=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target);}}),{threshold:.05});
+  $$('.reveal').forEach(s=>io2.observe(s));
+});
+
+/* ============ Bank Conflict 实验室（状态机重写版） ============ */
+safe('lab',()=>{
+  const cv=$('#labCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d');
+  const info=$('#labInfo'),elCyc=$('#labCycles'),elStat=$('#labStatus'),
+        elEff=$('#labEff'),elEffT=$('#labEffTxt'),range=$('#strideRange'),
+        out=$('#strideOut'),strideCtl=$('#strideCtl');
+  let W=340,dpr=1,mode='row',stride=8,rafId=null;
+  const lab={token:0,state:'idle',map:[],banks:[],parts:[],cycle:0,maxDepth:1,
+             servicing:new Set(),hoverT:-1,hoverB:-1,flyT0:0};
+  const G={m:6,gap:3,threadY:30,TH:26,linkTop:64,bankLabel:150,bankTop:166,bankH:150};
+  const bw=()=>Math.max(3,(W-G.m*2-G.gap*31)/32);
+  const bx=b=>G.m+b*(bw()+G.gap);
+  const labStep=()=>bw()>=15?4:(bw()>=10?8:16);
+
+  function addr(t){
+    if(mode==='col')return t;
+    if(mode==='row')return t*32;
+    if(mode==='rowpad')return t*33;
+    if(mode==='bcast')return 0;
+    return t*stride;}
+  function computeMap(){
+    lab.map=[];for(let t=0;t<32;t++){const w=addr(t);lab.map.push({t:t,word:w,bank:w%32,bcg:false});}}
+  function buildQueues(){
+    lab.banks=[];for(let b=0;b<32;b++)lab.banks.push([]);
+    // 广播检测：同 bank 且同 word（合并为一次读取）
+    const groups={};
+    lab.map.forEach(m=>{(groups[m.bank]=groups[m.bank]||[]).push(m);});
+    let isBc=false,confDepth=1;
+    for(const b in groups){const g=groups[b];
+      if(g.length>1){
+        if(g.every(x=>x.word===g[0].word)){g.forEach(x=>x.bcg=true);isBc=true;}
+        else confDepth=Math.max(confDepth,g.length);
+      }}
+    lab.maxDepth=Math.max(1,confDepth,isBc?1:0);
+    lab.parts=lab.map.map(m=>({tid:m.t,x0:bx(m.t)+bw()/2,y0:G.threadY+G.TH,
+      x1:bx(m.bank)+bw()/2,y1:G.bankTop,delay:Math.random()*110,done:false,cur:0}));
+    lab.cycle=0;lab.servicing.clear();
+    elCyc.textContent='0';elCyc.classList.toggle('conf',confDepth>1);
+    const allBc=isBc&&lab.map.every(m=>m.bcg);
+    if(allBc)elStat.innerHTML='<span class="good">Broadcast — 同 Bank 同地址合并为一次读取，1 cycle</span>';
+    else if(confDepth<=1)elStat.innerHTML='<span class="good">无冲突 — 32 请求并行服务</span>';
+    else elStat.innerHTML='<span class="bad">'+confDepth+'-way Conflict — 同 Bank 请求被串行化</span>';
+    elEff.classList.toggle('conf',confDepth>1);
+    elEff.style.width=(32/(lab.maxDepth*32)*100)+'%';
+    elEffT.textContent=(32/(lab.maxDepth*32)*100).toFixed(1)+'% · '+(lab.maxDepth>1?lab.maxDepth+' cycles':'1 cycle');
+  }
+
+  function serveNext(){
+    const tk=lab.token;if(lab.state!=='serve')return;
+    lab.cycle++;elCyc.textContent=lab.cycle;
+    lab.servicing.clear();
+    lab.banks.forEach((q,b)=>{if(q.length)lab.servicing.add(b);});
+    setTimeout(()=>{
+      if(tk!==lab.token)return;
+      lab.servicing.forEach(b=>{const q=lab.banks[b];
+        if(q.length){if(q[0].bcg)q.length=0;else q.shift();}});
+      lab.servicing.clear();
+      if(lab.banks.some(q=>q.length))serveNext();
+      else{lab.state='done';draw();}
+    },420);
+  }
+
+  function tick(ts){
+    if(lab.state==='fly'){
+      let all=true;
+      lab.parts.forEach(p=>{
+        if(p.done)return;
+        const t=Math.min(1,Math.max(0,(ts-lab.flyT0-p.delay)/700));
+        if(t>=1){p.done=true;p.cur=1;const m=lab.map[p.tid];lab.banks[m.bank].push(m);}
+        else{all=false;p.cur=t;}
+      });
+      draw(ts);
+      if(all){lab.state='serve';serveNext();}
+    }else draw(ts);
+    if(lab.state==='fly'||lab.state==='serve')rafId=requestAnimationFrame(tick);
+  }
+
+  function draw(ts){
+    ctx.clearRect(0,0,W,342);
+    const w=bw(),st=labStep();
+    ctx.font='9.5px JetBrains Mono,monospace';ctx.textAlign='center';
+    /* 线程行 */
+    for(let t=0;t<32;t++){
+      const x=bx(t),hov=t===lab.hoverT;
+      ctx.fillStyle=thCol(t);rr(ctx,x,G.threadY,w,G.TH,3);ctx.fill();
+      if(hov){ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.stroke();}
+      if(t%st===0){ctx.fillStyle='#8b98a5';ctx.fillText('T'+t,x+w/2,G.threadY-7);}
+    }
+    /* 连线 */
+    if(lab.map.length){
+      const a=lab.state==='fly'?0.35:(lab.state==='done'?0.10:0.20);
+      lab.map.forEach(m=>{
+        ctx.strokeStyle='hsla('+bankHue(m.bank)+',80%,60%,'+a+')';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(bx(m.t)+w/2,G.linkTop);
+        ctx.quadraticCurveTo((bx(m.t)+bx(m.bank))/2+w/2,(G.linkTop+G.bankTop)/2,bx(m.bank)+w/2,G.bankTop);
+        ctx.stroke();});
+    }
+    /* 飞行粒子 */
+    if(lab.state==='fly'){
+      lab.parts.forEach(p=>{
+        if(p.done)return;
+        const t=p.cur<.5?4*p.cur*p.cur*p.cur:1-Math.pow(-2*p.cur+2,3)/2;
+        const mx=(p.x0+p.x1)/2,my=Math.min(p.y0,p.y1)-46;
+        const x=(1-t)*(1-t)*p.x0+2*(1-t)*t*mx+t*t*p.x1,
+              y=(1-t)*(1-t)*p.y0+2*(1-t)*t*my+t*t*p.y1;
+        ctx.fillStyle='hsla('+bankHue(p.tid)+',80%,60%,.28)';
+        ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();
+        ctx.fillStyle=thCol(p.tid);
+        ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fill();});
+    }
+    /* Bank 条 */
+    const bh=Math.max(4,Math.min(13,(G.bankH-4)/Math.max(lab.maxDepth,1)));
+    for(let b=0;b<32;b++){
+      const x=bx(b),hov=b===lab.hoverB;
+      ctx.fillStyle='#10161d';rr(ctx,x,G.bankTop,w,G.bankH,3);ctx.fill();
+      ctx.strokeStyle=hov?'#cfd8e0':(lab.servicing.has(b)?'#ffffff':'#232c36');
+      ctx.lineWidth=(hov||lab.servicing.has(b))?1.5:1;ctx.stroke();
+      if(b%st===0){ctx.fillStyle='#77848f';ctx.fillText('B'+b,x+w/2,G.bankLabel);}
+      const q=lab.banks[b]||[];
+      for(let i=0;i<q.length;i++){
+        const y=G.bankTop+G.bankH-(i+1)*(bh+1.5);
+        const svc=lab.servicing.has(b)&&(q[i].bcg||i===0);
+        ctx.fillStyle=svc?'#ffffff':thCol(q[i].t);
+        rr(ctx,x+1.5,y+1,Math.max(2,w-3),bh,2);ctx.fill();
+      }
+    }
+  }
+
+  function runLab(){
+    lab.token++;lab.state='fly';lab.flyT0=performance.now();
+    computeMap();buildQueues();
+    info.textContent='32 个线程同时发起请求……';
+    if(rafId)cancelAnimationFrame(rafId);
+    rafId=requestAnimationFrame(tick);
+  }
+  function resetLab(){
+    lab.token++;if(rafId)cancelAnimationFrame(rafId);rafId=null;
+    lab.state='idle';lab.map=[];lab.parts=[];lab.cycle=0;lab.maxDepth=1;lab.servicing.clear();
+    lab.banks=[];for(let b=0;b<32;b++)lab.banks.push([]);
+    elCyclesReset();
+    draw();
+  }
+  function elCyclesReset(){
+    elCyc.textContent='—';elCyc.classList.remove('conf');
+    elStat.innerHTML='选择模式后发起访问';elStat.style.color='var(--muted)';
+    elEff.style.width='0';elEffT.textContent='—';
+  }
+
+  function resize(){
+    dpr=window.devicePixelRatio||1;W=cv.clientWidth||340;
+    cv.width=W*dpr;cv.height=342*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    draw();
+  }
+  window.addEventListener('resize',resize);
+
+  cv.addEventListener('mousemove',e=>{
+    const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    let hT=-1,hB=-1;
+    if(y>=G.threadY&&y<=G.threadY+G.TH)for(let t=0;t<32;t++)if(x>=bx(t)&&x<bx(t)+bw()){hT=t;break;}
+    if(y>=G.bankTop&&y<=G.bankTop+G.bankH)for(let b=0;b<32;b++)if(x>=bx(b)&&x<bx(b)+bw()){hB=b;break;}
+    if(hT!==lab.hoverT||hB!==lab.hoverB){lab.hoverT=hT;lab.hoverB=hB;
+      if(lab.state!=='serve'&&lab.state!=='fly')draw();}
+    if(hT>=0){
+      if(lab.map.length){const m=lab.map[hT];
+        info.innerHTML='<span style="color:'+thCol(hT)+'">T'+hT+'</span> → word '+m.word+' (byte '+(m.word*4)+') → <b style="color:'+thCol(m.bank)+'">Bank '+m.bank+'</b>';}
+      else info.textContent='T'+hT+' · 等待发起访问';
+    }else if(hB>=0){
+      const q=lab.banks[hB]||[];
+      info.textContent=q.length===0?'Bank '+hB+' · 当前无请求'
+        :q.length===1?'Bank '+hB+' · 1 个请求（T'+q[0].t+'）· 单周期并行服务'
+        :'Bank '+hB+' · '+q.length+' 个请求'+(q[0].bcg?'（同地址 → Broadcast）':'（不同地址 → 串行化！）');
+    }else info.textContent='将鼠标悬停在线程方块或 Bank 条上查看详细映射……';
+  });
+  cv.addEventListener('mouseleave',()=>{lab.hoverT=-1;lab.hoverB=-1;});
+
+  $$('.mode').forEach(b=>b.addEventListener('click',()=>{
+    $$('.mode').forEach(x=>x.classList.toggle('on',x===b));
+    mode=b.dataset.mode;
+    strideCtl.classList.toggle('show',mode==='stride');
+    runLab();
+  }));
+  let deb=null;
+  range.addEventListener('input',()=>{
+    stride=+range.value;out.textContent='stride = '+stride;
+    if(mode!=='stride')return;
+    clearTimeout(deb);deb=setTimeout(runLab,320);
+  });
+  $('#labRun').addEventListener('click',runLab);
+  $('#labReset').addEventListener('click',resetLab);
+
+  resize();
+  /* 首次滚入视口自动演示一次 */
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>{
+      if(es[0].isIntersecting){io.disconnect();setTimeout(runLab,500);}},{threshold:.3});
+    io.observe($('#s3b'));
+  }else runLab();
+});
+</script>
+</body>
+</html>
