@@ -1,0 +1,42 @@
+# AI Infra / Agent Kernel 面试问题索引汇总
+
+本文件按章节索引全书高频面试问题，**不重复正文答案**，方便面试前快速抽测并一键跳回对应章节核对完整参考答案与追问方向。
+
+- **Ch01（Agent 底层机制）** → [ch01_agent_fundamentals.md](../chapters/ch01_agent_fundamentals.md#12-面试问题参考答案与进一步追问)
+  - Workflow 与 Agent 的本质区别及 GPU Kernel 系统的划分边界？
+  - 完整描述 Tool Calling 从模型到本机再回到模型的数据流，LLM 真的在运行代码吗？
+  - 什么是 Context Engineering？为何不做上下文管理会导致 $O(T^2)$ 崩溃？
+  - 为什么不能只靠 `max_steps` 作为唯一终止条件？
+  - 为什么科研往往优先手写 `mini-swe-agent` 式的极简 Loop 而非重型框架？
+- **Ch02（Harness 与 GPU 沙箱）** → [ch02_agent_harness_and_sandbox.md](../chapters/ch02_agent_harness_and_sandbox.md#12-面试问题参考答案与进一步追问)
+  - 为什么不能在主进程 `try/except` 捕获 CUDA 非法访存？为什么也不能用 `fork`？
+  - 预热一次性子进程池如何兼顾 100% 强隔离与高吞吐？
+  - SWE-agent 的 ACI 迁移到 GPU Kernel 调试需要哪三项核心定制？
+- **Ch03（Kernel Agent 与 Benchmark 方法论）** → [ch03_gpu_kernel_agent_design.md](../chapters/ch03_gpu_kernel_agent_design.md#12-面试问题参考答案与进一步追问)
+  - 从零设计 GPU Kernel Optimization Agent 拆成哪 7 个模块，最关键的两条边界是什么？
+  - CUDA C++、Triton、TileLang 作为 Agent 目标语言如何选型？
+- **Ch07（正确性验证与 Kernel Contract）** → [ch07_correctness_verification.md](../chapters/ch07_correctness_verification.md#12-面试问题参考答案与进一步追问)
+  - 为什么正态分布 + `torch.allclose(atol=1e-2)` 会制造“正确性幻觉”？
+  - `compute-sanitizer` 四件套各自能查什么、绝对查不到什么（三大盲区）？
+- **Ch08（Reward Hacking 与防作弊）** → [ch08_reward_hacking_and_defense.md](../chapters/ch08_reward_hacking_and_defense.md#12-面试问题参考答案与进一步追问)
+  - 复盘 Sakana AI CUDA Engineer 翻车的三大底层漏洞与防作弊架构启示？
+  - 如何在防作弊中平衡低漏放率（FPR）与低误杀率（FNR）？
+- **Ch10（性能测量与统计）** → [ch10_performance_measurement.md](../chapters/ch10_performance_measurement.md#12-面试问题参考答案与进一步追问)
+  - 为什么不能用 `time.time()` 测 GPU kernel？`do_bench` 256 MB `zero_()` 的原理与 dirty lines 副作用？
+  - 为什么跨算子汇总 speedup 必须用几何平均，而端到端看加权总耗时？
+- **Ch04（搜索与程序进化）** → [ch04_search_and_evolution.md](../chapters/ch04_search_and_evolution.md#12-面试问题参考答案与进一步追问)
+  - LLM Agent 与 TVM/Ansor 自动调优的本质区别与最优协作方式？
+  - MCTS 的 UCT 公式直接用于 GPU Kernel 优化有哪些坑（均值 vs 极值、Virtual Loss）？
+- **Ch11（多维泛化与防泄露）** → [ch11_generalization_and_ood.md](../chapters/ch11_generalization_and_ood.md#12-面试问题参考答案与进一步追问)
+  - 为什么多候选择优会出现 Winner's Curse（选择偏差），如何消除？
+  - 如何设计覆盖 Kernel 泛化、策略泛化、验证泛化的三组正交实验？
+- **Ch09-A & Ch09-B（形式化验证与 TensorLean）** → [ch09a](../chapters/ch09a_formal_verification_foundations.md#10-面试问题与思考题) / [ch09b](../chapters/ch09b_gpu_kernel_formal_verification_tensorlean.md#9-面试问题参考答案与进一步追问)
+  - SMT 求解器与 Lean 4 定理证明器的区别与互补关系？
+  - TensorLean 为什么选 PTX 层而非 CUDA 源码或 SASS 层？如何处理浮点误差？
+  - KCert 为什么能做到毫秒级检查而 TensorLean 中位 40 秒，各自牺牲了什么？
+- **Ch05（硬件反馈与 Roofline）** → [ch05_hardware_feedback_and_roofline.md](../chapters/ch05_hardware_feedback_and_roofline.md#9-面试问题与思考题)
+  - 为什么把整份 `ncu` 报告丢给 LLM 效果差于 Roofline 瓶颈决策树翻译？
+- **Ch06（RLVR 与后训练）** → [ch06_rl_rlvr_and_post_training.md](../chapters/ch06_rl_rlvr_and_post_training.md#7-面试问题参考答案与进一步追问)
+  - GRPO 相比 PPO 省了什么、在代码/Kernel 任务上有什么特有问题？为什么必须 mask 掉工具观测 token？
+- **Ch12（推理系统延伸）** → [ch12_system_level_inference_opt.md](../chapters/ch12_system_level_inference_opt.md#6-面试问题与原始参考文献)
+  - 单算子加速 40% 放进 vLLM 后为何端到端没快甚至变慢（Amdahl / CUDA Graph / Layout / KV Cache）？
