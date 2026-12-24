@@ -1,12 +1,12 @@
 # 并行计算与长程推理｜独立专题总目录
 
-**10 个专题，65 章。** 可以按问题各读一篇，也可以沿两条路线系统学习。时间包含画图、推导、少量源码阅读和章末自测，不含完整论文、完整仓库和实机实验。每个目录的 `00_README.md` 是正文入口，`PLAN.md` 保留分篇目标和预习题。
+**7 个专题，39 章。** 每个专题的 `00_README.md` 是阅读入口。两条路线可以独立学习。
 
 ## 选一个起点
 
-- 想先看清语言模型的整体结构，从[一段输入怎样变成下一词分数](./hybrid_models/01_decoder.md)开始。架构基础四章约 1 小时，接着用 2 小时 30 分钟研究记忆机制。
+- 想理解 Qwen4-35B-A3B 的混合架构，从[图像和文字如何走完 40 层](./hybrid_models/01_backbone.md)开始。
+- 学过 [Zero to SGLang 中文课程](https://github.com/datawhalechina/zero-to-sglang/blob/main/README_zh.md)，从[一张图怎样进入同一次前向](./inference_runtime/01_image_text.md)开始。已有前缀匹配经验，可以先试[第二轮换图](./inference_runtime/02_reuse.md)。
 - 想从计算依赖理解分布式程序，从[工作量与关键路径](./parallelism/01_work_span.md)开始。已经能推导全归约，可以直接读 [NCCL 第 01 章](./nccl/01_contract.md)。
-- 已读完 [Zero to SGLang 中文课程](https://github.com/datawhalechina/zero-to-sglang/tree/main/course-material/ch)，可从[重叠执行](./inference_runtime/02_overlap.md)开始。前一章仅用 10 分钟对齐消费、交付与复用。需要回查时看[课程与进阶问题的对应表](./inference_runtime/PLAN.md)。
 
 ## 路线一　值分散在不同执行者手中
 
@@ -20,42 +20,28 @@
 
 **串读同一个矩阵乘。** 从[一个点积的求和下标](./parallelism/03_tensor_layout.md)追到[环上的一行](./gpu_collectives/04_ring.md)，再看[设备协议的等待条件](./nccl/05_protocols.md)。最后把消费者的要求改成[每端只要自己的完整行](./nccl/07_completion.md)，重画提交和复用的依赖。全路线约 8 小时 45 分钟。
 
-## 路线二　值来自过去的输入
+## 路线二　图文历史如何参与下一次推理
 
-续写一份很长的图文报告时，上轮可能有一个词已经发给用户，模型却没读过它。早先的图可能换了内容，递归层的旧状态可能已经被覆盖。要解释一次续写，先查下一步真正依赖哪一份历史。
+第一轮把曲线图 A 发给模型，第二轮追加图 B，回答开始时才发现发错了图。关掉进程后再打开，怎样让替换后的 B′ 和原来的 A 共同参与推理？沿一条会话读完模型和引擎，再按需查 KV 与稀疏注意力的推导。
 
-```text
-模型架构与更新规则 ──→ 接续所需的状态 ──→ KV 与共同恢复点
-                         │                       │
-                         └→ 选哪些旧位置 → 怎样取回这些字节
-                                                 │
-图文内容与位置 ───→ 哪些历史仍有效 ─────────────┤
-执行与交接 ───────→ 哪些工作已完成 ─────────────┴→ 提交、撤销与恢复
-```
+| 进入正文 | 核心问题 | 章 |
+|---|---|---:|
+| [Qwen4-35B-A3B 混合架构](./hybrid_models/00_README.md) | 一行从视觉编码或词嵌入出发，经过 GDN、QSA、PLE、四路残差与 MoE 后留下什么？ | 3 |
+| [图文推理引擎](./inference_runtime/00_README.md) | 怎样处理图片与问题，复用前缀，按需取回历史，取消或重启后继续？ | 4 |
+| [KV Cache 的所有权、容量与安全复用](./kv_cache/00_README.md) | 匹配、可读与可接续的边界何时分离？ | 6 |
+| [稀疏注意力与 QSA](./sparse_attention/00_README.md) | 漏掉一个块怎样影响输出，怎样保持每行的因果约束？ | 5 |
 
-| 进入正文 | 核心问题 | 章 | 分钟 |
-|---|---|---:|---:|
-| [混合模型的架构与记忆](./hybrid_models/00_README.md) | Transformer、状态空间与门控增量层怎样组合，下一行会读什么？ | 10 | 210 |
-| [KV Cache 的所有权、容量与安全复用](./kv_cache/00_README.md) | 匹配、可读与可接续的边界何时分离？ | 6 | 165 |
-| [稀疏注意力与 QSA](./sparse_attention/00_README.md) | 漏掉一个块怎样影响输出，怎样保持每行的因果约束？ | 5 | 135 |
-| [HiSparse 与分层 KV 存储](./hisparse/00_README.md) | 同一份选择如何在有限空间中得到正确的字节？ | 6 | 165 |
-| [推理引擎进阶](./inference_runtime/00_README.md) | 提前提交、排队、背压和跨执行端交接会改变哪些依赖？ | 6 | 150 |
-| [多模态推理中的内容、位置与复用](./multimodal_inference/00_README.md) | 追加一张图要增加几行，换图后从哪里重算？ | 5 | 120 |
-| [有状态推理的提交、撤销与恢复](./inference_sessions/00_README.md) | 用户按下停止或明天重新打开时，哪一份历史有效？ | 6 | 165 |
+### 为什么第二轮从 107 开始前向，却从 108 开始追加
 
-共约 18 小时 30 分钟。两条路线合计约 27 小时 15 分钟。若只关心一个具体问题，可以先沿下列三条短路线读，再按需补齐前置章节。
+先读[首轮的末词](./inference_runtime/01_image_text.md)和[第二轮的三轴位置](./inference_runtime/02_reuse.md)。想理解为什么有时必须退得更远，可从 [GDN 的递推](./hybrid_models/02_gdn.md)追到[共同恢复点](./kv_cache/05_recovery.md)，复算另一个长前缀上的 33、95、159 行。
 
-### 为什么同一轮追加会出现 33、95、159 行
+### 一条查询如何读到显存之外的图像行
 
-先看[末词的消费边界](./kv_cache/01_boundaries.md)，再看[混合层的状态清单](./hybrid_models/09_state_inventory.md)和[共同恢复点](./kv_cache/05_recovery.md)。最后在[执行器对照](./inference_runtime/06_attribution.md)里检查能否把减少的行数换算成用户等待。四章 90 分钟。
+先看[第四层的两套查询](./hybrid_models/03_qsa.md)，再追[检索分数](./sparse_attention/03_indexer.md)与[未满组](./sparse_attention/04_tails.md)。[引擎第 03 章 HiSparse](./inference_runtime/03_hisparse.md) 从第 2488 块算起，分别跟踪解码换入、预填充的临时映射与回退后的重填。
 
-### 一个块经过哪些选择与搬运
+### 停止后换图，第二天还能接着问吗
 
-从[检索键和主 KV](./sparse_attention/03_indexer.md)走到[未满组](./sparse_attention/04_tails.md)，再沿[地址映射](./hisparse/02_addressing.md)分别进入[解码热区](./hisparse/03_decode.md)与[预填充去重](./hisparse/04_prefill.md)。五章 145 分钟。
-
-### 换图后又在第 17 个词取消
-
-对照[两轮位置表](./multimodal_inference/04_incremental.md)和[换图边界](./multimodal_inference/05_replacement.md)，再看[停止时的计数器](./inference_sessions/02_cancellation.md)、[回退表](./inference_sessions/03_rollback.md)和[相同前缀下的验证](./inference_sessions/06_evaluation.md)。五章 135 分钟。
+从[第二轮的换图边界](./inference_runtime/02_reuse.md)走到[内存回退与磁盘恢复](./inference_runtime/04_recovery.md)，检查哪些输入可以重建，哪些状态必须保留。
 
 ## 纸笔之外的推演
 
@@ -72,24 +58,26 @@ python3 notebook/series_checks.py
 <a id="sources"></a>
 ## 本地资料表与阅读边界
 
-正文包含推导和算例，即使没有本地模型文件也可以独立阅读。通用理论的论文、公开模型卡、框架文档与固定版源码链接放在相应章节。NCCL 源码固定在 [v2.28.3-1](https://github.com/NVIDIA/nccl/tree/v2.28.3-1/src)，调度循环对照 [mini-sglang 9a91cfa](https://github.com/sgl-project/mini-sglang/blob/9a91cfafe754aa85daee49998176275667eb58f2/python/minisgl/scheduler/scheduler.py)。
+正文包含推导和算例，即使没有本地模型文件也可以独立阅读。通用理论的论文、公开模型卡、框架文档与固定版源码链接放在相应章节。NCCL 源码固定在 [v2.28.3-1](https://github.com/NVIDIA/nccl/tree/v2.28.3-1/src)。图文专题接续 [Zero to SGLang](https://github.com/datawhalechina/zero-to-sglang/blob/main/README_zh.md) 的请求、分页、前缀与分层缓存章节。模型结构以 [Qwen 官方模型卡](https://huggingface.co/Qwen/Qwen4-35B-A3B) 和配置为依据。
 
-涉及本地项目的例子按 2026-12-24 阅读的 LongHaul 派生执行栈与模型配置整理。它们给出一种实现，层数、预算、打包格式、可用内核与失败策略都受版本影响。路径相对于下列根目录，供需要追代码时查找。
+下列路径对应 2026-12-24 阅读的本地资料。LongHaul 是使用 SGLang 派生模型栈的具体执行器。`longhaul/PROVENANCE.json` 记录上游基线 `fc0c02b2be59cd54d3c06acbe54bc00d60b983bd`，本地的跨组处理、HiSparse 和会话代码还包含项目改动。
 
 ```text
 配置    /home/hz/remote-projects/hz/.hf-cache/Qwen4-35B-A3B-NVFP4/config.json
-运行时  /home/hz/remote-projects/hz/LongHaul/longhaul
+项目    /home/hz/remote-projects/hz/LongHaul
+运行时  项目/longhaul
 模型栈  运行时/vendor/sglang/srt
 QSA     模型栈/layers/attention/qsa
 ```
 
-| 读到的问题 | 在哪里核对 | 先找什么 |
+| 想核对的步骤 | 在哪里核对 | 先找什么 |
 |---|---|---|
-| 模型层如何组装 | 配置的 `text_config` 与模型栈 `models/qwen4_exp.py`、`models/qwen3_5.py` | `ALL_DECODER_LAYER_TYPES`、`_has_ple`、`Qwen3_5GatedDeltaNet`、注意力分支 |
-| 状态池有哪些不同的形状 | 模型栈 `mem_cache/qsa_kv_pool.py`，运行时 `session_ops.py` | `QSATokenToKVPool`、待凑组环、`_capture_mem_ckpt` |
-| 查询怎样找块 | QSA 下的 `qsa_indexer.py`、`mqa.py`、`metadata.py`、`kernel.py` | `project_qk`、`update_key_state_and_compress`、`torch_qsa_mqa_prefill`、`torch_expand_qsa_block_indices` |
-| 字节怎样取回 | QSA 下的 `hisparse_tiered.py` | `store_prefill_dual`、`swap_decode`、`forward_prefill_fp4_request`、`rehydrate_gpu_hot_zone` |
-| 图文位置 | 运行时 `vl.py` | `prepare_delta`、`_compute_image_only_mrope_positions` |
-| 交付、回退与快照 | 运行时 `engine.py`、`session_ops.py`、`session_store.py` | `session_append_stream`、`handle_append`、`_restore_mem_ckpt`、`publish_staging_dir`、`_validate_restore_payload`、`session_restore` |
+| 主干与残差 | 模型栈 `models/qwen4_exp.py`、`layers/hyperconnection.py` | `_widen_streams`、`_attn_mix`、`_ffn_combine`、`GatedResidual` |
+| PLE 与 GDN | 模型栈 `configs/qwen4_exp.py`、`models/qwen4_exp.py`、`models/qwen3_5.py` 和模型栈上一级的 `kernels/ops/attention/linear/fused_gdn_gating.py` | `short_conv_state_shape`、`Qwen4ExpPLELayer`、`Qwen3_5GatedDeltaNet`、`_gdn_gating_values` |
+| 检索与尾环 | QSA 下的 `qsa_indexer.py`、`mqa.py`、`metadata.py`、`kernel.py`，模型栈 `layers/attention/qwen_sparse_attn_backend.py` | `project_qk`、`update_key_state_and_compress`、`torch_qsa_mqa_prefill`、`torch_expand_qsa_block_indices`、`straddle_rope_source` |
+| 图像展开与位置 | 运行时 `vl.py`、模型栈 `model_executor/forward_batch_info.py` | `prepare_delta`、`_compute_image_only_mrope_positions`、`_compute_mrope_positions_extend` |
+| 嵌入和切片 | 模型栈 `managers/mm_utils.py`、`managers/mm_schedule.py`、`multimodal/cache/identity.py` | `embed_mm_inputs`、`_get_chunked_embedding_by_item`、`resolve_multimodal_item_identity` |
+| 分层存储 | 模型栈 `mem_cache/qsa_kv_pool.py`、QSA 下的 `hisparse_tiered.py`、项目 `native_sources/qsa_hisparse_ops.cu` | `QSATokenToKVPool`、`store_prefill_dual`、`swap_decode`、`forward_prefill_fp4_request`、`rehydrate_gpu_hot_zone` |
+| 追加与恢复 | 运行时 `worker.py`、`engine.py`、`session_ops.py`、`session_store.py` | `session_append_stream`、`handle_append`、`_capture_mem_ckpt`、`_restore_mem_ckpt`、`publish_staging_dir`、`_validate_restore_payload`、`session_restore` |
 
-教学中的队列、交接、故障与耗时算例用来推导必要条件。实际性能、跨进程故障恢复和内容一致性须另以同一输入的运行结果验证。
+正文的行数、容量与传输量为推导或教学算例。实际性能、设备执行顺序和恢复后的回答需另做运行验证。

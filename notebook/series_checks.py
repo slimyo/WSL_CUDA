@@ -1,4 +1,4 @@
-"""用 Python 3.8+ 的标准库复算七个专题中的小模型，无需 GPU 或模型文件。"""
+"""用 Python 3.8+ 的标准库复算Qwen4 和图文推理等专题的教学算例，无需 GPU 或模型文件。"""
 
 from itertools import product
 from math import isclose, prod
@@ -58,6 +58,12 @@ def hybrid():
         for step, (left, right) in enumerate(zip(recurrence(*args), triangular(*args))):
             check(all(isclose(x, y, abs_tol=1e-10) for x, y in zip(left, right)),
                   (n, width, step, left, right))
+    # 逐个值通道核对第 02 章中的 2×2 矩阵。
+    matrix = [recurrence(row, [[1, 0]], [v], [.5], [.5])[0]
+              for row, v in zip(([4, 0], [0, 2]), (6, 4))]
+    check(matrix == [[4, 0], [2, 1]], matrix)
+    check(30 * 32 * 128 * 128 * 2 == 30 * 2**20, "递推状态")
+    check((4 - 1) * 3 * 8192 * 2 == 144 * 1024, "PLE 膨胀卷积")
     print("混合模型    两步末态为 6，36 组不同长度和键宽的递推与分块逐行相符")
 
 
@@ -102,6 +108,8 @@ def attention():
             check(complete == [tuple(range(k, k + 4)) for k in range(0, n - tail, 4)]
                   and pending == list(range(n - tail, n)), (split, n))
     check(lengths[6:9] == [7, 4, 5], lengths)
+    reads = [min(n // 4, 512) * 4 + n % 4 for n in (107, 108, 2051, 2052)]
+    check(reads == [107, 108, 2051, 2048], reads)
     print("QSA        一个完整块预算下第 7–9 行实际读取", lengths[6:9], "个位置")
 
 
@@ -145,26 +153,36 @@ def hisparse():
     check(saving == 2304, saving)
     check([gather([[0, i] for i in range(1, 5)], u) for u in (5, 3, 2)] == [5, 6, 8],
           "按行拆分")
-    print("HiSparse   两条轨迹的纯 LRU 与分区缺失次数", counts, "  合并搬运少取", saving, "字节")
+    # 以逻辑行号作为内容，先按顺序写环，再独立判断哪些块仍完整驻留。
+    n = 12003
+    ring = {p % 2048: p for p in range(256, n)}
+    intact = [b for b in range(64, n // 4)
+              if all(ring[p % 2048] == p for p in range(4*b, 4*b+4))]
+    check(intact == list(range(2489, 3000)), "最近区边界")
+    check((37 * 64 + 9954 % 64) * 288 == 691776, "物理页偏移")
+    dynamic = {2488: 5, 100: 7}
 
+    def slot(p):
+        if p < 256:
+            return p
+        if p // 4 in intact or p >= 4 * (n // 4):
+            return 256 + p % 2048
+        return 2304 + dynamic[p // 4] * 4 + p % 4
 
-def runtime():
-    # 队列、在途预留与额度共同守恒。
-    q, pending, spare = 5, 2, 1
-    for dq, dp, ds in [(0, 1, -1), (2, -2, 0), (-3, 0, 3), (0, -1, 1)]:
-        q, pending, spare = q + dq, pending + dp, spare + ds
-        check(min(q, pending, spare) >= 0 and q + pending + spare == 8, "额度错误")
-    check((q, pending, spare) == (4, 0, 4), "未归还额度")
-    tiers = [64, 128, 256, 512]
-    for service, time_limit in [([1.8, 3, 5.5, 9.8], 256), ([3.5, 6.8, 12.7, 24], 128)]:
-        allowed = [n for n, t in zip(tiers, service) if t <= 16 - 5 - 2 - 1]
-        check(max(allowed) == time_limit, "时间约束")
-        check(max(n for n in allowed if n // 16 + 5 <= 15) == 128, "页数约束")
-    print("推理引擎    页数与时间共同约束下两种历史都可安排 128 行，结束时输出额度剩 4")
+    starts = [slot(b * 4) for b in (2488, 0, 100, 2489, 2999, 3000)]
+    check(starts == [2324, 0, 2332, 2020, 2012, 2016] and slot(9954) == 2326, starts)
+    ring[12004 % 2048] = 12004
+    check(ring[9956 % 2048] != 9956, "只回退长度会误读")
+    for p in range(n - 2048, n):
+        ring[p % 2048] = p
+    check(ring[9956 % 2048] == 9956, "重填最近区")
+    check(524288 * 288 * 10 == 1440 * 2**20, "主机 KV 容量")
+    print("HiSparse   第 9954 行换入相对槽", slot(9954), "  纯 LRU 与分区缺失", counts,
+          "  合并搬运少取", saving, "字节")
 
 
 def positions(parts):
-    """整数表示文本长度，三元组表示合并后网格，返回全量三轴坐标。"""
+    """整数表示文字行数，三元组是合并后的网格，输出逐行的三轴坐标。"""
     coords = []
     base = 0
     for part in parts:
@@ -178,38 +196,108 @@ def positions(parts):
     return coords
 
 
+def spans(consumed, committed, end, limit):
+    """分多块时单独消化旧尾。"""
+    start = consumed
+    if consumed < committed and end - consumed > limit:
+        yield consumed, committed
+        start = committed
+    while start < end:
+        yield start, min(start + limit, end)
+        start += limit
+
+
+def image_slices(chunks, start, end):
+    """核对每个分块中图像的源下标和写入目标，防止重复、缺失或平移错误。"""
+    copied, sizes = [], []
+    for a, b in chunks:
+        dst = [None] * (b - a)
+        left, right = max(a, start), min(b, end)
+        if left < right:
+            dst[left-a:right-a] = range(left-start, right-start)
+        sizes.append(sum(v is not None for v in dst))
+        copied.extend((a+i, v) for i, v in enumerate(dst) if v is not None)
+    check(copied == list(zip(range(start, end), range(end-start))), (start, end, sizes))
+    return sizes
+
+
 def multimodal():
-    parts = [4, (1, 2, 3), 2, 1, (1, 2, 2), 2, 3]
-    complete = positions(parts)
-    check(complete[11:14] == [(8,) * 3, (9,) * 3, (10,) * 3], "未消费末词")
-    check(complete[19] == (14,) * 3, "纯文本续写偏移")
-    for split in range(len(parts) + 1):
-        old = positions(parts[:split])
-        delta = sum(max(s) - prod(s) for s in parts[:split] if isinstance(s, tuple))
-        new = [tuple(v + len(old) + delta for v in row) for row in positions(parts[split:])]
-        check(old + new == complete, split)
-    check(positions([100, (1, 2, 3), 1])[-1] == (103,) * 3, "长方形位置")
-    print("多模态      两图后第 19 号位置的三轴坐标", complete[19], "  各分段处全量与增量相同")
+    first = [4, (1, 8, 12), 5]
+    second = [3, (1, 8, 8), 4]
+    a = positions(first + [3])
+    c, p = len(a), len(a) - 1
+    delta = max(a[-1]) + 1 - c
+    check((c, p, delta) == (108, 107, -84), "首轮")
+    check([a[i] for i in (15, 16, 99, 100)] ==
+          [(4, 4, 15), (4, 5, 4), (4, 11, 15), (16, 16, 16)], "图 A")
+    full = positions(first + [3] + second)
+    local = positions(second)
+    shifted = [tuple(x + c + delta for x in xyz) for xyz in local]
+    check([(p + delta,) * 3] + shifted == full[p:], "增量重建含旧尾的全部位置")
+    check((full[111], full[174], full[178]) ==
+          ((27, 27, 27), (27, 34, 34), (38, 38, 38)), "图 B")
+    end = len(full)
+    delta += max(second[1]) - prod(second[1])
+    check((end + 3, end + 2, delta) == (182, 181, -140), "第二轮提交")
+    check(positions(first + [3, 6])[p:] == [(i,) * 3 for i in range(23, 30)], "纯文字追问")
+    for limit in range(1, end + 1):
+        chunks_a = list(spans(0, 0, 105, limit))
+        chunks_b = list(spans(p, c, end, limit))
+        run = [i for left, right in chunks_b for i in range(left, right)]
+        check(run == list(range(107, 179)), (limit, run))
+        sa = image_slices(chunks_a, 4, 100)
+        sb = image_slices(chunks_b, 111, 175)
+        if limit == 32:
+            check(sa == [28, 32, 32, 4] and sb == [0, 29, 32, 3], (sa, sb))
+    print("图文推理    179 种分块上限均对齐，第二轮前向", end - p,
+          "行，提交后 (C, P, δ) =", (end + 3, end + 2, delta))
 
 
-def sessions():
-    # 候选只在全部必要成员确认同一版本时开放。独立地检查计数和代次。
-    committed, consumed = 101, 100
-    prefill = committed - consumed + 64
-    check(committed - consumed + 32 == 33 and prefill + 16 == 81, "中途取消")
-    current = (committed, consumed)
-    candidate = (committed + 64 + 17, consumed + prefill + 16)
-    check(candidate == (182, 181), candidate)
-    replies = [(0, 7), (1, 7), (2, 7), (2, 7), (4, 7), (3, 6)]
-    ready = {member for member, epoch in replies if epoch == 7}
-    check(ready != set(range(5)), "误收重复或过期确认")
-    ready.add(3)
-    for cancel, expected in [(True, (101, 100)), (False, (182, 181))]:
-        visible = candidate if ready == set(range(5)) and not cancel else current
-        check(visible == expected, visible)
-    print("会话        第 17 个词后取消回到", current, "  成功提交则到", candidate)
+def recovery():
+    """用小整数表示输入内容。模拟一层的短状态、索引分组与物理页重排。"""
+    def forward(rows, state=(0, (), (), ())):
+        # 仅用标量递推和九行窗口揭示候选污染，不模拟真实投影。
+        value, window, groups, tail = state
+        for item in rows:
+            value = (value + item) / 2
+            window = (window + (item,))[-9:]
+            tail += (item,)
+            if len(tail) == 4:
+                groups += (sum(tail),)
+                tail = ()
+        return value, window, groups, tail
+
+    a = list(range(108))
+    b = [108, 109, 110] + [200] * 64 + [175, 176, 177, 178]
+    replacement = b[:3] + [300] * 64 + b[-4:]
+    first_diff = next(i for i, (x, y) in enumerate(zip(a+b, a+replacement)) if x != y)
+    check(first_diff == 111, "同尺寸换图")
+    mark = forward(a[:107])
+    candidate = forward(a[107:] + b, mark)
+    check((len(mark[2]), mark[3]) == (26, (104, 105, 106)), "旧尾")
+    check((len(candidate[2]), candidate[3]) == (44, (176, 177, 178)), "候选尾")
+    reference = forward(a + replacement)
+    suffix = a[107:] + replacement
+    check(forward(suffix, mark) == reference, "回退后换图与从头执行一致")
+    check(forward(suffix, candidate) != reference, "误用旧分支")
+    check(forward(replacement, mark) != reference, "漏读末词")
+
+    def slots(pages):
+        return [pages[i // 64] * 64 + i % 64 for i in range(107)]
+
+    old, new = slots([3, 7]), slots([8, 2])
+    src = dict(zip(old, a[:107]))
+    disk = [src[s] for s in old]
+    dst = dict(zip(new, disk))
+    compressed = {old[4*b] // 4: key for b, key in enumerate(mark[2])}
+    keys = [compressed[old[4*b] // 4] for b in range(107 // 4)]
+    restored = {new[4*b] // 4: key for b, key in enumerate(keys)}
+    check([dst[s] for s in new] == a[:107], "恢复主 KV")
+    check(tuple(restored[new[4*b] // 4] for b in range(26)) == mark[2], "恢复索引")
+    check(len(disk) * 10 * 288 == 308160, "主 KV 文件字节数")
+    print("会话恢复    换图重放与从头执行一致，页号改变后 107 行和 26 个完整组可按逻辑序取回")
 
 
 if __name__ == "__main__":
-    for case in (hybrid, cache, attention, hisparse, runtime, multimodal, sessions):
+    for case in (hybrid, cache, attention, multimodal, hisparse, recovery):
         case()

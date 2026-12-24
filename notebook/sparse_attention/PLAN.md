@@ -31,4 +31,4 @@
 
 ## 划清选块与取数的边界
 
-[检索器的两路投影](./03_indexer.md)给出项目示例。跟着[本地资料表](../SERIES.md#sources)查 `QSAIndexer.project_qk` 与跨轮分组，再回到[注意力计算](../10_flashattention_deep_dive.md)核对每行归一化。原例中每 4 行压成一块、选块预算按位置计，其他模型需重新核对具体配置。把**每行有序的逻辑选择、有效计数与掩码**交给 [HiSparse](../hisparse/00_README.md)，接下来才讨论存放地点。
+[检索器的两路投影](./03_indexer.md)给出项目示例。跟着[本地资料表](../SERIES.md#sources)查 `QSAIndexer.project_qk` 与跨轮分组，再回到[注意力计算](../10_flashattention_deep_dive.md)核对每行归一化。原例中每 4 行压成一块、选块预算按位置计，其他模型需重新核对具体配置。把**每行有序的逻辑选择、有效计数与掩码**交给 [HiSparse](../inference_runtime/03_hisparse.md)，接下来才讨论存放地点。

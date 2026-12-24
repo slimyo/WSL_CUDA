@@ -56,6 +56,6 @@ $$
 
 ## 读到哪一步再查资料
 
-- 对末词为什么差一行有疑问，查 [生成的三个输出](../inference_runtime/01_progress.md)。递归状态的来历见 [混合模型](../hybrid_models/00_README.md)。
+- 对末词为什么差一行有疑问，查 [首轮图文的三个输出](../inference_runtime/01_image_text.md)。递归状态的来历见 [混合模型](../hybrid_models/00_README.md)。
 - 自己画完两种缓存后，再对照[分页旧笔记](../12_kv_cache_management.md)、[vLLM 块管理](../source_reading/01_vllm/README.md)和 [SGLang 缓存树](../source_reading/02_sglang/README.md)。各找出匹配、持有和释放发生在哪里。
-- 对照[本地资料表](../SERIES.md#sources)查混合状态如何限制命中。若问题变成“整份历史放不下，能否只搬一部分”，接着读[稀疏注意力](../sparse_attention/00_README.md)和 [HiSparse](../hisparse/00_README.md)。
+- 对照[本地资料表](../SERIES.md#sources)查混合状态如何限制命中。若问题变成“整份历史放不下，能否只搬一部分”，接着读[稀疏注意力](../sparse_attention/00_README.md)和 [HiSparse](../inference_runtime/03_hisparse.md)。
