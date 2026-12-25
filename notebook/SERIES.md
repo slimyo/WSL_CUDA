@@ -1,9 +1,10 @@
 # 并行计算与长程推理｜独立专题总目录
 
-**7 个专题，36 章。** 每个专题的 `00_README.md` 是阅读入口。两条路线可以独立学习。
+**8 个专题，41 章。** 每个专题的 `00_README.md` 是阅读入口。三条路线可以独立学习。
 
 ## 选一个起点
 
+- 准备算子或推理框架面试，可按[推理量化的 4.5 小时计划](./quantization/00_README.md)学习，或直接看 [NVFP4](./quantization/04_deployment.md#nvfp4) 与 [draft、MTP 量化](./quantization/04_deployment.md#mtp)。
 - 想理解 Qwen4-35B-A3B 的混合架构，从[图像和文字如何走完 40 层](./hybrid_models/01_backbone.md)开始。
 - 学过 [Zero to SGLang 中文课程](https://github.com/datawhalechina/zero-to-sglang/blob/main/README_zh.md)，从[一张图怎样进入同一次前向](./inference_runtime/01_image_text.md)开始。已有前缀匹配经验，可以先试[第二轮换图](./inference_runtime/02_reuse.md)。
 - 想从计算依赖理解分布式程序，从[工作量与关键路径](./parallelism/01_work_span.md)开始。已经能推导全归约，可以直接读 [NCCL 第 01 章](./nccl/01_contract.md)。
@@ -42,6 +43,12 @@
 ### 停止后换图，第二天还能接着问吗
 
 从[第二轮的换图边界](./inference_runtime/02_reuse.md)走到[内存回退与磁盘恢复](./inference_runtime/04_recovery.md)，检查哪些输入可以重建，哪些状态必须保留。
+
+## 路线三　从四位权重到一次投机验证
+
+[推理量化专题](./quantization/00_README.md)共 5 章，含实验约 270 分钟。先从[一个专家的权重字节数](./quantization/01_formats.md)算到[点积里的尺度](./quantization/02_math.md)，再用[同一组异常值](./quantization/03_ptq.md)比较四种算法。
+
+部署时先追[FP8 KV 的在线反量化](./quantization/04_deployment.md#kv)，再核对 [Qwen4 专家的四个张量](./quantization/04_deployment.md#checkpoint)。最后从[草稿的接受概率](./quantization/04_deployment.md#accept)推到平均提交速度。用装有 PyTorch 的环境在仓库根目录运行 `python3 notebook/quantization/quant_lab.py`，对照 [CPU 实验与面试复盘](./quantization/05_lab.md)。
 
 ## 纸笔之外的推演
 
