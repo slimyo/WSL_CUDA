@@ -39,7 +39,7 @@ python3 trace_collectives.py --check
 
 | 已经推到的地方 | 接下来查哪里 |
 |---|---|
-| 明明只要两个数，为什么还得传入八个元素的输入？ | [NCCL 的计数和原地偏移](../nccl/01_contract.md) |
-| 纸上有两阶段，为什么设备代码在同一个原语里结束归约并开始转发？ | [设备端的环形循环与缓冲区协议](../nccl/05_protocols.md) |
-| 给定一组真实连接，库如何决定邻居和执行计划？ | [拓扑与路径](../nccl/03_topology.md)和[执行计划](../nccl/04_planning.md) |
-| 主机已经返回，哪条流还不能开始覆写？ | [完成、依赖与错误处理](../nccl/07_completion.md) |
+| 明明只要两个数，为什么还得传入八个元素的输入？ | [NCCL 的计数和原地偏移](../nccl/01_communicator.md#count) |
+| 纸上有两阶段，为什么设备代码在同一个原语里结束归约并开始转发？ | [设备端的环形循环与缓冲区协议](../nccl/03_protocols.md#primitive) |
+| 给定一组真实连接，库如何决定邻居和执行计划？ | [拓扑与路径](../nccl/01_communicator.md#topology)和[执行计划](../nccl/02_planning.md#cost) |
+| 主机已经返回，哪条流还不能开始覆写？ | [完成、依赖与错误处理](../nccl/04_completion.md#events) |

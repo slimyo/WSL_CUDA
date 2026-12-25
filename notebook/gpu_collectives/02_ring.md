@@ -155,13 +155,13 @@ for phase in [归约, 收集]:
 
 若加法是异步设备任务，下一轮要等它写完 $z[b_{\rm in}]$ 才能发，也得等它读完 `tmp` 才能往 `tmp` 放下一份。$p>1$ 时同轮收发块号不同，但这并没有免除**跨轮**的内存依赖。$p=1$ 时两个循环都不执行，输出就等于输入。
 
-可以少留一份原始输入吗？归约阶段 rank $r$ 接收的块依次为 $[r-2]_p,\ldots,[r-p]_p$，每个只出现一次。因此接收块在第一次参与本地归约之前仍是原始值。若保证最后一次读和写的先后关系，可以在本地执行 `z[b_in] += tmp`。若直接把接收数据写到 `z[b_in]` 再做加法，旧的本地贡献就被覆盖了。具体库的原地接口另有规定，见 [NCCL 的元素偏移示例](../nccl/01_contract.md)。
+可以少留一份原始输入吗？归约阶段 rank $r$ 接收的块依次为 $[r-2]_p,\ldots,[r-p]_p$，每个只出现一次。因此接收块在第一次参与本地归约之前仍是原始值。若保证最后一次读和写的先后关系，可以在本地执行 `z[b_in] += tmp`。若直接把接收数据写到 `z[b_in]` 再做加法，旧的本地贡献就被覆盖了。具体库的原地接口另有规定，见 [NCCL 的元素偏移示例](../nccl/01_communicator.md#count)。
 
 ### 从安全版本到 GPU 上的流水
 
 [NCCL 双边收发](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/p2p.html)可以把需要并行推进的 `ncclSend`、`ncclRecv` 放进同一组。同一对端的有序匹配仍要遵守。上面的 `post_recv` 与 `wait_all` 是分析依赖的伪代码，不能直接把每一行替换成同名的 NCCL 请求。
 
-以通常的成功入流路径为例，生产流完成输入后记录事件，通信流等待该事件。通信工作确已提交后，在通信流记录结果事件，消费流再等待它。主机返回与 GPU 已经算完之间有时间差。显式分组时还要等最外层提交成功，具体规则见[流语义](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/streams.html)和[组内完成条件](../nccl/07_completion.md)。
+以通常的成功入流路径为例，生产流完成输入后记录事件，通信流等待该事件。通信工作确已提交后，在通信流记录结果事件，消费流再等待它。主机返回与 GPU 已经算完之间有时间差。显式分组时还要等最外层提交成功，具体规则见[流语义](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/streams.html)和[组内完成条件](../nccl/04_completion.md#groups)。
 
 ```text
 生产流     写完 x ─→ ready
@@ -175,7 +175,7 @@ for phase in [归约, 收集]:
 
 真正需要串行的是同一段数据的读写。若一块分为多个独立小段，收到第一个小段就能合并和转发，后续小段可以仍在路上。使用两个暂存槽轮换时，第 $j+2$ 段写入之前，要等第 $j$ 段的最后一个读者退出。把等待放错位置会丢失流水，删错位置则可能读到别的轮次。
 
-最后一个归约步骤可以在同一段上完成「接收、合并、写本地结果、发给后继」四件事。依赖图里 ReduceScatter 和 AllGather 的分界依然存在，执行时却无需在所有块之间插入一道全局屏障。对照 [NCCL 设备端环形主体](https://github.com/NVIDIA/nccl/blob/v2.28.3-1/src/device/all_reduce.h#L42-L82)和[协议专题](../nccl/05_protocols.md)，寻找 `directRecvReduceCopyDirectSend` 正处在哪条边上。
+最后一个归约步骤可以在同一段上完成「接收、合并、写本地结果、发给后继」四件事。依赖图里 ReduceScatter 和 AllGather 的分界依然存在，执行时却无需在所有块之间插入一道全局屏障。对照 [NCCL 设备端环形主体](https://github.com/NVIDIA/nccl/blob/v2.28.3-1/src/device/all_reduce.h#L42-L82)和[协议专题](../nccl/03_protocols.md#primitive)，寻找 `directRecvReduceCopyDirectSend` 正处在哪条边上。
 
 <a id="bytes"></a>
 
