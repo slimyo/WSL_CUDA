@@ -1,6 +1,6 @@
 # 并行计算与长程推理｜独立专题总目录
 
-**7 个专题，39 章。** 每个专题的 `00_README.md` 是阅读入口。两条路线可以独立学习。
+**7 个专题，36 章。** 每个专题的 `00_README.md` 是阅读入口。两条路线可以独立学习。
 
 ## 选一个起点
 
@@ -15,10 +15,10 @@
 | 进入正文 | 核心问题 | 章 | 分钟 |
 |---|---|---:|---:|
 | [并行计算与分布式数据布局](./parallelism/00_README.md) | 一份局部张量是完整分片、重复副本还是部分贡献？ | 7 | 180 |
-| [集合通信的语义、算法与代价](./gpu_collectives/00_README.md) | 各坐标怎样不重不漏地到达目标，网络要付出多少代价？ | 7 | 165 |
+| [GPU 集合通信](./gpu_collectives/00_README.md) | 一行矩阵怎样汇合所有贡献，轮数更少的算法为什么可能更慢？ | 4 | 210 |
 | [NCCL 原理与源码](./nccl/00_README.md) | 通信环境如何建立，怎样选算法、推进一段数据并交给下游？ | 7 | 180 |
 
-**串读同一个矩阵乘。** 从[一个点积的求和下标](./parallelism/03_tensor_layout.md)追到[环上的一行](./gpu_collectives/04_ring.md)，再看[设备协议的等待条件](./nccl/05_protocols.md)。最后把消费者的要求改成[每端只要自己的完整行](./nccl/07_completion.md)，重画提交和复用的依赖。全路线约 8 小时 45 分钟。
+**串读同一个矩阵乘。** 从[一个点积的求和下标](./parallelism/03_tensor_layout.md)追到[环上的一行](./gpu_collectives/02_ring.md#block)，再看[设备协议的等待条件](./nccl/05_protocols.md)。最后把消费者的要求改成[每端只要自己的完整行](./nccl/07_completion.md)，重画提交和复用的依赖。全路线约 9 小时 30 分钟。
 
 ## 路线二　图文历史如何参与下一次推理
 
@@ -49,11 +49,13 @@
 
 ```bash
 python3 notebook/gpu_collectives/trace_collectives.py --ranks 6 --block 2
+python3 notebook/gpu_collectives/trace_collectives.py --ranks 8 --rank 5
+python3 notebook/gpu_collectives/trace_collectives.py --cost
 python3 notebook/gpu_collectives/trace_collectives.py --check
 python3 notebook/series_checks.py
 ```
 
-[集合通信脚本](./gpu_collectives/trace_collectives.py)检查环与递归倍增的来源覆盖。[长程推理脚本](./series_checks.py)对照正文的教学输入与独立计算，适合先预测结果再运行。脚本不加载模型，不声称验证真实 GPU 路径、服务性能或恢复可靠性。
+[集合通信脚本](./gpu_collectives/trace_collectives.py)逐轮检查单环、二项树、递归倍增与折半收集的来源覆盖，并复算八卡两节点的流量和时间。[长程推理脚本](./series_checks.py)对照正文的教学输入与独立计算，适合先预测结果再运行。脚本不加载模型，不声称验证真实 GPU 路径、服务性能或恢复可靠性。
 
 <a id="sources"></a>
 ## 本地资料表与阅读边界
