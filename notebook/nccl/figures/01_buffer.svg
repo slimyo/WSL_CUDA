@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="440" viewBox="0 0 1000 440" role="img" aria-labelledby="title desc">
+<title id="title">图 1.1　原地归约后，rank 2 从哪个地址读取结果</title><desc id="desc">每格是一个 FP32。AllReduce 的 8 个元素都有效，ReduceScatter 的本地分片只有第 4、5 项，起点为 base 加 16 字节。</desc>
+<rect x="1" y="1" width="998" height="438" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 1.1</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">原地归约后，rank 2 从哪个地址读取结果</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="32" y="119" font-size="21" font-weight="400" fill="#465d72" text-anchor="start">元素下标</text>
+<text x="254" y="119" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">0</text>
+<path d="M207 130 L207 363" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
+<text x="348" y="119" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">1</text>
+<text x="442" y="119" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">2</text>
+<path d="M395 130 L395 363" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
+<text x="536" y="119" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">3</text>
+<text x="630" y="119" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">4</text>
+<path d="M583 130 L583 363" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
+<text x="724" y="119" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">5</text>
+<text x="818" y="119" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">6</text>
+<path d="M771 130 L771 363" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
+<text x="912" y="119" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">7</text>
+<text x="32" y="173" font-size="20" font-weight="700" fill="#132d45" text-anchor="start">原始输入</text>
+<rect x="209" y="138" width="90" height="56" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="254" y="173.5" font-size="22" font-weight="600" fill="#132d45" text-anchor="middle">100</text>
+<rect x="303" y="138" width="90" height="56" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="348" y="173.5" font-size="22" font-weight="600" fill="#132d45" text-anchor="middle">1</text>
+<rect x="397" y="138" width="90" height="56" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="442" y="173.5" font-size="22" font-weight="600" fill="#132d45" text-anchor="middle">300</text>
+<rect x="491" y="138" width="90" height="56" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="536" y="173.5" font-size="22" font-weight="600" fill="#132d45" text-anchor="middle">3</text>
+<rect x="585" y="138" width="90" height="56" rx="5" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="630" y="173.5" font-size="22" font-weight="600" fill="#ae430c" text-anchor="middle">0</text>
+<rect x="679" y="138" width="90" height="56" rx="5" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="724" y="173.5" font-size="22" font-weight="600" fill="#ae430c" text-anchor="middle">0</text>
+<rect x="773" y="138" width="90" height="56" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="818" y="173.5" font-size="22" font-weight="600" fill="#132d45" text-anchor="middle">-100</text>
+<rect x="867" y="138" width="90" height="56" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="912" y="173.5" font-size="22" font-weight="600" fill="#132d45" text-anchor="middle">-1</text>
+<text x="32" y="257" font-size="20" font-weight="700" fill="#132d45" text-anchor="start">AllReduce</text>
+<rect x="209" y="222" width="90" height="56" rx="5" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="254" y="257.5" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">1111</text>
+<rect x="303" y="222" width="90" height="56" rx="5" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="348" y="257.5" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">0</text>
+<rect x="397" y="222" width="90" height="56" rx="5" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="442" y="257.5" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">4321</text>
+<rect x="491" y="222" width="90" height="56" rx="5" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="536" y="257.5" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">-2</text>
+<rect x="585" y="222" width="90" height="56" rx="5" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="630" y="257.5" font-size="22" font-weight="600" fill="#026e63" text-anchor="middle">1010</text>
+<rect x="679" y="222" width="90" height="56" rx="5" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="724" y="257.5" font-size="22" font-weight="600" fill="#026e63" text-anchor="middle">-2</text>
+<rect x="773" y="222" width="90" height="56" rx="5" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="818" y="257.5" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">-99</text>
+<rect x="867" y="222" width="90" height="56" rx="5" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="912" y="257.5" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">0</text>
+<text x="32" y="341" font-size="20" font-weight="700" fill="#132d45" text-anchor="start">ReduceScatter</text>
+<rect x="209" y="306" width="90" height="56" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="254" y="341.5" font-size="22" font-weight="600" fill="#728798" text-anchor="middle">—</text>
+<rect x="303" y="306" width="90" height="56" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="348" y="341.5" font-size="22" font-weight="600" fill="#728798" text-anchor="middle">—</text>
+<rect x="397" y="306" width="90" height="56" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="442" y="341.5" font-size="22" font-weight="600" fill="#728798" text-anchor="middle">—</text>
+<rect x="491" y="306" width="90" height="56" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="536" y="341.5" font-size="22" font-weight="600" fill="#728798" text-anchor="middle">—</text>
+<rect x="585" y="306" width="90" height="56" rx="5" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="630" y="341.5" font-size="22" font-weight="600" fill="#026e63" text-anchor="middle">1010</text>
+<rect x="679" y="306" width="90" height="56" rx="5" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="724" y="341.5" font-size="22" font-weight="600" fill="#026e63" text-anchor="middle">-2</text>
+<rect x="773" y="306" width="90" height="56" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="818" y="341.5" font-size="22" font-weight="600" fill="#728798" text-anchor="middle">—</text>
+<rect x="867" y="306" width="90" height="56" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="912" y="341.5" font-size="22" font-weight="600" fill="#728798" text-anchor="middle">—</text>
+<rect x="584" y="302" width="186" height="64" rx="8" fill="none" stroke="#026e63" stroke-width="2.5"/>
+<path d="M585 403 L585 379.2" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="585,369 578.4,381 591.6,381" fill="#026e63"/>
+<text x="572" y="410" font-size="21" font-weight="600" fill="#026e63" text-anchor="end">base + 4 处，距起点 16 字节</text>
+<text x="644" y="410" font-size="19" font-weight="400" fill="#465d72" text-anchor="start">—  不保证这些位置的结果</text>
+</g></svg>

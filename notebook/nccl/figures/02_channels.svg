@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="370" viewBox="0 0 1000 370" role="img" aria-labelledby="title desc">
+<title id="title">图 2.3　40000 个 FP32 怎样分给三个通道</title><desc id="desc">将四万个元素切为二十个调度单元，通道 0 与 1 各拿七个完整单元，最后一条拿五个完整单元及一个只含 1088 项的尾单元。</desc>
+<rect x="1" y="1" width="998" height="368" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 2.3</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">40000 个 FP32 怎样分给三个通道</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="208.5" y="120" font-size="22" font-weight="700" fill="#2359a0" text-anchor="middle">通道 0</text>
+<path d="M54 134 L361 134" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="52" y="149" width="42" height="62" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="73" y="188" font-size="19" font-weight="600" fill="#2359a0" text-anchor="middle">0</text>
+<rect x="97" y="149" width="42" height="62" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="118" y="188" font-size="19" font-weight="600" fill="#2359a0" text-anchor="middle">1</text>
+<rect x="142" y="149" width="42" height="62" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="163" y="188" font-size="19" font-weight="600" fill="#2359a0" text-anchor="middle">2</text>
+<rect x="187" y="149" width="42" height="62" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="208" y="188" font-size="19" font-weight="600" fill="#2359a0" text-anchor="middle">3</text>
+<rect x="232" y="149" width="42" height="62" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="253" y="188" font-size="19" font-weight="600" fill="#2359a0" text-anchor="middle">4</text>
+<rect x="277" y="149" width="42" height="62" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="298" y="188" font-size="19" font-weight="600" fill="#2359a0" text-anchor="middle">5</text>
+<rect x="322" y="149" width="42" height="62" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="343" y="188" font-size="19" font-weight="600" fill="#2359a0" text-anchor="middle">6</text>
+<text x="208.5" y="252" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">14336 项</text>
+<text x="523.5" y="120" font-size="22" font-weight="700" fill="#026e63" text-anchor="middle">通道 1</text>
+<path d="M369 134 L676 134" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="367" y="149" width="42" height="62" rx="4" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="388" y="188" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">7</text>
+<rect x="412" y="149" width="42" height="62" rx="4" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="433" y="188" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">8</text>
+<rect x="457" y="149" width="42" height="62" rx="4" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="478" y="188" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">9</text>
+<rect x="502" y="149" width="42" height="62" rx="4" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="523" y="188" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">10</text>
+<rect x="547" y="149" width="42" height="62" rx="4" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="568" y="188" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">11</text>
+<rect x="592" y="149" width="42" height="62" rx="4" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="613" y="188" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">12</text>
+<rect x="637" y="149" width="42" height="62" rx="4" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="658" y="188" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">13</text>
+<text x="523.5" y="252" font-size="23" font-weight="650" fill="#026e63" text-anchor="middle">14336 项</text>
+<text x="816" y="120" font-size="22" font-weight="700" fill="#ae430c" text-anchor="middle">通道 2</text>
+<path d="M684 134 L946 134" fill="none" stroke="#ae430c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="682" y="149" width="42" height="62" rx="4" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="703" y="188" font-size="19" font-weight="600" fill="#ae430c" text-anchor="middle">14</text>
+<rect x="727" y="149" width="42" height="62" rx="4" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="748" y="188" font-size="19" font-weight="600" fill="#ae430c" text-anchor="middle">15</text>
+<rect x="772" y="149" width="42" height="62" rx="4" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="793" y="188" font-size="19" font-weight="600" fill="#ae430c" text-anchor="middle">16</text>
+<rect x="817" y="149" width="42" height="62" rx="4" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="838" y="188" font-size="19" font-weight="600" fill="#ae430c" text-anchor="middle">17</text>
+<rect x="862" y="149" width="42" height="62" rx="4" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="883" y="188" font-size="19" font-weight="600" fill="#ae430c" text-anchor="middle">18</text>
+<rect x="907" y="149" width="42" height="62" rx="4" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<rect x="907" y="149" width="42" height="62" rx="4" fill="#ffffff" stroke="#c6d5e0" stroke-width="1.5"/>
+<rect x="907" y="149" width="22.3" height="62" rx="3" fill="#ae430c" stroke="none" stroke-width="1.5"/>
+<text x="816" y="252" font-size="23" font-weight="650" fill="#ae430c" text-anchor="middle">11328 项</text>
+<text x="51" y="302" font-size="20" font-weight="400" fill="#465d72" text-anchor="start">每个完整 cell 有 2048 项</text>
+<text x="51" y="338" font-size="20" font-weight="400" fill="#465d72" text-anchor="start">总计 7 + 7 + 6 个 cell</text>
+<path d="M919 216 V278 H719" fill="none" stroke="#ae430c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="503" y="289" width="216" height="40" rx="5" fill="#ae430c" stroke="none" stroke-width="1.5"/>
+<rect x="723" y="289" width="193" height="40" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="611" y="316" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">保留 1088 项</text>
+<text x="819" y="316" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">扣掉 960 项</text>
+<text x="624" y="270" font-size="19" font-weight="600" fill="#ae430c" text-anchor="middle">cell 19</text>
+</g></svg>

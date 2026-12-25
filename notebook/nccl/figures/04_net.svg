@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="504" viewBox="0 0 1000 504" role="img" aria-labelledby="title desc">
+<title id="title">图 4.1　跨机传一片数据，哪一端的缓冲可以复用</title><desc id="desc">上图为两端都支持 GDR 时的有效载荷路径。下图中，发送 GPU 发布发送 tail，发送代理确认发送完成后归还 head。接收代理发布接收 tail，接收 GPU 消费后归还 head。</desc>
+<rect x="1" y="1" width="998" height="502" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 4.1</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">跨机传一片数据，哪一端的缓冲可以复用</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="113" font-size="22" font-weight="700" fill="#132d45" text-anchor="start">数据怎么走</text>
+<text x="185" y="113" font-size="20" font-weight="400" fill="#465d72" text-anchor="start">两端都使用 GDR，网卡能访问已注册的 GPU 缓冲</text>
+<rect x="35" y="138" width="205" height="74" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="137.5" y="182.5" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">GPU 发送缓冲</text>
+<rect x="308" y="138" width="135" height="74" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="375.5" y="182.5" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">网卡 A</text>
+<rect x="557" y="138" width="135" height="74" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="624.5" y="182.5" font-size="22" font-weight="600" fill="#026e63" text-anchor="middle">网卡 B</text>
+<rect x="760" y="138" width="205" height="74" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="862.5" y="182.5" font-size="22" font-weight="600" fill="#026e63" text-anchor="middle">GPU 接收缓冲</text>
+<path d="M246 175 L291.8 175" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="302,175 290,168.4 290,181.6" fill="#2359a0"/>
+<path d="M449 175 L540.8 175" fill="none" stroke="#132d45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="551,175 539,168.4 539,181.6" fill="#132d45"/>
+<path d="M698 175 L743.8 175" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="754,175 742,168.4 742,181.6" fill="#026e63"/>
+<text x="500" y="160" font-size="18" font-weight="400" fill="#465d72" text-anchor="middle">网络</text>
+<text x="137" y="242" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">A1 · rank 2</text>
+<text x="862" y="242" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">B0 · rank 1</text>
+<path d="M32 266 L968 266" fill="none" stroke="#c6d5e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="303" font-size="22" font-weight="700" fill="#132d45" text-anchor="start">谁通知谁</text>
+<text x="185" y="303" font-size="20" font-weight="400" fill="#465d72" text-anchor="start">两端各维护一对 head 和 tail</text>
+<path d="M500 322 L500 479" fill="none" stroke="#c6d5e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+<rect x="35" y="347" width="115" height="118" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="92.5" y="413.1" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">发送 GPU</text>
+<rect x="369" y="347" width="115" height="118" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="426.5" y="413.1" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">发送代理</text>
+<path d="M158 378 L350.8 378" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="361,378 349,371.4 349,384.6" fill="#2359a0"/>
+<path d="M361 434 L168.2 434" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="158,434 170,440.6 170,427.4" fill="#2359a0"/>
+<text x="259" y="361" font-size="19" font-weight="600" fill="#2359a0" text-anchor="middle">tail · 可以发送</text>
+<text x="259" y="465" font-size="19" font-weight="600" fill="#2359a0" text-anchor="middle">head · 发送完成</text>
+<rect x="516" y="347" width="115" height="118" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="573.5" y="413.1" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">接收代理</text>
+<rect x="850" y="347" width="115" height="118" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="907.5" y="413.1" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">接收 GPU</text>
+<path d="M639 378 L831.8 378" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="842,378 830,371.4 830,384.6" fill="#026e63"/>
+<path d="M842 434 L649.2 434" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="639,434 651,440.6 651,427.4" fill="#026e63"/>
+<text x="740" y="361" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">tail · 可以读取</text>
+<text x="740" y="465" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">head · 已读完</text>
+</g></svg>

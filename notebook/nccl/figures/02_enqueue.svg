@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="457" viewBox="0 0 1000 457" role="img" aria-labelledby="title desc">
+<title id="title">图 2.1　组内两个调用如何进入同一份启动计划</title><desc id="desc">组内两项操作各自保留地址和计数，在最外层组结束后，若预算足够，可共享一个启动计划，分出 GPU 工作和可选的网络代理任务。</desc>
+<rect x="1" y="1" width="998" height="455" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 2.1</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">组内两个调用如何进入同一份启动计划</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="104" width="251" height="78" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="157.5" y="134" font-size="21" font-weight="700" fill="#2359a0" text-anchor="middle">ncclInfo  A</text>
+<text x="157.5" y="163" font-size="19" font-weight="400" fill="#2359a0" text-anchor="middle">地址 A、计数与流</text>
+<rect x="32" y="214" width="251" height="78" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="157.5" y="244" font-size="21" font-weight="700" fill="#2359a0" text-anchor="middle">ncclInfo  B</text>
+<text x="157.5" y="273" font-size="19" font-weight="400" fill="#2359a0" text-anchor="middle">地址 B、计数与流</text>
+<rect x="362" y="104" width="268" height="78" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="496" y="134" font-size="21" font-weight="700" fill="#132d45" text-anchor="middle">ncclTaskColl  A</text>
+<text x="496" y="163" font-size="19" font-weight="400" fill="#132d45" text-anchor="middle">保留 A 的缓冲区描述</text>
+<rect x="362" y="214" width="268" height="78" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="496" y="244" font-size="21" font-weight="700" fill="#132d45" text-anchor="middle">ncclTaskColl  B</text>
+<text x="496" y="273" font-size="19" font-weight="400" fill="#132d45" text-anchor="middle">保留 B 的缓冲区描述</text>
+<path d="M294 143 L341.8 143" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="352,143 340,136.4 340,149.6" fill="#2359a0"/>
+<path d="M634 143 L670 143" fill="none" stroke="#465d72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M670 143 L670 198" fill="none" stroke="#465d72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M294 253 L341.8 253" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="352,253 340,246.4 340,259.6" fill="#2359a0"/>
+<path d="M634 253 L670 253" fill="none" stroke="#465d72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M670 253 L670 198" fill="none" stroke="#465d72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M670 198 L705.8 198" fill="none" stroke="#465d72" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="716,198 704,191.4 704,204.6" fill="#465d72"/>
+<rect x="726" y="159" width="242" height="78" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="847" y="189" font-size="21" font-weight="700" fill="#026e63" text-anchor="middle">ncclKernelPlan</text>
+<text x="847" y="218" font-size="19" font-weight="400" fill="#026e63" text-anchor="middle">预算允许时合并调度</text>
+<text x="846" y="126" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">最外层组结束</text>
+<path d="M848 241 V321 H274 V335" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M725 321 L725 335" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M274 332 L274 339.8" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="274,350 280.6,338 267.4,338" fill="#026e63"/>
+<path d="M725 332 L725 339.8" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="725,350 731.6,338 718.4,338" fill="#026e63"/>
+<rect x="73" y="356" width="402" height="78" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="274" y="386" font-size="21" font-weight="700" fill="#2359a0" text-anchor="middle">ncclDevWorkColl</text>
+<text x="274" y="415" font-size="19" font-weight="400" fill="#2359a0" text-anchor="middle">设备按通道读取工作描述</text>
+<rect x="526" y="356" width="402" height="78" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="727" y="386" font-size="21" font-weight="700" fill="#ae430c" text-anchor="middle">ncclProxyOp</text>
+<text x="727" y="415" font-size="19" font-weight="400" fill="#ae430c" text-anchor="middle">需要代理时，另行提交推进任务</text>
+</g></svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="453" viewBox="0 0 1000 453" role="img" aria-labelledby="title desc">
+<title id="title">图 4.2　原地 AllReduce 的三条流，谁要等谁</title><desc id="desc">生产者写 P，记录 ready。通信流等待后执行原地 AllReduce 并记录 reduced。消费流读完 P 后记录 consumed，生产者等待它再写下一轮。</desc>
+<rect x="1" y="1" width="998" height="451" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 4.2</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">原地 AllReduce 的三条流，谁要等谁</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="35" y="112" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">同一块显存 P</text>
+<text x="959" y="112" font-size="20" font-weight="400" fill="#465d72" text-anchor="end">沿流顺序执行，箭头表示跨流等待</text>
+<text x="35" y="176" font-size="23" font-weight="700" fill="#132d45" text-anchor="start">生产流</text>
+<path d="M141 168 L956.8 168" fill="none" stroke="#b2c5d5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="967,168 955,161.4 955,174.6" fill="#b2c5d5"/>
+<text x="35" y="278" font-size="23" font-weight="700" fill="#132d45" text-anchor="start">通信流</text>
+<path d="M141 270 L956.8 270" fill="none" stroke="#b2c5d5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="967,270 955,263.4 955,276.6" fill="#b2c5d5"/>
+<text x="35" y="380" font-size="23" font-weight="700" fill="#132d45" text-anchor="start">消费流</text>
+<path d="M141 372 L956.8 372" fill="none" stroke="#b2c5d5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="967,372 955,365.4 955,378.6" fill="#b2c5d5"/>
+<rect x="148" y="139" width="117" height="58" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="206.5" y="175.5" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">写 P</text>
+<rect x="306" y="241" width="216" height="58" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="414" y="277.1" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">AllReduce(P, P)</text>
+<rect x="566" y="343" width="165" height="58" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="648.5" y="379.1" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">读取结果 P</text>
+<rect x="781" y="139" width="166" height="58" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="864" y="175.1" font-size="21" font-weight="600" fill="#ae430c" text-anchor="middle">下一轮写 P</text>
+<path d="M285 168 L285 259.8" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="285,270 291.6,258 278.4,258" fill="#2359a0"/>
+<circle cx="285" cy="168" r="6" fill="#2359a0" stroke="none" stroke-width="2"/>
+<text x="299" y="226" font-size="21" font-weight="600" fill="#2359a0" text-anchor="start">ready</text>
+<path d="M546 270 L546 361.8" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="546,372 552.6,360 539.4,360" fill="#026e63"/>
+<circle cx="546" cy="270" r="6" fill="#026e63" stroke="none" stroke-width="2"/>
+<text x="560" y="328" font-size="21" font-weight="600" fill="#026e63" text-anchor="start">reduced</text>
+<path d="M755 372 L755 178.2" fill="none" stroke="#ae430c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="755,168 748.4,180 761.6,180" fill="#ae430c"/>
+<circle cx="755" cy="372" r="6" fill="#ae430c" stroke="none" stroke-width="2"/>
+<text x="769" y="251" font-size="21" font-weight="600" fill="#ae430c" text-anchor="start">consumed</text>
+<circle cx="154" cy="428" r="6" fill="#132d45" stroke="none" stroke-width="2"/>
+<text x="172" y="435" font-size="19" font-weight="400" fill="#465d72" text-anchor="start">记录事件</text>
+<path d="M311 428 L338.8 428" fill="none" stroke="#132d45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="349,428 337,421.4 337,434.6" fill="#132d45"/>
+<text x="365" y="435" font-size="19" font-weight="400" fill="#465d72" text-anchor="start">另一条流等到这个事件后再继续</text>
+</g></svg>

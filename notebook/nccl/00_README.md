@@ -2,37 +2,26 @@
 
 [系列总目录](../SERIES.md) · [上接 GPU 集合通信](../gpu_collectives/00_README.md) · [从第一章开始](./01_communicator.md) · 4 章，约 180 分钟
 
-两台机器各两张卡。rank 2 手里的第 2 行原本是 $(0,0)$，想要的是 $(1010,-2)$。它在通信流上提交 `ncclAllReduce`，随后要让另一条流读取结果。**这两个数在哪张卡上算完，怎样到达其他成员，下游凭什么相信自己读的是这一轮？**
+两台机器，四张 GPU。每张卡都算出一份部分和。rank 2 手里的第 2 行是 $(0,0)$，全归约后应该变成 $(1010,-2)$。现在它提交 `ncclAllReduce`，让另一条 CUDA 流读取结果。**这两个数在哪张卡上算完？其他成员怎样拿到它们？消费流怎样确认读到的是本轮结果？**
 
-本专题接续[外积与集合通信](../gpu_collectives/01_layout.md#matrix)。刚读完算法，可以直接进入代码里的地址和步长。没读过前一专题也可以独立起步，第 01 章给出了全部输入。建议用 3 小时读正文、核对选出的源码段落并做章内推演。完整阅读上游仓库另计。
+本专题沿用[四卡矩阵乘的例子](../gpu_collectives/01_layout.md#matrix)。第一章列出了全部输入，行号和元素下标均从 0 开始。约 3 小时的学习时间包括阅读正文、对照关键源码和动手推演。
 
-| 章节 | 要跟踪的对象 | 合上笔记能做什么 | 分钟 |
+| 章节 | 按图复习 | 合上笔记能做什么 | 分钟 |
 |---|---|---|---:|
-| [01　四个本地指针，怎样成为同一次全归约](./01_communicator.md) | 成员、设备、通道与连接器 | 计算原地偏移，画出控制信息交换与物理路径，推导 `index` 和 `userRanks` | 45 |
-| [02　从一次 API 调用算到 GPU 上的第一个元素](./02_planning.md) | 任务、候选代价、启动计划与区间 | 区分三种字节数，给三个通道划分 40000 项，手算 Ring 尾块 | 40 |
-| [03　一个块怎样完成归约，一段缓冲怎样安全复用](./03_protocols.md) | 设备原语、协议进度与同机传输 | 沿位置和块号分别追一次收发，算空片、回绕与 LL128 取整，辨认 P2P 和 SHM | 45 |
-| [04　从一次跨机发送到下游真正读到结果](./04_completion.md) | 代理请求、CUDA 事件与用户缓冲 | 从进度差定位等待，修正组内事件，处理异步错误，并把整段程序改成 ReduceScatter | 50 |
+| [01　四个本地指针，怎样成为同一次全归约](./01_communicator.md) | [原地地址](./01_communicator.md#count) · [跨机边](./01_communicator.md#topology) · [环位置](./01_communicator.md#ring) | 计算原地偏移，画出控制信息交换与物理路径，推导 `index` 和 `userRanks` | 45 |
+| [02　从一次 API 调用算到 GPU 上的第一个元素](./02_planning.md) | [入队](./02_planning.md#enqueue) · [选型](./02_planning.md#cost) · [通道](./02_planning.md#channels) · [尾块](./02_planning.md#tail) | 区分三种字节数，给三个通道划分 40000 项，手算 Ring 尾块 | 40 |
+| [03　一个块怎样完成归约，一段缓冲怎样安全复用](./03_protocols.md) | [块的路径](./03_protocols.md#trace) · [槽位复用](./03_protocols.md#credits) · [标志位](./03_protocols.md#lines) | 沿位置和块号分别追一次收发，算空片、回绕与 LL128 取整，辨认 P2P 和 SHM | 45 |
+| [04　从一次跨机发送到下游真正读到结果](./04_completion.md) | [网络收发](./04_completion.md#net) · [跨流依赖](./04_completion.md#events) · [等待诊断](./04_completion.md#diagnosis) | 从进度差定位等待，修正组内事件，处理异步错误，并把整段程序改成 ReduceScatter | 50 |
 
-## 读源码时把两条线画在一起
+## 先看哪些信息可以复用
 
-```text
-建立通信器并复用
-  标识与 rank → 引导连接 → 成员信息 → 拓扑搜索 → 通道的环、树和连接信息
-                                                     │
-一次操作                                              │
-  本地参数 → 组与任务 → 估时、选型、按需建连 ←──────────┘
-                               ↓
-                         启动计划与分工
-                          ↙          ↘
-                    GPU 工作          需要代理的连接
-                  块、片、步号  ←──→   网络请求与完成检查
-                          ↘          ↙
-                       本地流完成 → 消费 → 缓冲复用
-```
+![图 0　多次调用复用通信器的拓扑，每次按任务选执行方案，GPU 与代理共同推进通信](./figures/00_overview.svg)
+
+上面一行跟着通信器走，下面一行跟着一次请求走。保持四张卡不变，把输入从 8 项换成 40000 项。成员和设备的对应关系可以保留，实际使用的通道数、算法和协议都可能改变。
 
 正文以 [NVIDIA/nccl v2.28.3-1](https://github.com/NVIDIA/nccl/tree/v2.28.3-1/src) 为固定读码版本，链接直达相关文件与行段。公开契约另查[集合接口](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/api/colls.html)、[通信器管理](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/communicators.html)、[流](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/streams.html)和[分组](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/groups.html)。在线指南会更新，部署到其他版本时应核对对应接口和实现。
 
-主例为便于手算，指定一条 `0 → 2 → 1 → 3 → 0` 的环，跟踪普通 Ring + Simple 分支。它是把输入代入指定源码得到的推演。实际的小消息可能走其他算法、协议或通道配置。文中的时间、拓扑与进度快照为教学数据。
+主例为便于手算，指定一条 `0 → 2 → 1 → 3 → 0` 的环，跟踪普通 Ring + Simple 分支。这样可以把每个地址和步号算到具体数值。实际的小消息可能走其他算法、协议或通道配置。文中的时间、拓扑与进度快照为教学数据。
 
 ## 边读边改一个条件
 

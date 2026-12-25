@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="411" viewBox="0 0 1000 411" role="img" aria-labelledby="title desc">
+<title id="title">图 3.3　就绪标志放在哪里</title><desc id="desc">LL 的每行 16 字节中含两个 4 字节标志，LL128 的每行 128 字节中含一个 8 字节标志。两行绘图独立缩放。</desc>
+<rect x="1" y="1" width="998" height="409" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 3.3</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">就绪标志放在哪里</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="35" y="168" font-size="24" font-weight="700" fill="#132d45" text-anchor="start">LL</text>
+<text x="35" y="196" font-size="19" font-weight="400" fill="#465d72" text-anchor="start">16 B / 行</text>
+<text x="202" y="120" font-size="20" font-weight="500" fill="#132d45" text-anchor="start">每格 4 B，两对数据和标志</text>
+<rect x="202" y="133" width="185" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="294.5" y="167.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">数据 1</text>
+<rect x="390" y="133" width="185" height="56" rx="4" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="482.5" y="167.8" font-size="20" font-weight="650" fill="#ae430c" text-anchor="middle">标志 1</text>
+<rect x="578" y="133" width="185" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="670.5" y="167.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">数据 2</text>
+<rect x="766" y="133" width="185" height="56" rx="4" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="858.5" y="167.8" font-size="20" font-weight="650" fill="#ae430c" text-anchor="middle">标志 2</text>
+<text x="950" y="218" font-size="19" font-weight="500" fill="#465d72" text-anchor="end">有效载荷占 8 / 16</text>
+<text x="35" y="305" font-size="24" font-weight="700" fill="#132d45" text-anchor="start">LL128</text>
+<text x="35" y="333" font-size="19" font-weight="400" fill="#465d72" text-anchor="start">128 B / 行</text>
+<text x="202" y="257" font-size="20" font-weight="500" fill="#132d45" text-anchor="start">每格 8 B，最后一个字是标志</text>
+<rect x="202" y="270" width="44" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="224" y="304.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">0</text>
+<rect x="249" y="270" width="44" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="271" y="304.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">1</text>
+<rect x="296" y="270" width="44" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="318" y="304.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">2</text>
+<rect x="343" y="270" width="44" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="365" y="304.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">3</text>
+<rect x="390" y="270" width="44" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="412" y="304.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">4</text>
+<rect x="437" y="270" width="44" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="459" y="304.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">5</text>
+<rect x="484" y="270" width="44" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="506" y="304.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">6</text>
+<rect x="531" y="270" width="44" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="553" y="304.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">7</text>
+<rect x="578" y="270" width="44" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="600" y="304.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">8</text>
+<rect x="625" y="270" width="44" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="647" y="304.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">9</text>
+<rect x="672" y="270" width="44" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="694" y="304.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">10</text>
+<rect x="719" y="270" width="44" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="741" y="304.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">11</text>
+<rect x="766" y="270" width="44" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="788" y="304.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">12</text>
+<rect x="813" y="270" width="44" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="835" y="304.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">13</text>
+<rect x="860" y="270" width="44" height="56" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="882" y="304.8" font-size="20" font-weight="650" fill="#2359a0" text-anchor="middle">14</text>
+<rect x="907" y="270" width="44" height="56" rx="4" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="929" y="304.8" font-size="20" font-weight="650" fill="#ae430c" text-anchor="middle">F</text>
+<text x="950" y="355" font-size="19" font-weight="500" fill="#465d72" text-anchor="end">有效载荷占 120 / 128</text>
+<rect x="35" y="375" width="24" height="17" rx="2" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="70" y="391" font-size="19" font-weight="600" fill="#2359a0" text-anchor="start">数据</text>
+<rect x="144" y="375" width="24" height="17" rx="2" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="180" y="391" font-size="19" font-weight="600" fill="#ae430c" text-anchor="start">标志 F</text>
+<text x="953" y="391" font-size="19" font-weight="500" fill="#465d72" text-anchor="end">两行分别铺满图宽，实际行宽相差 8 倍。</text>
+</g></svg>

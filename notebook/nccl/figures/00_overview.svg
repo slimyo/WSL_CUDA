@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="422" viewBox="0 0 1000 422" role="img" aria-labelledby="title desc">
+<title id="title">图 0　一个通信器如何支持多次调用</title><desc id="desc">通信器在初始化时记录成员和拓扑。各次调用复用这些信息，各自规划和执行，最后由事件衔接消费。</desc>
+<rect x="1" y="1" width="998" height="420" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 0</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">一个通信器如何支持多次调用</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="34" y="117" font-size="23" font-weight="700" fill="#132d45" text-anchor="start">通信器</text>
+<rect x="166" y="94" width="187" height="61" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="259.5" y="132" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">成员与设备</text>
+<path d="M365 125 L404.8 125" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="415,125 403,118.4 403,131.6" fill="#2359a0"/>
+<rect x="426" y="94" width="205" height="61" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="528.5" y="132" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">路径与邻居</text>
+<path d="M642 125 L689.8 125" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="700,125 688,118.4 688,131.6" fill="#2359a0"/>
+<rect x="711" y="94" width="255" height="61" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="838.5" y="132" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">通道与连接信息</text>
+<path d="M838 157 V188 H422" fill="none" stroke="#2359a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M422 188 L422 209.8" fill="none" stroke="#2359a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="422,220 428.6,208 415.4,208" fill="#2359a0"/>
+<text x="596" y="180" font-size="19" font-weight="400" fill="#2359a0" text-anchor="middle">复用拓扑，按需建连</text>
+<text x="34" y="262" font-size="23" font-weight="700" fill="#132d45" text-anchor="start">每次调用</text>
+<rect x="166" y="226" width="135" height="56" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="233.5" y="261.5" font-size="22" font-weight="600" fill="#132d45" text-anchor="middle">入组</text>
+<path d="M310 254 L326.8 254" fill="none" stroke="#465d72" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="337,254 325,247.4 325,260.6" fill="#465d72"/>
+<rect x="345" y="226" width="156" height="56" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="423" y="261.5" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">选执行方案</text>
+<path d="M510 254 L527.8 254" fill="none" stroke="#465d72" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="538,254 526,247.4 526,260.6" fill="#465d72"/>
+<rect x="545" y="226" width="174" height="56" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="632" y="261.5" font-size="22" font-weight="600" fill="#026e63" text-anchor="middle">GPU 收发</text>
+<path d="M728 254 L749.8 254" fill="none" stroke="#465d72" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="760,254 748,247.4 748,260.6" fill="#465d72"/>
+<rect x="768" y="226" width="198" height="56" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="867" y="261.5" font-size="22" font-weight="600" fill="#026e63" text-anchor="middle">结果交给下游</text>
+<path d="M617 289 L617 323.8" fill="none" stroke="#ae430c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="617,334 623.6,322 610.4,322" fill="#ae430c"/>
+<path d="M649 334 L649 299.2" fill="none" stroke="#ae430c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="649,289 642.4,301 655.6,301" fill="#ae430c"/>
+<rect x="457" y="341" width="350" height="52" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="632" y="374.1" font-size="21" font-weight="600" fill="#ae430c" text-anchor="middle">本例由主机代理推进网络请求</text>
+</g></svg>

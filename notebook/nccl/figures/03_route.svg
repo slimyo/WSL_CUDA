@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="404" viewBox="0 0 1000 404" role="img" aria-labelledby="title desc">
+<title id="title">图 3.1　块 1 在哪一跳完成归约</title><desc id="desc">依次经过 rank 1、3、0、2 汇入贡献。第 2 行在 rank 3 已经碰巧正确，第 3 行还在变。rank 2 写回最终值，再依次传给 1、3、0。</desc>
+<rect x="1" y="1" width="998" height="402" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 3.1</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">块 1 在哪一跳完成归约</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M76 125 L490 125" fill="none" stroke="#2359a0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M508 125 L922 125" fill="none" stroke="#026e63" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="136" y="100" width="287" height="44" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="279.5" y="129.1" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">每跳加一份本地贡献</text>
+<rect x="571" y="100" width="287" height="44" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="714.5" y="129.1" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">只复制完整结果</text>
+<path d="M123 196 L161.8 196" fill="none" stroke="#2359a0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="172,196 160,189.4 160,202.6" fill="#2359a0"/>
+<circle cx="78" cy="196" r="38" fill="#e5efff" stroke="none" stroke-width="2"/>
+<text x="78" y="205" font-size="28" font-weight="700" fill="#2359a0" text-anchor="middle">1</text>
+<path d="M263 196 L301.8 196" fill="none" stroke="#2359a0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="312,196 300,189.4 300,202.6" fill="#2359a0"/>
+<circle cx="218" cy="196" r="38" fill="#e5efff" stroke="none" stroke-width="2"/>
+<text x="218" y="205" font-size="28" font-weight="700" fill="#2359a0" text-anchor="middle">3</text>
+<path d="M403 196 L441.8 196" fill="none" stroke="#2359a0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="452,196 440,189.4 440,202.6" fill="#2359a0"/>
+<circle cx="358" cy="196" r="38" fill="#e5efff" stroke="none" stroke-width="2"/>
+<text x="358" y="205" font-size="28" font-weight="700" fill="#2359a0" text-anchor="middle">0</text>
+<path d="M543 196 L581.8 196" fill="none" stroke="#026e63" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="592,196 580,189.4 580,202.6" fill="#026e63"/>
+<circle cx="498" cy="196" r="38" fill="#026e63" stroke="none" stroke-width="2"/>
+<text x="498" y="205" font-size="28" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<path d="M683 196 L721.8 196" fill="none" stroke="#026e63" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="732,196 720,189.4 720,202.6" fill="#026e63"/>
+<circle cx="638" cy="196" r="38" fill="#def5ee" stroke="none" stroke-width="2"/>
+<text x="638" y="205" font-size="28" font-weight="700" fill="#026e63" text-anchor="middle">1</text>
+<path d="M823 196 L861.8 196" fill="none" stroke="#026e63" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="872,196 860,189.4 860,202.6" fill="#026e63"/>
+<circle cx="778" cy="196" r="38" fill="#def5ee" stroke="none" stroke-width="2"/>
+<text x="778" y="205" font-size="28" font-weight="700" fill="#026e63" text-anchor="middle">3</text>
+<circle cx="918" cy="196" r="38" fill="#def5ee" stroke="none" stroke-width="2"/>
+<text x="918" y="205" font-size="28" font-weight="700" fill="#026e63" text-anchor="middle">0</text>
+<text x="78" y="267" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">首发</text>
+<text x="498" y="267" font-size="21" font-weight="700" fill="#026e63" text-anchor="middle">写回并转发</text>
+<text x="918" y="267" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">最后接收</text>
+<path d="M218 296 L218 252.2" fill="none" stroke="#ae430c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="218,242 211.4,254 224.6,254" fill="#ae430c"/>
+<path d="M498 296 L498 288.5" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="498,280 492.5,290 503.5,290" fill="#026e63"/>
+<rect x="33" y="299" width="304" height="83" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="185" y="332" font-size="20" font-weight="600" fill="#ae430c" text-anchor="middle">第 2 行   (1010, −2)</text>
+<text x="185" y="363" font-size="20" font-weight="600" fill="#ae430c" text-anchor="middle">第 3 行   (0, 0)</text>
+<rect x="352" y="299" width="294" height="83" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="499" y="332" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">第 2 行   (1010, −2)</text>
+<text x="499" y="363" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">第 3 行   (−99, 0)</text>
+<text x="684" y="332" font-size="20" font-weight="400" fill="#465d72" text-anchor="start">圆内是用户 rank。</text>
+<text x="684" y="363" font-size="19" font-weight="400" fill="#465d72" text-anchor="start">绿色表示已收齐四份贡献。</text>
+</g></svg>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="464" viewBox="0 0 1000 464" role="img" aria-labelledby="title desc">
+<title id="title">图 3.2　逻辑步 8、9 什么时候能复用物理槽 0、1</title><desc id="desc">缓冲有 8 个槽。逻辑步 0 到 7 均未归还时不能覆盖。归还 0 和 1 后，逻辑步 8 和 9 可以写回槽 0 和 1。</desc>
+<rect x="1" y="1" width="998" height="462" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 3.2</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">逻辑步 8、9 什么时候能复用物理槽 0、1</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="35" y="121" font-size="21" font-weight="400" fill="#465d72" text-anchor="start">物理槽号</text>
+<text x="268" y="121" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">0</text>
+<text x="358" y="121" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">1</text>
+<text x="448" y="121" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">2</text>
+<text x="538" y="121" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">3</text>
+<text x="628" y="121" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">4</text>
+<text x="718" y="121" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">5</text>
+<text x="808" y="121" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">6</text>
+<text x="898" y="121" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">7</text>
+<text x="36" y="168" font-size="22" font-weight="700" fill="#132d45" text-anchor="start">缓冲已满</text>
+<text x="36" y="197" font-size="19" font-weight="400" fill="#465d72" text-anchor="start">h = 0，t = 8</text>
+<rect x="226" y="143" width="84" height="64" rx="7" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="268" y="182.8" font-size="23" font-weight="650" fill="#ae430c" text-anchor="middle">0</text>
+<rect x="316" y="143" width="84" height="64" rx="7" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="358" y="182.8" font-size="23" font-weight="650" fill="#ae430c" text-anchor="middle">1</text>
+<rect x="406" y="143" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="448" y="182.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">2</text>
+<rect x="496" y="143" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="538" y="182.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">3</text>
+<rect x="586" y="143" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="628" y="182.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">4</text>
+<rect x="676" y="143" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="718" y="182.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">5</text>
+<rect x="766" y="143" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="808" y="182.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">6</text>
+<rect x="856" y="143" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="898" y="182.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">7</text>
+<text x="36" y="262" font-size="22" font-weight="700" fill="#132d45" text-anchor="start">归还一片</text>
+<text x="36" y="291" font-size="19" font-weight="400" fill="#465d72" text-anchor="start">h = 2，t = 8</text>
+<rect x="226" y="237" width="84" height="64" rx="7" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="268" y="276.8" font-size="23" font-weight="650" fill="#465d72" text-anchor="middle">空</text>
+<rect x="316" y="237" width="84" height="64" rx="7" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="358" y="276.8" font-size="23" font-weight="650" fill="#465d72" text-anchor="middle">空</text>
+<rect x="406" y="237" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="448" y="276.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">2</text>
+<rect x="496" y="237" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="538" y="276.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">3</text>
+<rect x="586" y="237" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="628" y="276.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">4</text>
+<rect x="676" y="237" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="718" y="276.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">5</text>
+<rect x="766" y="237" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="808" y="276.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">6</text>
+<rect x="856" y="237" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="898" y="276.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">7</text>
+<text x="36" y="356" font-size="22" font-weight="700" fill="#132d45" text-anchor="start">复用旧槽</text>
+<text x="36" y="385" font-size="19" font-weight="400" fill="#465d72" text-anchor="start">h = 2，t = 10</text>
+<rect x="226" y="331" width="84" height="64" rx="7" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="268" y="370.8" font-size="23" font-weight="650" fill="#026e63" text-anchor="middle">8</text>
+<rect x="316" y="331" width="84" height="64" rx="7" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="358" y="370.8" font-size="23" font-weight="650" fill="#026e63" text-anchor="middle">9</text>
+<rect x="406" y="331" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="448" y="370.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">2</text>
+<rect x="496" y="331" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="538" y="370.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">3</text>
+<rect x="586" y="331" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="628" y="370.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">4</text>
+<rect x="676" y="331" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="718" y="370.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">5</text>
+<rect x="766" y="331" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="808" y="370.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">6</text>
+<rect x="856" y="331" width="84" height="64" rx="7" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="898" y="370.8" font-size="23" font-weight="650" fill="#2359a0" text-anchor="middle">7</text>
+<path d="M312 214 L312 223.5" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="312,232 317.5,222 306.5,222" fill="#026e63"/>
+<path d="M312 308 L312 317.5" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="312,326 317.5,316 306.5,316" fill="#026e63"/>
+<text x="36" y="437" font-size="20" font-weight="400" fill="#465d72" text-anchor="start">格内数字为逻辑步号</text>
+<text x="293" y="437" font-size="20" font-weight="600" fill="#132d45" text-anchor="start">物理槽号 = 逻辑步号 mod 8</text>
+<text x="940" y="437" font-size="20" font-weight="600" fill="#026e63" text-anchor="end">每片 2 step</text>
+</g></svg>
