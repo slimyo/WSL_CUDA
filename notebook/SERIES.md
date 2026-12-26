@@ -1,6 +1,6 @@
 # 并行计算与长程推理｜独立专题总目录
 
-**8 个专题，38 章。** 每个专题的 `00_README.md` 是阅读入口。三条路线可以独立学习。
+**8 个专题，37 章。** 每个专题的 `00_README.md` 是阅读入口。三条路线可以独立学习。
 
 ## 选一个起点
 
@@ -30,7 +30,7 @@
 | [Qwen4-35B-A3B 混合架构](./hybrid_models/00_README.md) | 一行从视觉编码或词嵌入出发，经过 GDN、QSA、PLE、四路残差与 MoE 后留下什么？ | 3 |
 | [图文推理引擎](./inference_runtime/00_README.md) | 怎样处理图片与问题，复用前缀，按需取回历史，取消或重启后继续？ | 4 |
 | [KV Cache 的所有权、容量与安全复用](./kv_cache/00_README.md) | 匹配、可读与可接续的边界何时分离？ | 6 |
-| [稀疏注意力与 QSA](./sparse_attention/00_README.md) | 漏掉一个块怎样影响输出，怎样保持每行的因果约束？ | 5 |
+| [稀疏注意力与 QSA](./sparse_attention/00_README.md) | 哪些位置进入主路分母，怎样区分漏选、未来泄漏和取数错误？ | 4 |
 
 ### 为什么第二轮从 107 开始前向，却从 108 开始追加
 
@@ -38,7 +38,7 @@
 
 ### 一条查询如何读到显存之外的图像行
 
-先看[第四层的两套查询](./hybrid_models/03_qsa.md)，再追[检索分数](./sparse_attention/03_indexer.md)与[未满组](./sparse_attention/04_tails.md)。[引擎第 03 章 HiSparse](./inference_runtime/03_hisparse.md) 从第 2488 块算起，分别跟踪解码换入、预填充的临时映射与回退后的重填。
+先看[第四层的两套查询](./hybrid_models/03_qsa.md)，再追[索引打分](./sparse_attention/02_indexer.md#score)与[逐行因果掩码](./sparse_attention/03_causality.md#mask)。用[两行共用一份暂存区](./sparse_attention/04_diagnosis.md#union)的例子检查从逻辑位置到读槽的映射。[引擎第 03 章 HiSparse](./inference_runtime/03_hisparse.md) 从第 2488 块算起，分别跟踪解码换入、预填充的临时映射与回退后的重填。
 
 ### 停止后换图，第二天还能接着问吗
 
@@ -52,6 +52,10 @@
 
 ## 纸笔之外的推演
 
+NCCL、混合模型、KV Cache、稀疏注意力和图文推理引擎每章都有配套实验。想先动手，可以试着[改变四卡的环顺序](./nccl/coding/01_communicator.md)、[改变九行输入的选块预算](./sparse_attention/coding/01_omission.md)，或[把同一张图的视觉向量分四次写入](./inference_runtime/coding/01_image_text.md)。每份实验开头都有返回正文的链接。
+
+想验证混合模型如何影响缓存复用，先[逐行比较 GDN 的两种算法](./hybrid_models/coding/02_gdn.md)，再[移动快照，重算 33、95 和 159 行](./kv_cache/coding/05_recovery.md)。要判断满池时应该释放什么，可以[枚举有共享页的淘汰方案](./kv_cache/coding/06_retention.md)。
+
 在仓库根目录运行以下命令，仅使用 Python 标准库。
 
 ```bash
@@ -61,10 +65,12 @@ python3 notebook/gpu_collectives/trace_collectives.py --cost
 python3 notebook/gpu_collectives/trace_collectives.py --check
 python3 notebook/nccl/trace_nccl.py --rank 2
 python3 notebook/nccl/trace_nccl.py --check
+python3 notebook/sparse_attention/trace_sparse.py --faults
+python3 notebook/sparse_attention/trace_sparse.py --check
 python3 notebook/series_checks.py
 ```
 
-[集合通信脚本](./gpu_collectives/trace_collectives.py)逐轮检查单环、二项树、递归倍增与折半收集的来源覆盖，并复算八卡两节点的流量和时间。[NCCL 脚本](./nccl/trace_nccl.py)把环位置换成设备端块号，推演有效载荷与协议进度。[长程推理脚本](./series_checks.py)对照正文的教学输入与独立计算，适合先预测结果再运行。脚本不加载模型，不声称验证真实 GPU 路径、服务性能或恢复可靠性。
+[集合通信脚本](./gpu_collectives/trace_collectives.py)逐轮检查单环、二项树、递归倍增与折半收集的来源覆盖，并复算八卡两节点的流量和时间。[NCCL 脚本](./nccl/trace_nccl.py)把环位置换成设备端块号，推演有效载荷与协议进度。[稀疏注意力脚本](./sparse_attention/trace_sparse.py)逐行检查选块和归一化，可复现九行输入的四种故障。[长程推理脚本](./series_checks.py)对照正文的教学输入与独立计算，适合先预测结果再运行。脚本不加载模型，不声称验证真实 GPU 路径、服务性能或恢复可靠性。
 
 <a id="sources"></a>
 ## 本地资料表与阅读边界

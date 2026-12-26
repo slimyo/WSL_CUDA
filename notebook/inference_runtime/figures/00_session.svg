@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="374" viewBox="0 0 1000 374" role="img" aria-labelledby="title desc">
+<title id="title">图 0　从图 A 开始，取消图 B，再追加 B′</title><desc id="desc">首轮提交 A 后保存快照。第一次追加 B 被取消，恢复到已提交的 A。重启装入快照 A，追加 B′ 成功。</desc>
+<rect x="1" y="1" width="998" height="372" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 0</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">从图 A 开始，取消图 B，再追加 B′</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="36" y="154" width="163" height="77" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="117.5" y="199.6" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">图 A + 问题</text>
+<path d="M203 193 L247.8 193" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="258,193 246,186.4 246,199.6" fill="#2359a0"/>
+<rect x="265" y="137" width="202" height="112" rx="9" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="366" y="179" font-size="24" font-weight="700" fill="#026e63" text-anchor="middle">提交 A</text>
+<text x="366" y="217" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">C = 108，P = 107</text>
+<path d="M475 164 L534.8 164" fill="none" stroke="#ae430c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="545,164 533,157.4 533,170.6" fill="#ae430c"/>
+<rect x="550" y="136" width="140" height="56" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="620" y="171.1" font-size="21" font-weight="600" fill="#ae430c" text-anchor="middle">追加 B</text>
+<path d="M695 164 L759.8 164" fill="none" stroke="#ae430c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="770,164 758,157.4 758,170.6" fill="#ae430c"/>
+<rect x="776" y="136" width="171" height="56" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="861.5" y="171.1" font-size="21" font-weight="600" fill="#ae430c" text-anchor="middle">取消并回退</text>
+<path d="M861 131 V104 H366" fill="none" stroke="#ae430c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M366 104 L366 122.8" fill="none" stroke="#ae430c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="366,133 372.6,121 359.4,121" fill="#ae430c"/>
+<path d="M366 252 L366 277.8" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="366,288 372.6,276 359.4,276" fill="#026e63"/>
+<rect x="265" y="292" width="202" height="55" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="366" y="326.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">保存快照 A</text>
+<path d="M473 319 L535.8 319" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="546,319 534,312.4 534,325.6" fill="#026e63"/>
+<rect x="550" y="292" width="140" height="55" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="620" y="326.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">恢复 A</text>
+<path d="M695 319 L759.8 319" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="770,319 758,312.4 758,325.6" fill="#026e63"/>
+<rect x="776" y="292" width="171" height="55" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="861.5" y="326.3" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">追加 B′ 并提交</text>
+<text x="622" y="268" font-size="19" font-weight="600" fill="#465d72" text-anchor="middle">第二天重启</text>
+<text x="862" y="229" font-size="18" font-weight="600" fill="#ae430c" text-anchor="middle">候选 B 不进入历史</text>
+</g></svg>

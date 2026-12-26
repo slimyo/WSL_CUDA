@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="351" viewBox="0 0 1000 351" role="img" aria-labelledby="title desc">
+<title id="title">图 3.3　持有者先归零，设备上的读者还没有退出</title><desc id="desc">第三列若立即把页 2 交给新请求，旧读者可能读到新内容。分配代次只能保护管理信息。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="349" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 3.3</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">持有者先归零，设备上的读者还没有退出</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="187" y="125" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">时间向右</text>
+<rect x="205" y="94" width="185" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="297.5" y="124.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">派发读取</text>
+<rect x="395" y="94" width="185" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="487.5" y="124.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">取消乙</text>
+<rect x="585" y="94" width="185" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="677.5" y="124.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">淘汰缓存</text>
+<rect x="775" y="94" width="185" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="867.5" y="124.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">读取完成</text>
+<text x="187" y="188" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">持有者 O</text>
+<rect x="205" y="157" width="185" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="297.5" y="187.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">乙、缓存</text>
+<rect x="395" y="157" width="185" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="487.5" y="187.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">缓存</text>
+<rect x="585" y="157" width="185" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="677.5" y="187.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">空</text>
+<rect x="775" y="157" width="185" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="867.5" y="187.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">空</text>
+<text x="187" y="251" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">在途 I</text>
+<rect x="205" y="220" width="185" height="48" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="297.5" y="250.8" text-anchor="middle" font-weight="600" font-size="20" fill="#985107">读页 2</text>
+<rect x="395" y="220" width="185" height="48" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="487.5" y="250.8" text-anchor="middle" font-weight="600" font-size="20" fill="#985107">仍在读取</text>
+<rect x="585" y="220" width="185" height="48" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="677.5" y="250.8" text-anchor="middle" font-weight="600" font-size="20" fill="#985107">仍在读取</text>
+<rect x="775" y="220" width="185" height="48" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="867.5" y="250.8" text-anchor="middle" font-weight="600" font-size="20" fill="#006959">可归还</text>
+<path d="M30 292 L970 292" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="329" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">第三列若立即把页 2 交给新请求，旧读者可能读到新内容。分配代次只能保护管理信息。</text>
+</g></svg>

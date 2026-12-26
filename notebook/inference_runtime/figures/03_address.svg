@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="422" viewBox="0 0 1000 422" role="img" aria-labelledby="title desc">
+<title id="title">图 3.1　沿着逻辑位置 9954，分别找到主机地址和 GPU 槽</title><desc id="desc">块 2488 的第三行是 9954。按页表得到主机槽 2402，记录起点 691776 字节。动态槽 5 里的同一行对应 GPU 相对槽 2326。</desc>
+<rect x="1" y="1" width="998" height="420" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 3.1</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">沿着逻辑位置 9954，分别找到主机地址和 GPU 槽</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="34" y="108" width="247" height="64" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="157.5" y="147.1" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">块 2488，偏移 2</text>
+<path d="M289 140 L378.8 140" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="389,140 377,133.4 377,146.6" fill="#2359a0"/>
+<rect x="397" y="108" width="214" height="64" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="504" y="147.5" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">逻辑位置 9954</text>
+<path d="M504 173 V211 H242" fill="none" stroke="#465d72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M504 211 H756" fill="none" stroke="#465d72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M242 211 L242 231.8" fill="none" stroke="#465d72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="242,242 248.6,230 235.4,230" fill="#465d72"/>
+<rect x="35" y="245" width="414" height="142" rx="10" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="242" y="279" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">主机 · 逻辑页 155 映到页 37</text>
+<text x="242" y="320" font-size="21" font-weight="400" fill="#132d45" text-anchor="middle">37 × 64 + 34 = 槽 2402</text>
+<text x="242" y="361" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">记录起点 2402 × 288 B</text>
+<path d="M757 211 L757 231.8" fill="none" stroke="#465d72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="757,242 763.6,230 750.4,230" fill="#465d72"/>
+<rect x="550" y="245" width="414" height="142" rx="10" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="757" y="279" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">GPU 动态区 · 块槽 5</text>
+<text x="757" y="320" font-size="21" font-weight="400" fill="#132d45" text-anchor="middle">2304 + 4 × 5 + 2</text>
+<text x="757" y="361" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">相对槽 2326</text>
+<path d="M457 314 L528.8 314" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="539,314 527,307.4 527,320.6" fill="#026e63"/>
+<text x="498" y="301" font-size="18" font-weight="600" fill="#026e63" text-anchor="middle">换入</text>
+<text x="680" y="132" font-size="19" font-weight="400" fill="#465d72" text-anchor="start">页长 64 行</text>
+<text x="680" y="161" font-size="19" font-weight="400" fill="#465d72" text-anchor="start">每条记录 288 B</text>
+</g></svg>

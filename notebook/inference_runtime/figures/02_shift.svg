@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="382" viewBox="0 0 1000 382" role="img" aria-labelledby="title desc">
+<title id="title">图 2.2　图 B 占 64 行，文字坐标只推进 8 格</title><desc id="desc">模板从逻辑 108、坐标 24 起步。图 B 在 111 进入，三轴从 27 开始，图像结束后 175 的文字坐标为 35。</desc>
+<rect x="1" y="1" width="998" height="380" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 2.2</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">图 B 占 64 行，文字坐标只推进 8 格</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="316" y="119" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">末词</text>
+<rect x="232" y="149" width="169" height="51" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="316.5" y="181.3" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">107</text>
+<rect x="232" y="245" width="169" height="51" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="316.5" y="277.3" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">23</text>
+<path d="M316 204 L316 228.8" fill="none" stroke="#465d72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="316,239 322.6,227 309.4,227" fill="#465d72"/>
+<text x="503" y="119" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">新模板</text>
+<rect x="419" y="149" width="169" height="51" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="503.5" y="181.3" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">108–110</text>
+<rect x="419" y="245" width="169" height="51" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="503.5" y="277.3" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">24–26</text>
+<path d="M503 204 L503 228.8" fill="none" stroke="#465d72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="503,239 509.6,227 496.4,227" fill="#465d72"/>
+<text x="690" y="119" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">图 B</text>
+<rect x="606" y="149" width="169" height="51" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="690.5" y="181.3" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">111–174</text>
+<rect x="606" y="245" width="169" height="51" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="690.5" y="277.3" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">27–34</text>
+<path d="M690 204 L690 228.8" fill="none" stroke="#465d72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="690,239 696.6,227 683.4,227" fill="#465d72"/>
+<text x="877" y="119" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">图后文字</text>
+<rect x="793" y="149" width="169" height="51" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="877.5" y="181.3" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">175–178</text>
+<rect x="793" y="245" width="169" height="51" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="877.5" y="277.3" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">35–38</text>
+<path d="M877 204 L877 228.8" fill="none" stroke="#465d72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="877,239 883.6,227 870.4,227" fill="#465d72"/>
+<text x="35" y="182" font-size="22" font-weight="600" fill="#2359a0" text-anchor="start">逻辑位置</text>
+<text x="35" y="277" font-size="22" font-weight="600" fill="#026e63" text-anchor="start">坐标分量范围</text>
+<rect x="35" y="319" width="927" height="46" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="498.5" y="349.1" font-size="21" font-weight="500" fill="#132d45" text-anchor="middle">图前偏移 −84，图后偏移 −84 + 8 − 64 = −140。图内位置要按三轴计算。</text>
+</g></svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="390" viewBox="0 0 1000 390" role="img" aria-labelledby="title desc">
+<title id="title">图 3.1　同一张半满页上，两个请求都想写第 6 行</title><desc id="desc">两条分支仍共享完整的页 7。尾页各自可写后，G 和 X 不会相互覆盖。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="388" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 3.1</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">同一张半满页上，两个请求都想写第 6 行</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="242" y="127" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">共享尾页 2</text>
+<rect x="260" y="96" width="110" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="315" y="127.14" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">E</text>
+<rect x="375" y="96" width="110" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="430" y="127.14" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">F</text>
+<rect x="490" y="96" width="110" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="545" y="127.14" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">空</text>
+<rect x="605" y="96" width="110" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="660" y="127.14" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">空</text>
+<path d="M379 152 L291.47998304005085 206.7000105999682" stroke="#006959" stroke-width="2.8"/>
+<path d="M283 212l13.355973288080136 -1.2719974560076341l-6.359987280038162 -10.175979648061055Z" fill="#006959"/>
+<path d="M593 152 L702.086148697932 207.4675332362366" stroke="#644399" stroke-width="2.8"/>
+<path d="M711 212l-7.9771415042236 -10.787270897756914l-5.438960116516091 10.696621562481646Z" fill="#644399"/>
+<text x="205" y="200" text-anchor="middle" font-weight="500" font-size="19" fill="#006959">甲复制有效行</text>
+<text x="803" y="200" text-anchor="middle" font-weight="500" font-size="19" fill="#644399">乙保留旧页</text>
+<rect x="46" y="224" width="100" height="55" rx="8" fill="#e2efff" stroke="none"/>
+<text x="96" y="258.64" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">E</text>
+<rect x="151" y="224" width="100" height="55" rx="8" fill="#e2efff" stroke="none"/>
+<text x="201" y="258.64" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">F</text>
+<rect x="256" y="224" width="100" height="55" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="306" y="258.64" text-anchor="middle" font-weight="600" font-size="21" fill="#006959">G</text>
+<rect x="361" y="224" width="100" height="55" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="411" y="258.64" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">空</text>
+<rect x="543" y="224" width="100" height="55" rx="8" fill="#e2efff" stroke="none"/>
+<text x="593" y="258.64" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">E</text>
+<rect x="648" y="224" width="100" height="55" rx="8" fill="#e2efff" stroke="none"/>
+<text x="698" y="258.64" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">F</text>
+<rect x="753" y="224" width="100" height="55" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="803" y="258.64" text-anchor="middle" font-weight="600" font-size="21" fill="#644399">X</text>
+<rect x="858" y="224" width="100" height="55" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="908" y="258.64" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">空</text>
+<text x="256" y="311" text-anchor="middle" font-weight="500" font-size="21" fill="#006959">新页 9　写槽 38</text>
+<text x="753" y="311" text-anchor="middle" font-weight="500" font-size="21" fill="#644399">旧页 2　写槽 10</text>
+<path d="M30 331 L970 331" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="368" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">两条分支仍共享完整的页 7。尾页各自可写后，G 和 X 不会相互覆盖。</text>
+</g></svg>

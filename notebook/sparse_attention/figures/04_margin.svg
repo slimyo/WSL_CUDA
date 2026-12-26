@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="426" viewBox="0 0 1000 426" role="img" aria-labelledby="title desc">
+<title id="title">图 4.2　第 1 名和第 2 名相差 2 分，扰动多大会换位</title><desc id="desc">块 0 的原分为 3，块 1 为 5。每项扰动 0.75 时两个区间分离，扰动 1 时两区间正好相接，可能并列。</desc>
+<rect x="1" y="1" width="998" height="424" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 4.2</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">第 1 名和第 2 名相差 2 分，扰动多大会换位</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M208 132 L208 342" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<text x="208" y="116" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">1</text>
+<path d="M353 132 L353 342" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<text x="353" y="116" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">2</text>
+<path d="M498 132 L498 342" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<text x="498" y="116" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">3</text>
+<path d="M643 132 L643 342" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<text x="643" y="116" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">4</text>
+<path d="M788 132 L788 342" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<text x="788" y="116" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">5</text>
+<path d="M933 132 L933 342" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<text x="933" y="116" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">6</text>
+<text x="33" y="184" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">δ = 0.75</text>
+<path d="M389.3 177 L606.8 177" fill="none" stroke="#2359a0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M389.3 166 L389.3 188" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M606.8 166 L606.8 188" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="498" cy="177" r="7" fill="#2359a0" stroke="none" stroke-width="2"/>
+<text x="498" y="158" font-size="19" font-weight="600" fill="#2359a0" text-anchor="middle">块 0</text>
+<path d="M679.3 177 L896.8 177" fill="none" stroke="#026e63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M679.3 166 L679.3 188" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M896.8 166 L896.8 188" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="788" cy="177" r="7" fill="#026e63" stroke="none" stroke-width="2"/>
+<text x="788" y="158" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">块 1</text>
+<text x="643" y="218" font-size="19" font-weight="600" fill="#132d45" text-anchor="middle">最小间距 0.5</text>
+<text x="33" y="299" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">δ = 1</text>
+<path d="M353 292 L643 292" fill="none" stroke="#2359a0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M353 281 L353 303" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M643 281 L643 303" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="498" cy="292" r="7" fill="#2359a0" stroke="none" stroke-width="2"/>
+<text x="498" y="273" font-size="19" font-weight="600" fill="#2359a0" text-anchor="middle">块 0</text>
+<path d="M643 292 L933 292" fill="none" stroke="#026e63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M643 281 L643 303" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M933 281 L933 303" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="788" cy="292" r="7" fill="#026e63" stroke="none" stroke-width="2"/>
+<text x="788" y="273" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">块 1</text>
+<text x="643" y="333" font-size="19" font-weight="600" fill="#ae430c" text-anchor="middle">最坏情况在 4 分并列</text>
+<circle cx="643" cy="292" r="7" fill="#ffffff" stroke="#ae430c" stroke-width="3"/>
+<text x="500" y="388" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">彩线表示允许的分数范围。比较的是省略共同缩放后的分数。</text>
+</g></svg>

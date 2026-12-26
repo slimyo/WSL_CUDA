@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="455" viewBox="0 0 1000 455" role="img" aria-labelledby="title desc">
+<title id="title">图 5.1　三个最远长度分别是 12、14、16，能在 12 接着算吗？</title><desc id="desc">从右向左找第一列全打勾的位置。12 缺递推副本，10 落在页中间，8 满足三项。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="453" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 5.1</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">三个最远长度分别是 12、14、16，能在 12 接着算吗？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="207" y="120" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">前缀长度</text>
+<rect x="225" y="92" width="99.28571428571429" height="42" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="274.64285714285717" y="119.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">0</text>
+<rect x="329.2857142857143" y="92" width="99.28571428571429" height="42" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="378.92857142857144" y="119.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">4</text>
+<rect x="433.57142857142856" y="92" width="99.28571428571429" height="42" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="483.2142857142857" y="119.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">8</text>
+<rect x="537.8571428571429" y="92" width="99.28571428571429" height="42" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="587.5" y="119.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">10</text>
+<rect x="642.1428571428571" y="92" width="99.28571428571429" height="42" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="691.7857142857142" y="119.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">12</text>
+<rect x="746.4285714285714" y="92" width="99.28571428571429" height="42" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="796.0714285714286" y="119.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">14</text>
+<rect x="850.7142857142858" y="92" width="99.28571428571429" height="42" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="900.3571428571429" y="119.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">16</text>
+<text x="207" y="176" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">KV 整页</text>
+<rect x="225" y="146" width="99.28571428571429" height="46" rx="8" fill="#e2efff" stroke="none"/>
+<text x="274.64285714285717" y="176.48" text-anchor="middle" font-weight="600" font-size="22" fill="#175993">✓</text>
+<rect x="329.2857142857143" y="146" width="99.28571428571429" height="46" rx="8" fill="#e2efff" stroke="none"/>
+<text x="378.92857142857144" y="176.48" text-anchor="middle" font-weight="600" font-size="22" fill="#175993">✓</text>
+<rect x="433.57142857142856" y="146" width="99.28571428571429" height="46" rx="8" fill="#e2efff" stroke="none"/>
+<text x="483.2142857142857" y="176.48" text-anchor="middle" font-weight="600" font-size="22" fill="#175993">✓</text>
+<rect x="537.8571428571429" y="146" width="99.28571428571429" height="46" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="587.5" y="176.48" text-anchor="middle" font-weight="600" font-size="22" fill="#17344d">–</text>
+<rect x="642.1428571428571" y="146" width="99.28571428571429" height="46" rx="8" fill="#e2efff" stroke="none"/>
+<text x="691.7857142857142" y="176.48" text-anchor="middle" font-weight="600" font-size="22" fill="#175993">✓</text>
+<rect x="746.4285714285714" y="146" width="99.28571428571429" height="46" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="796.0714285714286" y="176.48" text-anchor="middle" font-weight="600" font-size="22" fill="#17344d">–</text>
+<rect x="850.7142857142858" y="146" width="99.28571428571429" height="46" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="900.3571428571429" y="176.48" text-anchor="middle" font-weight="600" font-size="22" fill="#17344d">–</text>
+<text x="207" y="235" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">递推与短窗口</text>
+<rect x="225" y="205" width="99.28571428571429" height="46" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="274.64285714285717" y="235.48" text-anchor="middle" font-weight="600" font-size="22" fill="#644399">✓</text>
+<rect x="329.2857142857143" y="205" width="99.28571428571429" height="46" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="378.92857142857144" y="235.48" text-anchor="middle" font-weight="600" font-size="22" fill="#17344d">–</text>
+<rect x="433.57142857142856" y="205" width="99.28571428571429" height="46" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="483.2142857142857" y="235.48" text-anchor="middle" font-weight="600" font-size="22" fill="#644399">✓</text>
+<rect x="537.8571428571429" y="205" width="99.28571428571429" height="46" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="587.5" y="235.48" text-anchor="middle" font-weight="600" font-size="22" fill="#644399">✓</text>
+<rect x="642.1428571428571" y="205" width="99.28571428571429" height="46" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="691.7857142857142" y="235.48" text-anchor="middle" font-weight="600" font-size="22" fill="#17344d">–</text>
+<rect x="746.4285714285714" y="205" width="99.28571428571429" height="46" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="796.0714285714286" y="235.48" text-anchor="middle" font-weight="600" font-size="22" fill="#644399">✓</text>
+<rect x="850.7142857142858" y="205" width="99.28571428571429" height="46" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="900.3571428571429" y="235.48" text-anchor="middle" font-weight="600" font-size="22" fill="#17344d">–</text>
+<text x="207" y="294" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">索引与未满组</text>
+<rect x="225" y="264" width="99.28571428571429" height="46" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="274.64285714285717" y="294.48" text-anchor="middle" font-weight="600" font-size="22" fill="#985107">✓</text>
+<rect x="329.2857142857143" y="264" width="99.28571428571429" height="46" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="378.92857142857144" y="294.48" text-anchor="middle" font-weight="600" font-size="22" fill="#985107">✓</text>
+<rect x="433.57142857142856" y="264" width="99.28571428571429" height="46" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="483.2142857142857" y="294.48" text-anchor="middle" font-weight="600" font-size="22" fill="#985107">✓</text>
+<rect x="537.8571428571429" y="264" width="99.28571428571429" height="46" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="587.5" y="294.48" text-anchor="middle" font-weight="600" font-size="22" fill="#985107">✓</text>
+<rect x="642.1428571428571" y="264" width="99.28571428571429" height="46" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="691.7857142857142" y="294.48" text-anchor="middle" font-weight="600" font-size="22" fill="#985107">✓</text>
+<rect x="746.4285714285714" y="264" width="99.28571428571429" height="46" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="796.0714285714286" y="294.48" text-anchor="middle" font-weight="600" font-size="22" fill="#985107">✓</text>
+<rect x="850.7142857142858" y="264" width="99.28571428571429" height="46" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="900.3571428571429" y="294.48" text-anchor="middle" font-weight="600" font-size="22" fill="#985107">✓</text>
+<text x="207" y="353" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">共同点</text>
+<rect x="225" y="323" width="99.28571428571429" height="46" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="274.64285714285717" y="353.48" text-anchor="middle" font-weight="600" font-size="22" fill="#006959">0</text>
+<rect x="329.2857142857143" y="323" width="99.28571428571429" height="46" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="378.92857142857144" y="353.48" text-anchor="middle" font-weight="600" font-size="22" fill="#17344d">–</text>
+<rect x="433.57142857142856" y="323" width="99.28571428571429" height="46" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="483.2142857142857" y="353.48" text-anchor="middle" font-weight="600" font-size="22" fill="#006959">8</text>
+<rect x="537.8571428571429" y="323" width="99.28571428571429" height="46" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="587.5" y="353.48" text-anchor="middle" font-weight="600" font-size="22" fill="#17344d">–</text>
+<rect x="642.1428571428571" y="323" width="99.28571428571429" height="46" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="691.7857142857142" y="353.48" text-anchor="middle" font-weight="600" font-size="22" fill="#17344d">–</text>
+<rect x="746.4285714285714" y="323" width="99.28571428571429" height="46" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="796.0714285714286" y="353.48" text-anchor="middle" font-weight="600" font-size="22" fill="#17344d">–</text>
+<rect x="850.7142857142858" y="323" width="99.28571428571429" height="46" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="900.3571428571429" y="353.48" text-anchor="middle" font-weight="600" font-size="22" fill="#17344d">–</text>
+<path d="M30 396 L970 396" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="433" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">从右向左找第一列全打勾的位置。12 缺递推副本，10 落在页中间，8 满足三项。</text>
+</g></svg>

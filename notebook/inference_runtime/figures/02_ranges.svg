@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="377" viewBox="0 0 1000 377" role="img" aria-labelledby="title desc">
+<title id="title">图 2.1　换图时，107、108 和 111 分别是哪条边界</title><desc id="desc">行 107 是旧回答的末词。108 为追加输入的起点，111 为新图的起点。执行需要从 107 补算，共 72 行。</desc>
+<rect x="1" y="1" width="998" height="375" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 2.1</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">换图时，107、108 和 111 分别是哪条边界</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="142" width="188" height="65" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="134" y="181.6" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">已经算完的 A</text>
+<rect x="233" y="142" width="105" height="65" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="285.5" y="181.6" font-size="21" font-weight="600" fill="#ae430c" text-anchor="middle">末词</text>
+<rect x="343" y="142" width="160" height="65" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="423" y="181.6" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">新模板</text>
+<rect x="508" y="142" width="282" height="65" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="649" y="181.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">图 B 或 B′</text>
+<rect x="795" y="142" width="159" height="65" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="874.5" y="181.6" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">问题等</text>
+<text x="40" y="127" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">0</text>
+<text x="233" y="127" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">107</text>
+<text x="343" y="127" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">108</text>
+<text x="508" y="127" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">111</text>
+<text x="795" y="127" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">175</text>
+<text x="959" y="127" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">179</text>
+<path d="M233 213 L233 241" fill="none" stroke="#ae430c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M233 241 L947.8 241" fill="none" stroke="#ae430c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="958,241 946,234.4 946,247.6" fill="#ae430c"/>
+<rect x="594" y="224" width="278" height="34" rx="3" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="733" y="248" font-size="20" font-weight="600" fill="#ae430c" text-anchor="middle">从 107 补算，共 72 行</text>
+<path d="M343 213 L343 290" fill="none" stroke="#132d45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M343 290 L947.8 290" fill="none" stroke="#132d45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="958,290 946,283.4 946,296.6" fill="#132d45"/>
+<rect x="594" y="273" width="278" height="34" rx="3" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="733" y="297" font-size="20" font-weight="600" fill="#132d45" text-anchor="middle">从 108 追加，共 71 行</text>
+<path d="M508 213 L508 339" fill="none" stroke="#026e63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M508 339 L947.8 339" fill="none" stroke="#026e63" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="958,339 946,332.4 946,345.6" fill="#026e63"/>
+<rect x="594" y="322" width="278" height="34" rx="3" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="733" y="346" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">从 111 起两张图不同</text>
+<text x="40" y="345" font-size="18" font-weight="400" fill="#465d72" text-anchor="start">各段宽度仅示意</text>
+</g></svg>

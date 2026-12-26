@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="366" viewBox="0 0 1000 366" role="img" aria-labelledby="title desc">
+<title id="title">图 3.4　524288 行时，主 QK 省下的工作和索引花掉的工作</title><desc id="desc">只比较点积乘加数。索引与入选主 QK 合计 9 份，实际延迟还受读写、选块和投影影响。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="364" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 3.4</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">524288 行时，主 QK 省下的工作和索引花掉的工作</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="198" y="141" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">全量主 QK</text>
+<rect x="213" y="114" width="601.6" height="36" rx="1" fill="#708395" stroke="none"/>
+<text x="912" y="140" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">256 份</text>
+<text x="198" y="204" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">枚举索引</text>
+<rect x="213" y="177" width="18.8" height="36" rx="1" fill="#2867ab" stroke="none"/>
+<text x="912" y="203" text-anchor="middle" font-weight="500" font-size="19" fill="#175993">8 份</text>
+<text x="198" y="267" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">入选主 QK</text>
+<rect x="213" y="240" width="2.35" height="36" rx="1" fill="#138571" stroke="none"/>
+<text x="912" y="266" text-anchor="middle" font-weight="500" font-size="19" fill="#006959">1 份</text>
+<text x="426" y="98" text-anchor="middle" font-weight="500" font-size="17" fill="#496174">每份 = 8,388,608 个乘加项</text>
+<path d="M30 307 L970 307" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="344" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">只比较点积乘加数。索引与入选主 QK 合计 9 份，实际延迟还受读写、选块和投影影响。</text>
+</g></svg>

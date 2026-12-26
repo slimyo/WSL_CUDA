@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="367" viewBox="0 0 1000 367" role="img" aria-labelledby="title desc">
+<title id="title">图 3.2　复制刚发出去，甲就取消了，页 9 归谁？</title><desc id="desc">沿下半图从右往左读。撤销映射可以阻止新的读取，不能撤销已经提交的写入。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="365" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 3.2</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">复制刚发出去，甲就取消了，页 9 归谁？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<rect x="36" y="90" width="199" height="56" rx="8" fill="#e2efff" stroke="none"/>
+<text x="135.5" y="124.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">固定旧版</text>
+<path d="M240 118 L264 118" stroke="#496174" stroke-width="2.8"/>
+<path d="M274 118l-12 -6l0 12Z" fill="#496174"/>
+<rect x="279" y="90" width="199" height="56" rx="8" fill="#e2efff" stroke="none"/>
+<text x="378.5" y="124.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">预留页 9</text>
+<path d="M483 118 L507 118" stroke="#496174" stroke-width="2.8"/>
+<path d="M517 118l-12 -6l0 12Z" fill="#496174"/>
+<rect x="522" y="90" width="199" height="56" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="621.5" y="124.8" text-anchor="middle" font-weight="600" font-size="20" fill="#985107">复制 E、F</text>
+<path d="M726 118 L750 118" stroke="#496174" stroke-width="2.8"/>
+<path d="M760 118l-12 -6l0 12Z" fill="#496174"/>
+<rect x="765" y="90" width="199" height="56" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="864.5" y="124.8" text-anchor="middle" font-weight="600" font-size="20" fill="#644399">检查请求版本</text>
+<path d="M846 151 L846 170" stroke="#644399" stroke-width="2.8"/>
+<path d="M846 180l5.999999999999999 -12l-12 7.347880794884119e-16Z" fill="#644399"/>
+<rect x="725" y="187" width="245" height="101" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="847.5" y="229.8" text-anchor="middle" font-weight="600" font-size="20" fill="#644399">甲还持有</text>
+<text x="847.5" y="258.8" text-anchor="middle" font-weight="600" font-size="20" fill="#644399">原版本吗？</text>
+<path d="M720 211 L646 211" stroke="#006959" stroke-width="2.8"/>
+<path d="M636 211l12 5.999999999999998l-1.4695761589768238e-15 -12Z" fill="#006959"/>
+<text x="680" y="204" text-anchor="middle" font-weight="500" font-size="17" fill="#006959">是</text>
+<rect x="467" y="189" width="163" height="44" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="548.5" y="217.46" text-anchor="middle" font-weight="600" font-size="19" fill="#006959">发布新表</text>
+<path d="M462 211 L415 211" stroke="#006959" stroke-width="2.8"/>
+<path d="M405 211l12 5.999999999999998l-1.4695761589768238e-15 -12Z" fill="#006959"/>
+<rect x="39" y="189" width="360" height="44" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="219" y="217.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">新表消费者等复制就绪</text>
+<path d="M720 270 L646 270" stroke="#a4343e" stroke-width="2.8"/>
+<path d="M636 270l12 5.999999999999998l-1.4695761589768238e-15 -12Z" fill="#a4343e"/>
+<text x="680" y="263" text-anchor="middle" font-weight="500" font-size="17" fill="#a4343e">否</text>
+<rect x="467" y="248" width="163" height="44" rx="8" fill="#ffe8ec" stroke="none"/>
+<text x="548.5" y="276.46" text-anchor="middle" font-weight="600" font-size="19" fill="#a4343e">放弃新表</text>
+<path d="M462 270 L415 270" stroke="#a4343e" stroke-width="2.8"/>
+<path d="M405 270l12 5.999999999999998l-1.4695761589768238e-15 -12Z" fill="#a4343e"/>
+<rect x="39" y="248" width="360" height="44" rx="8" fill="#ffe8ec" stroke="none"/>
+<text x="219" y="276.12" text-anchor="middle" font-weight="600" font-size="18" fill="#a4343e">最后一次访问完成后归还页 9</text>
+<path d="M30 308 L970 308" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="345" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">沿下半图从右往左读。撤销映射可以阻止新的读取，不能撤销已经提交的写入。</text>
+</g></svg>

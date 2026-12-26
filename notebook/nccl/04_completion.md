@@ -1,22 +1,25 @@
-# 04　从一次跨机发送到下游真正读到结果
+# 第 4 章　数据跨过网卡以后，下一层什么时候能读
 
 [上一章　设备协议](./03_protocols.md) · [专题目录](./00_README.md) · 50 分钟 · [系列总目录](../SERIES.md)
 
-[数据与控制](#net) · [一次收发](#proxy) · [进度差](#gaps) · [流与事件](#events) · [分组提交](#groups) · [等待诊断](#diagnosis) · [退出与恢复](#lifecycle) · [综合题](#rewrite)
+上一章中，rank 2 把块 1 算成 `[1010,-2,-99,0]`。下一跳是另一台机器上的 rank 1。发送代理报告完成，接收代理也说数据到了。此时 rank 1 能直接让下一层读这两个数吗？
 
-rank 2 把块 1 归约成 `[1010,-2,-99,0]`，接下来要发给另一台机器的 rank 1。假设你拿到三条信息。
+本章沿这 16 字节走到消费流，再用四条时间线追查一次延迟。网络请求的状态更新、三流代码和日志命令放在[配套代码与实验](./coding/04_completion.md)。
 
-- rank 2 的发送代理确认发送完成。
-- rank 1 的接收代理确认网络接收完成。
-- rank 1 的消费流已经等到了一个叫 `reduced` 的 CUDA 事件。
+## 1　本章学习目标
 
-**哪一条能保证 rank 1 的下一层可以读出 $(1010,-2)$？** 第一条关系到发送缓冲能否复用，第二条说明网络接收的进度。要判断第三条，还得查清谁记录了这个事件、它排在什么工作之后。
+1. 把跨机传输画成数据路径与两端的进度通知。
+2. 从接收侧相邻计数的差判断数据等在哪一步。
+3. 用三个事件保护一块跨流复用的显存。
+4. 比较多个 rank 的时间线，区分晚到、通信期间等待和消费排队。
+
+## 2　一片数据怎样跨过两张网卡
+
+沿用 Ring + Simple 的一条普通 NET 路径。本例有主机代理线程负责网络请求，协议缓冲由本次连接独立使用。其他传输方式需要重新核对完成条件。
 
 <a id="net"></a>
 
-## 1　跨机传输为什么需要两对 head 和 tail
-
-上一章在可直接映射的普通缓冲上推导了生产与消费。现在选定 NCCL v2.28.3-1 的一条常见 NET 路径，使用主机代理、Simple 协议、非共享的协议缓冲，按普通请求检查完成。暂不展开直接注册用户缓冲、网络卸载和其他协议的特例。
+### 2.1　数据经过哪里，进度由谁通知
 
 假定两端都能使用 GPUDirect RDMA（GDR）。rank 2 的 GPU 做完局部归约，把结果写进发送缓冲。网卡可以访问已经映射和注册的 GPU 内存。另一端的 GPU 从接收缓冲读出结果，再写到用户数组并继续转发。
 
@@ -31,35 +34,17 @@ rank 2 把块 1 归约成 `[1010,-2,-99,0]`，接下来要发给另一台机器�
 
 若某端无法使用 GDR，数据还可能经过主机缓冲。即使有 GDR，图中的设备缓冲也可以属于通信库。直接访问 GPU 内存、直接读写应用输入输出、是否还需主机维持进度，是三个独立问题。参考 [GPUDirect RDMA 的内存访问与顺序说明](https://docs.nvidia.com/cuda/gpudirect-rdma/index.html)。
 
-再读 [ncclProxyProgress](https://github.com/NVIDIA/nccl/blob/v2.28.3-1/src/proxy.cc#L939-L978) 和 [progressOps](https://github.com/NVIDIA/nccl/blob/v2.28.3-1/src/proxy.cc#L752-L766)。代理线程反复检查活动工作，调用对应的推进函数。一次检查发现网络请求还不满足条件，可以返回并在以后再次检查。数据由网卡移动时，主机线程若迟迟得不到调度，下一次提交、完成检查或发布也可能推迟。因此，看到 CPU 忙时，还要分清线程是在轮询请求，还是在搬运数据。
+代理线程还要持续检查未完成的请求。即使网卡在直接搬运数据，线程迟迟得不到调度，也可能推迟下一次请求提交和完成通知。
 
 <a id="proxy"></a>
 
-## 2　把第 4 次发送的 16 字节跟到底
+### 2.2　跟到接收 GPU 真正读完
 
 [rank 2 的发送顺序](./03_protocols.md#primitive)为块 0、3、2、1、0、3。块 1 是该方向第 4 次发送。前三次各推进 4 step，当前块的相对起点为 12。它的第一片有 16 B，第二片为空，两片各推进 2 step。
 
-为区分相对和累计计数，假设发送侧本次任务的 `base=40`，接收侧 `base=80`。在同一边的两端，子任务各自按本地基准定位。当前第一片在发送侧对应 $[52,54)$，接收侧对应 $[92,94)$，两边的起始槽恰好都是 4。协议缓冲的这个槽号与用户矩阵的元素偏移 4 得自完全不同的计算。
+假设之前的片都已完成。接收代理先安排可写缓冲并提交接收请求。发送 GPU 写好数据，发送代理才具备提交发送的条件。发送完成后，本地发送槽可以按窗口规则归还，此时不能据此判断接收 GPU 是否消费了这片数据。
 
-### 2.1　接收端先留一个位置
-
-看 [recvProxyProgress 的窗口检查](https://github.com/NVIDIA/nccl/blob/v2.28.3-1/src/transport/net.cc#L1417-L1445)与[提交接收请求](https://github.com/NVIDIA/nccl/blob/v2.28.3-1/src/transport/net.cc#L1476-L1495)。代理准备目的指针、容量、匹配信息和已注册内存的句柄。可用深度受连接资源和并发子任务约束。若先前的片尚未归还，不能无条件把新的接收挂到同一块内存里。
-
-假设 `posted=12`，窗口还有空位。调用 `irecv` 后，普通路径只有拿到有效请求才把 `posted` 增到 14。它的含义是网络后端已经接下这项工作。数据可能还在发送方，接收 GPU 此时不能凭 `posted` 去读。
-
-### 2.2　发送方看到的 posted 为何是另一回事
-
-沿 [sendProxyProgress](https://github.com/NVIDIA/nccl/blob/v2.28.3-1/src/transport/net.cc#L1217-L1282) 阅读。这里 `posted` 表示发送侧给 GPU 准备到哪里。发送代理还要查看 FIFO 的长度字段和 GPU 发布的进度。普通 Simple 分支里，长度初始哨兵为 $-1$，写成 0 表示一个已给出长度的空片。若把 0 也当成未就绪，就会在前面的空块停下。
-
-假设发送 GPU 已发布到累计步 54，代理当前 `transmitted=12`，这片的起点是 $40+12=52$。对照代码，发送侧检查的是已发布的 tail 超过当前起点，并结合 FIFO 长度可用。这里每次按 2 step 发布，所以 54 表示整片可见。
-
-1. 代理调用 [isend](https://github.com/NVIDIA/nccl/blob/v2.28.3-1/src/transport/net.cc#L1318-L1332)。返回的请求指针有效，才将发送侧 `transmitted` 从 12 改为 14。若后端这次还不能接下请求，代理要继续尝试。
-2. 代理在[发送完成检查](https://github.com/NVIDIA/nccl/blob/v2.28.3-1/src/transport/net.cc#L1334-L1353)中调用 `test`。普通非共享缓冲下，完成后先把相应槽的长度恢复为 $-1$，按顺序推进 `done`，再把相应的 `head` 交还给本地生产方。
-3. 假定此前的片均已完成，这次归还后发送端可以观察到累计边界 $40+14=54$。现在发送 GPU 可按窗口条件复用旧槽。远端 GPU 是否已经消费，还没有由此得到证明。
-
-### 2.3　接收完成、对 GPU 可见、GPU 已消费
-
-再回到接收端。为了便于核对，下表只跟踪这一片，假设本任务前 12 步已经完成，暂时没有后续请求抢先推进。
+现在留在接收机上。用一张表记录网络后端接下请求、接收完成、向 GPU 发布和 GPU 归还这四件事。每列都按本次任务的相对步号计。
 
 | 刚刚发生的动作 | `posted` | `received` | `transmitted` | `done` | 此时缺少什么 |
 |---|---:|---:|---:|---:|---|
@@ -68,15 +53,11 @@ rank 2 把块 1 归约成 `[1010,-2,-99,0]`，接下来要发给另一台机器�
 | 处理完成并通知 GPU | 14 | 14 | 14 | 12 | GPU 消费和归还 |
 | 代理观察到 GPU 的 `head` | 14 | 14 | 14 | 14 | 这一片已收尾，仍可能有后续片 |
 
-[接收完成处理](https://github.com/NVIDIA/nccl/blob/v2.28.3-1/src/transport/net.cc#L1504-L1538)把实际长度与进度记下来。非空 Simple 数据、GDR 路径和平台的 `needFlush` 条件一起决定是否要进一步处理。具体分支可能走专门的读操作，也可能交给网络插件的 [iflush](https://github.com/NVIDIA/nccl/blob/v2.28.3-1/src/transport/net.cc#L1542-L1567)。不能给所有接收统一加一次 flush，更不能用一次 CPU 轮询代替平台要求的可见性保证。
-
-[向 GPU 发布](https://github.com/NVIDIA/nccl/blob/v2.28.3-1/src/transport/net.cc#L1572-L1594)时，如果还有待完成的处理请求，先等它完成，再推进 `transmitted`，更新接收 `tail`。本例是 $80+14=94$。rank 1 的 `WaitRecv` 看到条件满足，才能处理该片。最后 GPU 更新归还进度，代理[检查接收 head](https://github.com/NVIDIA/nccl/blob/v2.28.3-1/src/transport/net.cc#L1599-L1623)，推进 `done`。
-
-至此可以给两个同名字段下不同注解。发送代理的 `transmitted` 表示有效发送请求已经提交。接收代理的 `transmitted` 对应向接收 GPU 交付的进度。它们不能直接相减来估算网络里的字节数。
+数据已经到达时，某些平台还要求做额外处理才能让 GPU 安全观察到新值。只有处理完成，代理才推进接收侧的 `tail`。最终 GPU 读完并归还，代理才能确认这一片结束。
 
 <a id="gaps"></a>
 
-## 3　连续三张快照，能把等待缩小到哪一步
+### 2.3　从进度差看是哪一步停住了
 
 只选同一个接收子任务，保持 rank、peer、通道、方向、操作代次和基准不变。普通路径满足
 
@@ -100,32 +81,21 @@ $$
 
 **反向追一次背压。** rank 1 已经看见来自 2 的块，但它还要转发给 3。如果 $1\to3$ 的发送窗口满，融合原语还可能等出边空间，不能完成入边消费。随后接收代理不能无限提交新请求，上游也会失去发送机会。最后在 rank 2 看到的可能只是“发送一直没完”。这时只检查 $2\to1$ 的网卡，就漏掉了更早的阻塞条件。
 
-用 `python3 trace_nccl.py --progress 12 12 10 8` 复算第二行。以上四个字段来自源码内部状态，常规 INFO 日志并不保证逐片输出。没有抓到这些状态时，表格只能用于设计下一次观察，不能当成设备实测证据。
+**读到这里，试着回答**　如果发送端已归还槽，接收端只到了表中的第二行，此时还能缺哪些动作？接收 GPU 的下一条出边又怎样拖慢入边？
+
+## 3　谁能使用结果，谁能覆盖结果
+
+首片接收完成只能说明这片数据的进度。应用需要的是这次集合操作在本卡的全部输出。现在把观察点从代理线程移回 CUDA 流。
 
 <a id="events"></a>
 
-## 4　从最后一次设备写出，到下游第一次读取
+### 3.1　用三个事件保护一块原地缓冲
 
 即使 rank 1 已经读完来自 rank 2 的这一片，其他片和其他通道仍可能在工作。应用关心的是整个结果。生产流写入 $P$，通信流用 $P$ 得出 $Y$，消费流读取 $Y$。原地操作令 $Y$ 与 $P$ 共用一块显存。
 
 ![图 4.2　生产流用 ready 通知通信流，通信流用 reduced 通知消费流，消费流用 consumed 允许下一轮覆写](./figures/04_streams.svg)
 
 横着看，每条流上的操作按提交顺序执行。沿竖箭头看，圆点所在的流记录事件，箭头指向的流等待它。前两条箭头保证读到本轮结果，最后一条朝上，防止下一轮写入过早覆盖这个结果。
-
-[流语义](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/streams.html)允许把本地依赖写成下面的程序。这里采用普通阻塞型通信器、一次独立调用、同一设备上的三条显式流。`CHECK_CUDA` 和 `CHECK_NCCL` 表示检查状态，失败时停止本路径并走错误处理。设备缓冲、流和事件已创建，生产和消费函数只表示调用位置。
-
-```cpp
-produce(P, producer);
-CHECK_CUDA(cudaEventRecord(ready, producer));
-CHECK_CUDA(cudaStreamWaitEvent(commStream, ready, 0));
-CHECK_NCCL(ncclAllReduce(P, P, 8, ncclFloat32, ncclSum, comm, commStream));
-CHECK_CUDA(cudaEventRecord(reduced, commStream));
-CHECK_CUDA(cudaStreamWaitEvent(consumer, reduced, 0));
-consume(P, consumer);
-CHECK_CUDA(cudaEventRecord(consumed, consumer));
-CHECK_CUDA(cudaStreamWaitEvent(producer, consumed, 0));
-produce_next(P, producer);
-```
 
 从图中最右边的箭头开始，每次只去掉一个事件依赖，看看哪两次访问会冲突。
 
@@ -139,22 +109,13 @@ produce_next(P, producer);
 
 <a id="groups"></a>
 
-## 5　分组提交会怎样改变这张图
+### 3.2　把事件放在真正的提交之后
 
 一个线程驱动多卡时，若先对第一张卡发出可能阻塞的调用，再轮到第二张卡，第一张可能一直等第二张进入。另一类例子是[需要并发推进的点对点收发](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/p2p.html)，一组互相依赖的 `ncclSend` 和 `ncclRecv` 要一起交给库。分组解决提交组织问题，也允许把相容的任务合在一起规划。它不会自动修复各成员的逻辑次序。
 
-### 错误程序里，事件确实可能成功
+组内调用返回时，通信可能还没入流。若这时就记录 `reduced`，流上可能出现 `ready → reduced → AllReduce`。消费者确实等到了事件，却仍然可能读到旧数据。
 
-```cpp
-ncclGroupStart();
-ncclAllReduce(P, P, 8, ncclFloat32, ncclSum, comm, commStream);
-cudaEventRecord(reduced, commStream);  // 记录太早
-ncclGroupEnd();
-cudaStreamWaitEvent(consumer, reduced, 0);
-consume(P, consumer);
-```
-
-沿[组深度](./02_planning.md#enqueue)看，在 `cudaEventRecord` 执行时，通信任务可能只存在于主机规划器里。此时通信流上排好的顺序可能是 `ready → reduced → AllReduce`。事件查询成功，恰好证明它前面的工作完成了，覆盖不到之后才提交的集合通信。应把记录操作移到**最外层组成功完成提交之后**。多卡时还需回到每个事件所属的设备，在各自的通信流上记录。
+应在最外层组完成提交之后，再回到各设备的通信流记录事件。非阻塞通信器若返回 `ncclInProgress`，应先确认组内所有相关通信器的提交状态。
 
 | 观察到的主机状态 | 能否据此把依赖事件排到通信之后 | 能否直接在 CPU 读取设备结果 |
 |---|---|---|
@@ -163,28 +124,17 @@ consume(P, consumer);
 | 非阻塞组返回 `ncclInProgress` | 等所有相关通信器完成后台提交 | 不能 |
 | 通信后的 CUDA 事件成功完成，且无相关错误 | 已确认本地记录点之前的设备工作完成 | 普通设备内存还需正确的主机拷贝与同步 |
 
-**非阻塞型通信器。** [这版分组的后台分支](https://github.com/NVIDIA/nccl/blob/v2.28.3-1/src/group.cc#L707-L744)可以在提交工作仍在进行时返回。按[分组指南](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/groups.html)，若最外层 `ncclGroupEnd` 返回 `ncclInProgress`，检查组内所有相关通信器。下面是控制逻辑，省略具体超时策略。
-
-```text
-取最外层 GroupEnd 的返回值
-    success       可以开始给各通信流记录结果事件
-    in-progress   建立待确认通信器集合
-        反复查询每个待确认对象的 ncclCommGetAsyncError(comm, &state)
-        查询调用失败                     走错误处理
-        查询成功且 state 为 in-progress  保留该对象，继续观察并检查超时
-        查询成功且 state 为 success      移出待确认集合
-        查询成功但 state 为错误          走错误处理
-        集合清空后才给各通信流记录事件
-    其他错误      不让消费者使用本次结果
-```
-
-查询 API 自己的返回值和它写出的通信器状态是两件事。即使全部变成 success，也只解决了这里等待的提交问题。若应用在等长时间运行的设备工作，还应按异步错误处理规则监视通信器。不要把一次成功查询当成整个网络操作此后都不会出错的证明。
-
 **多流进入同一组。** 在[多流分组语义](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/streams.html)下，参与流在组工作前会合，组工作完成后才能各自继续。假设同一设备上流 A 的前置计算还要 7 ms，流 B 的只要 1 ms。若两条流的通信放在同一组，B 也可能被 A 的前置依赖挡到第 7 ms。合并减少的开销要和新引入的等待一起比较。核对多个通信器时也要按[组内发起顺序](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/groups.html)与[线程安全约束](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/threadsafety.html)检查，不能靠不同流名消除跨成员的发起冲突。
+
+**读到这里，试着回答**　删掉向上的 `consumed` 箭头。即使通信和消费从未乱序，哪两个操作仍然可能写读冲突？
+
+## 4　一次九毫秒的等待该怎么查
+
+收到“通信慢”的报告时，先把各成员同一笔任务的时间标到同一张图上。再决定收集网络证据、追前置计算，还是检查消费流。
 
 <a id="diagnosis"></a>
 
-## 6　通信耗时 9 毫秒，先查哪一端
+### 4.1　比较开始点和结束点
 
 先做一个排障练习。假设下表已经用同一个参考时钟对齐，各时间为教学数据，单位 ms。四个 rank 的组、逻辑序号、张量、操作、计数和类型都核对过。
 
@@ -203,19 +153,7 @@ consume(P, consumer);
 
 **再看橙条。** rank 2 在 10.2 ms 就有了本地完成事件，到 14.0 ms 才进入消费。要解释这 $14.0-10.2=3.8$ ms，去查消费流上更早的工作、额外等待和 GPU 资源争用。如果另一项工作仍把消费者挡到 14.0 ms，即使通信提前 1 ms 完成，消费者也无法提前启动。
 
-### 换到真实服务，证据从哪里来
-
 先在应用记录组内序号、张量身份、输入就绪、提交返回、通信后事件与消费起点。跨主机时钟没校准时，先按序号和本地因果关系检查。主机函数用时、流上的设备区间、所有成员完成的跨度、用户观察到的等待各有不同的起止点。
-
-在已有启动命令所在的环境中，可短时间启用以下调试记录。多机要确保相关环境变量传到每个进程，并让输出文件名互不覆盖。
-
-```bash
-export NCCL_DEBUG=INFO
-export NCCL_DEBUG_SUBSYS=INIT,BOOTSTRAP,GRAPH,TUNING,P2P,SHM,NET,PROXY,COLL
-export NCCL_DEBUG_FILE=/tmp/nccl.%h.%p.log
-```
-
-[调试变量说明](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html)中 `%h` 是主机名，`%p` 是进程号。跨容器共享目录时还要注意文件路径与进程号冲突。用临时作业环境或单独的 shell 保持范围清晰。日志能帮助辨认初始化、拓扑和传输，具体版本和编译选项会影响可见细节。逐操作的最终选择、每段代理计数和每条链路带宽可能需要额外跟踪、插桩或设备计数器。高开销调试与稳态计时分开做。
 
 | 第一个不满足的条件 | 下一步要获取的证据 |
 |---|---|
@@ -226,11 +164,9 @@ export NCCL_DEBUG_FILE=/tmp/nccl.%h.%p.log
 | 通信后事件完成，结果偶尔是旧值 | 核实记录在最外层提交之后、等待的是正确代次、所有复用前有消费完成依赖 |
 | 正确但速度很低 | 分开冷启动与稳态，固定规模、节点布局与前置负载后再比较通道、协议和网络 |
 
-若要排除上层调度，可用相同进程放置、消息大小、类型与节点数的独立集合通信测试作参照。对 [nccl-tests 的带宽口径](https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md)，AllReduce 的 `algbw` 以用户数据量除时间，`busbw` 再乘 $2(p-1)/p$。四人例子中系数为 1.5，这个折算无法告诉我们上一章里哪条边实际跨过网卡。稳态参照正常也不能排除真实服务中的通信顺序错误或计算争用。
-
 <a id="lifecycle"></a>
 
-## 7　结束、失败和重新开始各需要什么条件
+### 4.2　无法继续时，什么状态还能信任
 
 **正常退出。** 停止发新任务，处理尚在进行的提交，保护所有输入输出直到相应依赖满足。通信器不再使用时，可协调调用 `ncclCommFinalize`，使未完成的通信和网络相关资源收尾。按通信器模式确认收尾完成后，再调用 `ncclCommDestroy` 释放剩余本地资源。单线程管理多张卡时也要按[通信器管理指南](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/communicators.html)组织需要共同推进的收尾调用。对照[固定版头文件](https://github.com/NVIDIA/nccl/blob/v2.28.3-1/src/nccl.h.in#L180-L195)，能看到 finalize 和最终释放各自的职责。下游还在使用的用户数组不能只根据通信器销毁来判断复用时机。
 
@@ -242,7 +178,7 @@ export NCCL_DEBUG_FILE=/tmp/nccl.%h.%p.log
 
 <a id="rewrite"></a>
 
-## 8　综合题　把全归约改成每端只收自己的一行
+### 4.3　把结果改成交给每个成员自己的一行
 
 上游仍是[四张部分矩阵](./01_communicator.md#count)。客户代码把操作包在显式组内，下一层只读自己的一行，下一轮还会覆写完整输入。试着先独立写出 rank 2 的调用、消费指针和三条依赖，再展开答案。
 
@@ -259,6 +195,43 @@ export NCCL_DEBUG_FILE=/tmp/nccl.%h.%p.log
 
 </details>
 
-回到开头的问题，三条消息单独看都不够。发送完成后，发送端可以按规则复用旧槽。网络接收完成后，接收端还得把数据交给 GPU。在输入、布局和调用顺序都正确且执行无错误的前提下，rank 1 要等到通信提交之后记录的本轮 `reduced`，才能安全读取 $(1010,-2)$。读完再记录 `consumed`，下一轮写入才不会破坏这次读取。
+回到开头的两个数。发送端放行旧槽、网络到达和本地结果可读各有自己的条件。用户最终读取前，要确认调用匹配、布局正确、没有相关错误，并且消费流等到了本轮通信后的事件。
 
-[回到专题目录](./00_README.md) · [重做四卡推演](./trace_nccl.py) · [回到集合通信的关键路径](../gpu_collectives/04_topology.md#critical)
+**读到这里，试着回答**　如果通信提前了 1 ms，哪个 rank 的消费者仍可能毫无变化？若原地全归约在中途失败，直接重试会多加哪部分值？
+
+<a id="review"></a>
+
+## 5　总结与测试题
+
+### 5.1　课程总结
+
+1. 发送完成允许复用相应的发送槽，接收侧还要交付给 GPU。每一项完成通知都有确定的对象。
+2. 生产、通信、消费和下次覆写之间各有一条依赖。事件只有排在正确的提交之后，才能保护对应的一轮。
+3. 排障先对齐各端的任务，再比较时间起止点。发生致命错误后，还需重建可重放的输入。
+
+### 5.2　测试题
+
+1. 网卡能直接访问 GPU 缓冲，为什么代理线程调度仍可能影响进度？
+2. 接收侧四个计数为 12、12、10、8，每片两步，有几片尚未归还？
+3. 把 reduced 记录在组内会有什么后果？
+4. 为什么消费者读完还要通知生产者？
+5. rank 0 的区间为 9 ms，rank 3 只有 2 ms。应先看哪里？
+
+<details>
+<summary>展开参考答案</summary>
+
+1. 网卡搬运载荷，主机代理仍可能负责提交请求、检查完成和更新本地进度。
+2. 两片。其中一片等待交付，另一片已经交付、还在等归还确认。
+3. 事件可能先于真正的通信完成。消费流即使等到了事件也可能读到旧值。
+4. 原地复用时下一轮生产会改写上一轮输出，需要建立读完到覆写的依赖。
+5. 两端同时结束，先看 rank 3 为什么晚启动，再单独查 rank 2 的消费等待。
+
+</details>
+
+## 参考资料
+
+- [NCCL 流语义](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/streams.html)
+- [通信器与异步错误处理](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/communicators.html)
+- [GPUDirect RDMA 的访问与顺序要求](https://docs.nvidia.com/cuda/gpudirect-rdma/index.html)
+
+[配套代码与实验](./coding/04_completion.md) · [专题目录](./00_README.md) · [系列总目录](../SERIES.md)

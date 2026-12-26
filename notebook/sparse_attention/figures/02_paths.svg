@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="462" viewBox="0 0 1000 462" role="img" aria-labelledby="title desc">
+<title id="title">图 2.1　索引器选块，主注意力读回逐行的 K、V</title><desc id="desc">相同的输入分别送到索引投影与主投影。四个索引查询头与共享压缩键选出位置，十六个主头各自在这些位置计算权重。</desc>
+<rect x="1" y="1" width="998" height="460" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 2.1</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">索引器选块，主注意力读回逐行的 K、V</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="34" y="148" width="137" height="227" rx="12" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="102" y="245" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">隐藏行 X</text>
+<text x="102" y="280" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">N × 2048</text>
+<path d="M171 178 L219.8 178" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="230,178 218,171.4 218,184.6" fill="#2359a0"/>
+<path d="M171 346 L219.8 346" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="230,346 218,339.4 218,352.6" fill="#026e63"/>
+<rect x="236" y="98" width="243" height="140" rx="9" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="357" y="135" font-size="23" font-weight="700" fill="#2359a0" text-anchor="middle">索引投影</text>
+<text x="357" y="176" font-size="20" font-weight="400" fill="#132d45" text-anchor="middle">1 个 K 头 × 128</text>
+<text x="357" y="208" font-size="20" font-weight="400" fill="#132d45" text-anchor="middle">4 个 Q 头 × 128</text>
+<rect x="236" y="267" width="243" height="140" rx="9" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="357" y="304" font-size="23" font-weight="700" fill="#026e63" text-anchor="middle">主投影</text>
+<text x="357" y="345" font-size="20" font-weight="400" fill="#132d45" text-anchor="middle">16 个 Q 头 × 256</text>
+<text x="357" y="377" font-size="20" font-weight="400" fill="#132d45" text-anchor="middle">K、V 各 2 头 × 256</text>
+<path d="M486 169 L537.3 137.4" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="546,132 532.3,132.7 539.3,143.9" fill="#2359a0"/>
+<path d="M486 204 L535.8 204" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="546,204 534,197.4 534,210.6" fill="#2359a0"/>
+<path d="M486 354 L535.8 354" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="546,354 534,347.4 534,360.6" fill="#026e63"/>
+<path d="M486 312 L516 312 L516 287 L848 287" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M848 287 L848 294.4" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="848,302 853,293 843.1,293" fill="#026e63"/>
+<text x="604" y="278" font-size="18" font-weight="600" fill="#026e63" text-anchor="start">主查询 Q</text>
+<rect x="551" y="106" width="212" height="51" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="657" y="138.3" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">4 行 K 压成 1 条</text>
+<rect x="551" y="179" width="212" height="51" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="657" y="211.3" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">对完整块打分</text>
+<path d="M657 157 L657 171.4" fill="none" stroke="#2359a0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="657,179 662,170 652.1,170" fill="#2359a0"/>
+<path d="M764 204 L809.8 204" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="820,204 808,197.4 808,210.6" fill="#2359a0"/>
+<rect x="822" y="108" width="143" height="125" rx="10" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="894" y="146" font-size="22" font-weight="700" fill="#2359a0" text-anchor="middle">选块</text>
+<text x="894" y="178" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">展开</text>
+<text x="894" y="210" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">补尾</text>
+<path d="M894 236 L894 290.8" fill="none" stroke="#132d45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="894,301 900.6,289 887.4,289" fill="#132d45"/>
+<text x="869" y="273" font-size="20" font-weight="600" fill="#132d45" text-anchor="end">位置列表 I</text>
+<rect x="551" y="304" width="212" height="65" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="657" y="343.3" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">每行保留主 K、V</text>
+<path d="M765 336 L809.8 336" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="820,336 808,329.4 808,342.6" fill="#026e63"/>
+<rect x="822" y="304" width="143" height="65" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="893.5" y="343.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">逐头加权</text>
+<text x="500" y="441" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">两路只在选好的位置上汇合。图中省略主路的门和输出投影。</text>
+</g></svg>

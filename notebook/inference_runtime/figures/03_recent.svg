@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="444" viewBox="0 0 1000 444" role="img" aria-labelledby="title desc">
+<title id="title">图 3.2　最近区从 9955 开始，为什么块 2488 仍要换入</title><desc id="desc">最近环中，原本给 9952 到 9954 的槽已经被 12000 到 12002 覆盖。9955 一行尚在，直接命中的第一个完整块是 2489。</desc>
+<rect x="1" y="1" width="998" height="442" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 3.2</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">最近区从 9955 开始，为什么块 2488 仍要换入</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="185" y="100" width="382" height="43" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="376" y="128.6" font-size="21" font-weight="600" fill="#ae430c" text-anchor="middle">块 2488</text>
+<rect x="574" y="100" width="382" height="43" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="765" y="128.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">块 2489</text>
+<text x="34" y="193" font-size="20" font-weight="600" fill="#132d45" text-anchor="start">要读的行</text>
+<text x="34" y="263" font-size="20" font-weight="600" fill="#132d45" text-anchor="start">环内现值</text>
+<text x="34" y="333" font-size="20" font-weight="600" fill="#132d45" text-anchor="start">能否直接读</text>
+<rect x="186" y="159" width="89" height="50" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="230.5" y="190.8" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">9952</text>
+<rect x="186" y="229" width="89" height="50" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="230.5" y="260.5" font-size="19" font-weight="600" fill="#ae430c" text-anchor="middle">12000</text>
+<rect x="186" y="299" width="89" height="50" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="230.5" y="330.5" font-size="19" font-weight="600" fill="#ae430c" text-anchor="middle">已覆盖</text>
+<rect x="283.3" y="159" width="89" height="50" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="327.8" y="190.8" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">9953</text>
+<rect x="283.3" y="229" width="89" height="50" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="327.8" y="260.5" font-size="19" font-weight="600" fill="#ae430c" text-anchor="middle">12001</text>
+<rect x="283.3" y="299" width="89" height="50" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="327.8" y="330.5" font-size="19" font-weight="600" fill="#ae430c" text-anchor="middle">已覆盖</text>
+<rect x="380.6" y="159" width="89" height="50" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="425.1" y="190.8" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">9954</text>
+<rect x="380.6" y="229" width="89" height="50" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="425.1" y="260.5" font-size="19" font-weight="600" fill="#ae430c" text-anchor="middle">12002</text>
+<rect x="380.6" y="299" width="89" height="50" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="425.1" y="330.5" font-size="19" font-weight="600" fill="#ae430c" text-anchor="middle">已覆盖</text>
+<rect x="477.9" y="159" width="89" height="50" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="522.4" y="190.8" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">9955</text>
+<rect x="477.9" y="229" width="89" height="50" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="522.4" y="260.5" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">9955</text>
+<rect x="477.9" y="299" width="89" height="50" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="522.4" y="330.5" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">仍在</text>
+<rect x="575.2" y="159" width="89" height="50" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="619.7" y="190.8" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">9956</text>
+<rect x="575.2" y="229" width="89" height="50" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="619.7" y="260.5" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">9956</text>
+<rect x="575.2" y="299" width="89" height="50" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="619.7" y="330.5" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">仍在</text>
+<rect x="672.5" y="159" width="89" height="50" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="717" y="190.8" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">9957</text>
+<rect x="672.5" y="229" width="89" height="50" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="717" y="260.5" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">9957</text>
+<rect x="672.5" y="299" width="89" height="50" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="717" y="330.5" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">仍在</text>
+<rect x="769.8" y="159" width="89" height="50" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="814.3" y="190.8" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">9958</text>
+<rect x="769.8" y="229" width="89" height="50" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="814.3" y="260.5" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">9958</text>
+<rect x="769.8" y="299" width="89" height="50" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="814.3" y="330.5" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">仍在</text>
+<rect x="867.1" y="159" width="89" height="50" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="911.6" y="190.8" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">9959</text>
+<rect x="867.1" y="229" width="89" height="50" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="911.6" y="260.5" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">9959</text>
+<rect x="867.1" y="299" width="89" height="50" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="911.6" y="330.5" font-size="19" font-weight="600" fill="#026e63" text-anchor="middle">仍在</text>
+<path d="M473 148 L473 357" fill="none" stroke="#132d45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<rect x="185" y="374" width="382" height="46" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="376" y="403.8" font-size="20" font-weight="600" fill="#ae430c" text-anchor="middle">整块转入动态区</text>
+<rect x="574" y="374" width="382" height="46" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="765" y="403.8" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">整块直接读最近区</text>
+</g></svg>

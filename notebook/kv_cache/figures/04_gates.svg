@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="391" viewBox="0 0 1000 391" role="img" aria-labelledby="title desc">
+<title id="title">图 4.3　一次前缀命中，为什么要记录四个长度？</title><desc id="desc">每一步都以上一步为上限。最后一行额外假设只有长度 4 的非空快照可用。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="389" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 4.3</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">一次前缀命中，为什么要记录四个长度？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="202" y="122" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">占位 ID 相同</text>
+<rect x="220" y="94" width="480" height="42" rx="8" fill="#e2efff" stroke="none"/>
+<text x="460" y="121.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">24</text>
+<text x="748" y="123" text-anchor="start" font-weight="500" font-size="18" fill="#175993">文本看起来一样</text>
+<text x="202" y="180" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">有效输入相同</text>
+<rect x="220" y="152" width="180" height="42" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="310" y="179.8" text-anchor="middle" font-weight="600" font-size="20" fill="#985107">9</text>
+<text x="748" y="181" text-anchor="start" font-weight="500" font-size="18" fill="#985107">图片变了</text>
+<text x="202" y="238" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">整页可读</text>
+<rect x="220" y="210" width="160" height="42" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="300" y="237.8" text-anchor="middle" font-weight="600" font-size="20" fill="#644399">8</text>
+<text x="748" y="239" text-anchor="start" font-weight="500" font-size="18" fill="#644399">向下对齐到整页</text>
+<text x="202" y="296" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">配套状态齐全</text>
+<rect x="220" y="268" width="80" height="42" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="260" y="295.8" text-anchor="middle" font-weight="600" font-size="20" fill="#006959">4</text>
+<text x="748" y="297" text-anchor="start" font-weight="500" font-size="18" fill="#006959">最近的完整快照</text>
+<path d="M30 332 L970 332" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="369" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">每一步都以上一步为上限。最后一行额外假设只有长度 4 的非空快照可用。</text>
+</g></svg>

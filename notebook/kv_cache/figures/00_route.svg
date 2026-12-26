@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img" aria-labelledby="title desc">
+<title id="title">图 0　一段命中的历史，能让新请求少算多少行？</title><desc id="desc">示例假设前 100 行都曾算过，检查点停在 80。第 5 章会把可用的长度逐个列出来。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="358" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 0</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">一段命中的历史，能让新请求少算多少行？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<rect x="36" y="97" width="199" height="78" rx="8" fill="#e2efff" stroke="none"/>
+<text x="135.5" y="128.14" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">内容相同吗</text>
+<text x="135.5" y="158.14" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">匹配 100 行</text>
+<path d="M240 136 L264 136" stroke="#496174" stroke-width="2.8"/>
+<path d="M274 136l-12 -6l0 12Z" fill="#496174"/>
+<rect x="279" y="97" width="199" height="78" rx="8" fill="#e2efff" stroke="none"/>
+<text x="378.5" y="128.14" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">数据可读吗</text>
+<text x="378.5" y="158.14" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">可读 96 行</text>
+<path d="M483 136 L507 136" stroke="#496174" stroke-width="2.8"/>
+<path d="M517 136l-12 -6l0 12Z" fill="#496174"/>
+<rect x="522" y="97" width="199" height="78" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="621.5" y="128.14" text-anchor="middle" font-weight="600" font-size="21" fill="#644399">状态能接吗</text>
+<text x="621.5" y="158.14" text-anchor="middle" font-weight="600" font-size="21" fill="#644399">接续 80 行</text>
+<path d="M726 136 L750 136" stroke="#496174" stroke-width="2.8"/>
+<path d="M760 136l-12 -6l0 12Z" fill="#496174"/>
+<rect x="765" y="97" width="199" height="78" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="864.5" y="128.14" text-anchor="middle" font-weight="600" font-size="21" fill="#006959">目标 112 行</text>
+<text x="864.5" y="158.14" text-anchor="middle" font-weight="600" font-size="21" fill="#006959">还算 32 行</text>
+<text x="174" y="238" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">前缀长度</text>
+<rect x="192" y="209" width="148" height="44" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="266" y="238.14" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">0</text>
+<rect x="345" y="209" width="148" height="44" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="419" y="238.14" text-anchor="middle" font-weight="600" font-size="21" fill="#006959">80</text>
+<rect x="498" y="209" width="148" height="44" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="572" y="238.14" text-anchor="middle" font-weight="600" font-size="21" fill="#644399">96</text>
+<rect x="651" y="209" width="148" height="44" rx="8" fill="#e2efff" stroke="none"/>
+<text x="725" y="238.14" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">100</text>
+<rect x="804" y="209" width="148" height="44" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="878" y="238.14" text-anchor="middle" font-weight="600" font-size="21" fill="#985107">112</text>
+<text x="501" y="281" text-anchor="middle" font-weight="500" font-size="20" fill="#17344d">0–79 直接沿用　　　　80–99 重新计算　　　　100–111 新输入</text>
+<path d="M30 301 L970 301" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="338" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">示例假设前 100 行都曾算过，检查点停在 80。第 5 章会把可用的长度逐个列出来。</text>
+</g></svg>

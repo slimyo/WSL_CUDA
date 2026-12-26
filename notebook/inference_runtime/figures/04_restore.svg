@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="408" viewBox="0 0 1000 408" role="img" aria-labelledby="title desc">
+<title id="title">图 4.3　重启后物理页变了，怎样还原同一份历史</title><desc id="desc">旧页 3 和 7 保存为逻辑顺序，恢复时分配到页 8 和 2。下标 64 从旧槽 448 移到新槽 128。</desc>
+<rect x="1" y="1" width="998" height="406" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 4.3</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">重启后物理页变了，怎样还原同一份历史</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="165" y="117" font-size="22" font-weight="600" fill="#132d45" text-anchor="middle">旧进程</text>
+<text x="500" y="117" font-size="22" font-weight="600" fill="#132d45" text-anchor="middle">按逻辑顺序存盘</text>
+<text x="835" y="117" font-size="22" font-weight="600" fill="#132d45" text-anchor="middle">新进程</text>
+<rect x="38" y="148" width="253" height="62" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="164.5" y="186.5" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">物理页 3</text>
+<rect x="373" y="148" width="253" height="62" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="499.5" y="186.5" font-size="22" font-weight="600" fill="#132d45" text-anchor="middle">行 0–63</text>
+<rect x="708" y="148" width="253" height="62" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="834.5" y="186.5" font-size="22" font-weight="600" fill="#026e63" text-anchor="middle">物理页 8</text>
+<path d="M294 179 L357.8 179" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="368,179 356,172.4 356,185.6" fill="#2359a0"/>
+<path d="M630 179 L694.8 179" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="705,179 693,172.4 693,185.6" fill="#026e63"/>
+<rect x="38" y="233" width="253" height="62" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="164.5" y="271.5" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">物理页 7</text>
+<rect x="373" y="233" width="253" height="62" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="499.5" y="271.5" font-size="22" font-weight="600" fill="#132d45" text-anchor="middle">行 64–106</text>
+<rect x="708" y="233" width="253" height="62" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="834.5" y="271.5" font-size="22" font-weight="600" fill="#026e63" text-anchor="middle">物理页 2</text>
+<path d="M294 264 L357.8 264" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="368,264 356,257.4 356,270.6" fill="#2359a0"/>
+<path d="M630 264 L694.8 264" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="705,264 693,257.4 693,270.6" fill="#026e63"/>
+<rect x="38" y="323" width="923" height="46" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="499.5" y="353.1" font-size="21" font-weight="500" fill="#132d45" text-anchor="middle">同一行 64，旧槽 7 × 64 = 448，新槽 2 × 64 = 128。内容与层号保持一致。</text>
+</g></svg>

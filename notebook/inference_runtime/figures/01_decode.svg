@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="391" viewBox="0 0 1000 391" role="img" aria-labelledby="title desc">
+<title id="title">图 1.3　生成三次，只需要把前两个回答送回模型</title><desc id="desc">末段预填充产生 a0，两次 decode 消费 a0 和 a1。a2 已经提交，仍缺一次前向。</desc>
+<rect x="1" y="1" width="998" height="389" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 1.3</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">生成三次，只需要把前两个回答送回模型</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="138" y="117" font-size="20" font-weight="600" fill="#132d45" text-anchor="middle">本次计算</text>
+<text x="394" y="117" font-size="20" font-weight="600" fill="#132d45" text-anchor="middle">送入模型</text>
+<text x="646" y="117" font-size="20" font-weight="600" fill="#132d45" text-anchor="middle">采样结果</text>
+<text x="879" y="117" font-size="20" font-weight="600" fill="#132d45" text-anchor="middle">已前向长度 P</text>
+<rect x="35" y="137" width="206" height="49" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="138" y="168.3" font-size="20" font-weight="600" fill="#132d45" text-anchor="middle">最后一段预填充</text>
+<rect x="292" y="137" width="209" height="49" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="396.5" y="168.3" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">直到位置 104</text>
+<path d="M509 161 L542.8 161" fill="none" stroke="#465d72" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="553,161 541,154.4 541,167.6" fill="#465d72"/>
+<rect x="561" y="137" width="181" height="49" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="651.5" y="168.3" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">a₀ 到 105</text>
+<text x="878" y="168" font-size="22" font-weight="600" fill="#132d45" text-anchor="middle">105</text>
+<rect x="35" y="202" width="206" height="49" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="138" y="233.3" font-size="20" font-weight="600" fill="#132d45" text-anchor="middle">第一次 decode</text>
+<rect x="292" y="202" width="209" height="49" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="396.5" y="233.3" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">位置 105 的 a₀</text>
+<path d="M509 226 L542.8 226" fill="none" stroke="#465d72" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="553,226 541,219.4 541,232.6" fill="#465d72"/>
+<rect x="561" y="202" width="181" height="49" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="651.5" y="233.3" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">a₁ 到 106</text>
+<text x="878" y="233" font-size="22" font-weight="600" fill="#132d45" text-anchor="middle">106</text>
+<rect x="35" y="267" width="206" height="49" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="138" y="298.3" font-size="20" font-weight="600" fill="#132d45" text-anchor="middle">第二次 decode</text>
+<rect x="292" y="267" width="209" height="49" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="396.5" y="298.3" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">位置 106 的 a₁</text>
+<path d="M509 291 L542.8 291" fill="none" stroke="#465d72" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="553,291 541,284.4 541,297.6" fill="#465d72"/>
+<rect x="561" y="267" width="181" height="49" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="651.5" y="298.3" font-size="20" font-weight="600" fill="#ae430c" text-anchor="middle">a₂ 到 107</text>
+<text x="878" y="298" font-size="22" font-weight="600" fill="#132d45" text-anchor="middle">107</text>
+<rect x="35" y="333" width="930" height="46" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="500" y="363.1" font-size="21" font-weight="500" fill="#ae430c" text-anchor="middle">成功提交后已有 108 行。位置 107 的 a₂ 留到下一轮第一次前向。</text>
+</g></svg>

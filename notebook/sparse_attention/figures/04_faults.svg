@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="490" viewBox="0 0 1000 490" role="img" aria-labelledby="title desc">
+<title id="title">图 4.1　同一行输入，在哪一步改动会得到这些数</title><desc id="desc">横坐标为一个输出分量。稠密为 4，正确稀疏为 6。改错块变成 2.8，漏掉尾部是 5.5，多算尾部是 6.33，沿用稠密分母是 3.33。</desc>
+<rect x="1" y="1" width="998" height="488" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 4.1</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">同一行输入，在哪一步改动会得到这些数</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M248 128 L248 421" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<text x="248" y="113" font-size="19" font-weight="400" fill="#465d72" text-anchor="middle">0</text>
+<path d="M343 128 L343 421" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<text x="343" y="113" font-size="19" font-weight="400" fill="#465d72" text-anchor="middle">1</text>
+<path d="M438 128 L438 421" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<text x="438" y="113" font-size="19" font-weight="400" fill="#465d72" text-anchor="middle">2</text>
+<path d="M533 128 L533 421" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<text x="533" y="113" font-size="19" font-weight="400" fill="#465d72" text-anchor="middle">3</text>
+<path d="M628 128 L628 421" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<text x="628" y="113" font-size="19" font-weight="400" fill="#465d72" text-anchor="middle">4</text>
+<path d="M723 128 L723 421" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<text x="723" y="113" font-size="19" font-weight="400" fill="#465d72" text-anchor="middle">5</text>
+<path d="M818 128 L818 421" fill="none" stroke="#026e63" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<text x="818" y="113" font-size="19" font-weight="400" fill="#465d72" text-anchor="middle">6</text>
+<path d="M913 128 L913 421" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<text x="913" y="113" font-size="19" font-weight="400" fill="#465d72" text-anchor="middle">7</text>
+<text x="35" y="156" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">稠密参照</text>
+<rect x="248" y="134" width="380" height="29" rx="4" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<circle cx="628" cy="148" r="6" fill="#2359a0" stroke="none" stroke-width="2"/>
+<text x="642" y="155" font-size="20" font-weight="600" fill="#2359a0" text-anchor="start">4</text>
+<text x="35" y="205" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">稀疏参照</text>
+<rect x="248" y="183" width="570" height="29" rx="4" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<circle cx="818" cy="197" r="6" fill="#026e63" stroke="none" stroke-width="2"/>
+<text x="832" y="204" font-size="20" font-weight="600" fill="#026e63" text-anchor="start">6</text>
+<text x="35" y="254" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">选错块</text>
+<rect x="248" y="232" width="266" height="29" rx="4" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<circle cx="514" cy="246" r="6" fill="#ae430c" stroke="none" stroke-width="2"/>
+<text x="528" y="253" font-size="20" font-weight="600" fill="#ae430c" text-anchor="start">2.8</text>
+<text x="35" y="303" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">漏掉位置 8</text>
+<rect x="248" y="281" width="522.5" height="29" rx="4" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<circle cx="770.5" cy="295" r="6" fill="#ae430c" stroke="none" stroke-width="2"/>
+<text x="715.5" y="302" font-size="20" font-weight="600" fill="#ae430c" text-anchor="start">5.5</text>
+<text x="35" y="352" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">重复位置 8</text>
+<rect x="248" y="330" width="601.7" height="29" rx="4" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<circle cx="849.7" cy="344" r="6" fill="#ae430c" stroke="none" stroke-width="2"/>
+<text x="863.7" y="351" font-size="20" font-weight="600" fill="#ae430c" text-anchor="start">38/6</text>
+<text x="35" y="401" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">分母仍用 9</text>
+<rect x="248" y="379" width="316.7" height="29" rx="4" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<circle cx="564.7" cy="393" r="6" fill="#ae430c" stroke="none" stroke-width="2"/>
+<text x="578.7" y="400" font-size="20" font-weight="600" fill="#ae430c" text-anchor="start">30/9</text>
+<text x="501" y="465" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">横轴为一个主头的输出分量。橙色各行都只改一个条件。</text>
+</g></svg>

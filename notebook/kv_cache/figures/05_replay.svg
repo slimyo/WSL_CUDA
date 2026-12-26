@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="388" viewBox="0 0 1000 388" role="img" aria-labelledby="title desc">
+<title id="title">图 5.2　同一次追加，为什么可能要算 33、95 或 159 行？</title><desc id="desc">上轮提交 524415 行，消费 524414 行。橙线表示同一个末词，三个方案都要送入一次。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="386" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 5.2</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">同一次追加，为什么可能要算 33、95 或 159 行？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="213" y="134" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">活动会话</text>
+<text x="213" y="159" text-anchor="end" font-weight="500" font-size="16" fill="#496174">起点 524414</text>
+<rect x="728" y="114" width="6" height="50" rx="2" fill="#d7781c" stroke="none"/>
+<rect x="737" y="114" width="120" height="50" rx="8" fill="#e2efff" stroke="none"/>
+<text x="797" y="145.46" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">新增 32</text>
+<text x="950" y="146" text-anchor="end" font-weight="600" font-size="21" fill="#006959">33 行</text>
+<text x="213" y="209" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">整页处状态齐全</text>
+<text x="213" y="234" text-anchor="end" font-weight="500" font-size="16" fill="#496174">起点 524352</text>
+<rect x="490.4" y="189" width="235.6" height="50" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="608.1999999999999" y="220.46" text-anchor="middle" font-weight="600" font-size="19" fill="#644399">重放 62</text>
+<rect x="728" y="189" width="6" height="50" rx="2" fill="#d7781c" stroke="none"/>
+<rect x="737" y="189" width="120" height="50" rx="8" fill="#e2efff" stroke="none"/>
+<text x="797" y="220.46" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">新增 32</text>
+<text x="950" y="221" text-anchor="end" font-weight="600" font-size="21" fill="#006959">95 行</text>
+<text x="213" y="284" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">只剩较早副本</text>
+<text x="213" y="309" text-anchor="end" font-weight="500" font-size="16" fill="#496174">起点 524288</text>
+<rect x="247.20000000000005" y="264" width="478.79999999999995" height="50" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="486.6" y="295.46" text-anchor="middle" font-weight="600" font-size="19" fill="#644399">重放 126</text>
+<rect x="728" y="264" width="6" height="50" rx="2" fill="#d7781c" stroke="none"/>
+<rect x="737" y="264" width="120" height="50" rx="8" fill="#e2efff" stroke="none"/>
+<text x="797" y="295.46" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">新增 32</text>
+<text x="950" y="296" text-anchor="end" font-weight="600" font-size="21" fill="#006959">159 行</text>
+<text x="730" y="99" text-anchor="middle" font-weight="500" font-size="17" fill="#985107">未消费的末词</text>
+<path d="M30 329 L970 329" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="366" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">上轮提交 524415 行，消费 524414 行。橙线表示同一个末词，三个方案都要送入一次。</text>
+</g></svg>

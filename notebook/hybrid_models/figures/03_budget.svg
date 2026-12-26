@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="361" viewBox="0 0 1000 361" role="img" aria-labelledby="title desc">
+<title id="title">图 3.2　多读一行输入，主注意力反而少了三个位置</title><desc id="desc">下标 2051 到来时，原来直接补入的三行和它一起组成新块。新块也要参加竞争。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="359" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 3.2</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">多读一行输入，主注意力反而少了三个位置</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="170" y="136" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">可见 2051 行</text>
+<rect x="184" y="101" width="340" height="56" rx="8" fill="#e2efff" stroke="none"/>
+<text x="354" y="135.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">512 个完整块全部入选</text>
+<rect x="537" y="101" width="79" height="56" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="576.5" y="135.12" text-anchor="middle" font-weight="600" font-size="18" fill="#985107">2048</text>
+<rect x="621" y="101" width="79" height="56" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="660.5" y="135.12" text-anchor="middle" font-weight="600" font-size="18" fill="#985107">2049</text>
+<rect x="705" y="101" width="79" height="56" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="744.5" y="135.12" text-anchor="middle" font-weight="600" font-size="18" fill="#985107">2050</text>
+<text x="879" y="136" text-anchor="middle" font-weight="500" font-size="19" fill="#006959">2051 个位置</text>
+<text x="170" y="237" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">可见 2052 行</text>
+<rect x="184" y="202" width="340" height="56" rx="8" fill="#e2efff" stroke="none"/>
+<text x="354" y="236.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">513 个完整块选 512 个</text>
+<rect x="537" y="202" width="247" height="56" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="660.5" y="236.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">无尾部</text>
+<text x="879" y="237" text-anchor="middle" font-weight="500" font-size="19" fill="#006959">2048 个位置</text>
+<path d="M30 302 L970 302" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="339" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">下标 2051 到来时，原来直接补入的三行和它一起组成新块。新块也要参加竞争。</text>
+</g></svg>

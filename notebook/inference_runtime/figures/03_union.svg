@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="402" viewBox="0 0 1000 402" role="img" aria-labelledby="title desc">
+<title id="title">图 3.3　两个查询共享搬运，临时块号怎样还原</title><desc id="desc">甲读块 0、3、7，乙读块 0、3、5，合并为四块。甲在临时表里读 0、1、2，乙读 0、1、3。</desc>
+<rect x="1" y="1" width="998" height="400" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 3.3</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">两个查询共享搬运，临时块号怎样还原</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="121" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">暂存槽号</text>
+<text x="277" y="121" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">0</text>
+<text x="439" y="121" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">1</text>
+<text x="601" y="121" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">2</text>
+<text x="763" y="121" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">3</text>
+<text x="36" y="179" font-size="20" font-weight="600" fill="#132d45" text-anchor="start">并集中的块</text>
+<rect x="206" y="145" width="151" height="47" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="281.5" y="175.6" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">块 0</text>
+<rect x="368" y="145" width="151" height="47" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="443.5" y="175.6" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">块 3</text>
+<rect x="530" y="145" width="151" height="47" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="605.5" y="175.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">块 7</text>
+<rect x="692" y="145" width="151" height="47" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="767.5" y="175.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">块 5</text>
+<text x="36" y="244" font-size="20" font-weight="600" fill="#132d45" text-anchor="start">查询甲</text>
+<rect x="206" y="210" width="151" height="47" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="281.5" y="240.6" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">块 0</text>
+<rect x="368" y="210" width="151" height="47" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="443.5" y="240.6" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">块 3</text>
+<rect x="530" y="210" width="151" height="47" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="605.5" y="240.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">块 7</text>
+<rect x="692" y="210" width="151" height="47" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="767.5" y="240.6" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">—</text>
+<text x="36" y="309" font-size="20" font-weight="600" fill="#132d45" text-anchor="start">查询乙</text>
+<rect x="206" y="275" width="151" height="47" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="281.5" y="305.6" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">块 0</text>
+<rect x="368" y="275" width="151" height="47" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="443.5" y="305.6" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">块 3</text>
+<rect x="530" y="275" width="151" height="47" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="605.5" y="305.6" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">—</text>
+<rect x="692" y="275" width="151" height="47" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="767.5" y="305.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">块 5</text>
+<rect x="36" y="348" width="927" height="46" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="499.5" y="378.1" font-size="21" font-weight="500" fill="#132d45" text-anchor="middle">甲读槽 0、1、2，乙读槽 0、1、3。共享的块 0 和块 3 都只搬一次。</text>
+</g></svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="404" viewBox="0 0 1000 404" role="img" aria-labelledby="title desc">
+<title id="title">图 2.3　池内还剩 320 MiB，为什么池外解包仍会失败？</title><desc id="desc">蓝色固定占用 4024 MiB，省略部分宽度。橙色复制与紫色解包按相同尺度绘制。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="402" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 2.3</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">池内还剩 320 MiB，为什么池外解包仍会失败？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="205" y="142" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">复制开始</text>
+<rect x="220" y="116" width="221" height="39" rx="8" fill="#e2efff" stroke="none"/>
+<text x="330.5" y="141.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">常驻 + 整池</text>
+<rect x="442" y="116" width="127" height="39" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="505.5" y="141.62" text-anchor="middle" font-weight="600" font-size="18" fill="#985107">128</text>
+<text x="966" y="143" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">4152</text>
+<text x="205" y="196" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">复制与解包重叠</text>
+<rect x="220" y="170" width="221" height="39" rx="8" fill="#e2efff" stroke="none"/>
+<text x="330.5" y="195.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">常驻 + 整池</text>
+<rect x="442" y="170" width="127" height="39" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="505.5" y="195.62" text-anchor="middle" font-weight="600" font-size="18" fill="#985107">128</text>
+<rect x="570" y="170" width="255" height="39" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="656" y="195.62" text-anchor="middle" font-weight="600" font-size="18" fill="#644399">256</text>
+<text x="966" y="197" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">4408</text>
+<text x="205" y="250" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">错开后的解包</text>
+<rect x="220" y="224" width="221" height="39" rx="8" fill="#e2efff" stroke="none"/>
+<text x="330.5" y="249.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">常驻 + 整池</text>
+<rect x="442" y="224" width="255" height="39" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="569.5" y="249.62" text-anchor="middle" font-weight="600" font-size="18" fill="#644399">256</text>
+<text x="966" y="251" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">4280</text>
+<text x="205" y="304" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">完成</text>
+<rect x="220" y="278" width="221" height="39" rx="8" fill="#e2efff" stroke="none"/>
+<text x="330.5" y="303.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">常驻 + 整池</text>
+<text x="966" y="305" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">4024</text>
+<path d="M718 112 L718 330" stroke="#a4343e" stroke-width="2.5" stroke-dasharray="6 5"/>
+<text x="718" y="103" text-anchor="middle" font-weight="500" font-size="18" fill="#a4343e">上限 4300</text>
+<text x="935" y="103" text-anchor="middle" font-weight="500" font-size="18" fill="#496174">MiB</text>
+<path d="M30 345 L970 345" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="382" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">蓝色固定占用 4024 MiB，省略部分宽度。橙色复制与紫色解包按相同尺度绘制。</text>
+</g></svg>

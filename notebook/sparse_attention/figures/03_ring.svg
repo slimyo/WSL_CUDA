@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="482" viewBox="0 0 1000 482" role="img" aria-labelledby="title desc">
+<title id="title">图 3.3　追加 7、8、9 时，先用旧键完成块 1</title><desc id="desc">前缀有七行。假设环宽为四，槽 0 到 2 里有原键 4 到 6。先补入 7 形成并压缩块 1，再允许 8 和 9 覆盖旧槽。</desc>
+<rect x="1" y="1" width="998" height="480" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 3.3</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">追加 7、8、9 时，先用旧键完成块 1</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="32" y="119" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">本地环槽</text>
+<text x="271" y="119" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">0</text>
+<text x="374" y="119" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">1</text>
+<text x="477" y="119" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">2</text>
+<text x="580" y="119" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">3</text>
+<text x="34" y="180" font-size="22" font-weight="600" fill="#132d45" text-anchor="start">前缀结束</text>
+<rect x="224" y="144" width="94" height="54" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="271" y="178.8" font-size="23" font-weight="600" fill="#2359a0" text-anchor="middle">4</text>
+<rect x="327" y="144" width="94" height="54" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="374" y="178.8" font-size="23" font-weight="600" fill="#2359a0" text-anchor="middle">5</text>
+<rect x="430" y="144" width="94" height="54" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="477" y="178.8" font-size="23" font-weight="600" fill="#2359a0" text-anchor="middle">6</text>
+<rect x="533" y="144" width="94" height="54" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="580" y="178.8" font-size="23" font-weight="600" fill="#465d72" text-anchor="middle">空</text>
+<text x="34" y="277" font-size="22" font-weight="600" fill="#132d45" text-anchor="start">先补一个</text>
+<rect x="224" y="241" width="94" height="54" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="271" y="275.8" font-size="23" font-weight="600" fill="#2359a0" text-anchor="middle">4</text>
+<rect x="327" y="241" width="94" height="54" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="374" y="275.8" font-size="23" font-weight="600" fill="#2359a0" text-anchor="middle">5</text>
+<rect x="430" y="241" width="94" height="54" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="477" y="275.8" font-size="23" font-weight="600" fill="#2359a0" text-anchor="middle">6</text>
+<rect x="533" y="241" width="94" height="54" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="580" y="275.8" font-size="23" font-weight="600" fill="#026e63" text-anchor="middle">7</text>
+<text x="34" y="374" font-size="22" font-weight="600" fill="#132d45" text-anchor="start">再存新尾</text>
+<rect x="224" y="338" width="94" height="54" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="271" y="372.8" font-size="23" font-weight="600" fill="#ae430c" text-anchor="middle">8</text>
+<rect x="327" y="338" width="94" height="54" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="374" y="372.8" font-size="23" font-weight="600" fill="#ae430c" text-anchor="middle">9</text>
+<rect x="430" y="338" width="94" height="54" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="477" y="372.8" font-size="23" font-weight="600" fill="#465d72" text-anchor="middle">—</text>
+<rect x="533" y="338" width="94" height="54" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="580" y="372.8" font-size="23" font-weight="600" fill="#465d72" text-anchor="middle">—</text>
+<path d="M580 204 L580 223.8" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="580,234 586.6,222 573.4,222" fill="#026e63"/>
+<path d="M636 268 L680.8 268" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="691,268 679,261.4 679,274.6" fill="#026e63"/>
+<rect x="698" y="208" width="266" height="123" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="831" y="245" font-size="22" font-weight="700" fill="#026e63" text-anchor="middle">压缩块 1</text>
+<text x="831" y="281" font-size="20" font-weight="400" fill="#132d45" text-anchor="middle">原键 4、5、6、7</text>
+<text x="831" y="311" font-size="19" font-weight="400" fill="#132d45" text-anchor="middle">使用位置 4 的坐标</text>
+<path d="M831 335 L831 365 L654 365" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M659 365 L644.2 365" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="634,365 646,371.6 646,358.4" fill="#026e63"/>
+<text x="823" y="396" font-size="18" font-weight="600" fill="#026e63" text-anchor="middle">压缩完成后允许覆盖</text>
+<text x="34" y="450" font-size="20" font-weight="400" fill="#465d72" text-anchor="start">格内数字是逻辑位置。横线表示不再需要的旧键，槽位未必清零。</text>
+</g></svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="428" viewBox="0 0 1000 428" role="img" aria-labelledby="title desc">
+<title id="title">图 1.3　四条残差流只调用一次子层，写回时怎样分开？</title><desc id="desc">只展示一个通道。读入宽度 2048，写回后当前行恢复到 4 × 2048。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="426" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 1.3</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">四条残差流只调用一次子层，写回时怎样分开？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<rect x="34" y="106" width="128" height="40" rx="8" fill="#e2efff" stroke="none"/>
+<text x="98" y="132.46" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">流 1　3</text>
+<path d="M168 126 L273.9831540799692 205.02252716488934" stroke="#175993" stroke-width="2.8"/>
+<path d="M282 211l-6.033731402970529 -11.983074954151261l-7.172967402132797 9.620215104036928Z" fill="#175993"/>
+<path d="M677 211 L753.0136066168661 133.15474021164312" stroke="#006959" stroke-width="2.8"/>
+<path d="M760 126l-12.676516186746532 4.393852224091428l8.585688253971755 8.383672059760654Z" fill="#006959"/>
+<rect x="765" y="106" width="192" height="40" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="861" y="132.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">3 + 0.25 × 2 = 3.5</text>
+<rect x="34" y="163" width="128" height="40" rx="8" fill="#e2efff" stroke="none"/>
+<text x="98" y="189.46" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">流 2　3</text>
+<path d="M168 183 L272.2886357773322 208.61475264706405" stroke="#175993" stroke-width="2.8"/>
+<path d="M282 211l-10.222488655439784 -8.689115357123816l-2.862296823523139 11.653637067201354Z" fill="#175993"/>
+<path d="M677 211 L750.5246449297239 186.1965053249124" stroke="#006959" stroke-width="2.8"/>
+<path d="M760 183l-13.288329279278743 -1.8494066522707535l3.8358063898948944 11.370426084331296Z" fill="#006959"/>
+<rect x="765" y="163" width="192" height="40" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="861" y="189.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">3 + 0.5 × 2 = 4</text>
+<rect x="34" y="220" width="128" height="40" rx="8" fill="#e2efff" stroke="none"/>
+<text x="98" y="246.46" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">流 3　3</text>
+<path d="M168 240 L272.30865886787484 213.46534116518973" stroke="#175993" stroke-width="2.8"/>
+<path d="M282 211l-13.108814057664029 -2.8563952810474147l2.95840939822768 11.629609358550189Z" fill="#175993"/>
+<path d="M677 211 L750.5596445787961 236.70156256367574" stroke="#006959" stroke-width="2.8"/>
+<path d="M760 240l-9.349364043650166 -9.622338176311484l-3.958124923589121 11.328426505444726Z" fill="#006959"/>
+<rect x="765" y="220" width="192" height="40" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="861" y="246.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">3 + 1 × 2 = 5</text>
+<rect x="34" y="277" width="128" height="40" rx="8" fill="#e2efff" stroke="none"/>
+<text x="98" y="303.46" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">流 4　3</text>
+<path d="M168 297 L274.01683804167277 217.02238533698372" stroke="#175993" stroke-width="2.8"/>
+<path d="M282 211l-13.193225552182941 2.4369652293841098l7.226862404380464 9.579794349992708Z" fill="#175993"/>
+<path d="M677 211 L753.0555481663012 289.8045438831554" stroke="#006959" stroke-width="2.8"/>
+<path d="M760 297l-4.016068530331873 -12.801218440432848l-8.63454734021353 8.333342200438638Z" fill="#006959"/>
+<rect x="765" y="277" width="192" height="40" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="861" y="303.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">3 + 1.5 × 2 = 6</text>
+<rect x="289" y="160" width="166" height="102" rx="8" fill="#e2efff" stroke="none"/>
+<text x="372" y="203.46" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">归一化后</text>
+<text x="372" y="231.46" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">逐通道读入</text>
+<path d="M458 211 L509 211" stroke="#496174" stroke-width="2.8"/>
+<path d="M519 211l-12 -6l0 12Z" fill="#496174"/>
+<rect x="524" y="160" width="146" height="102" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="597" y="203.3" text-anchor="middle" font-weight="600" font-size="20" fill="#644399">子层 F</text>
+<text x="597" y="232.3" text-anchor="middle" font-weight="600" font-size="20" fill="#644399">输出 2</text>
+<text x="493" y="350" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">写回用原值 3 加上门控输出。四个写门依次为 0.25、0.5、1、1.5。</text>
+<path d="M30 369 L970 369" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="406" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">只展示一个通道。读入宽度 2048，写回后当前行恢复到 4 × 2048。</text>
+</g></svg>

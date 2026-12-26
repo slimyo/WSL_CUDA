@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="410" viewBox="0 0 1000 410" role="img" aria-labelledby="title desc">
+<title id="title">图 3.2　同一条乙请求，整批列 3 对应本地块 0</title><desc id="desc">甲有三个完整块，乙有两个。乙第七行只许使用本地块 0，在拼接后它位于第三号列。乙的下一块含有未来位置 7。</desc>
+<rect x="1" y="1" width="998" height="408" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 3.2</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">同一条乙请求，整批列 3 对应本地块 0</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="33" y="125" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">整批列号</text>
+<text x="303" y="124" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">0</text>
+<rect x="238" y="146" width="131" height="58" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="303.5" y="182.1" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">甲 · 0</text>
+<rect x="238" y="224" width="131" height="55" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="303.5" y="258.3" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">其他请求</text>
+<text x="446" y="124" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">1</text>
+<rect x="381" y="146" width="131" height="58" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="446.5" y="182.1" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">甲 · 1</text>
+<rect x="381" y="224" width="131" height="55" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="446.5" y="258.3" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">其他请求</text>
+<text x="589" y="124" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">2</text>
+<rect x="524" y="146" width="131" height="58" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="589.5" y="182.1" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">甲 · 2</text>
+<rect x="524" y="224" width="131" height="55" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="589.5" y="258.3" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">其他请求</text>
+<text x="732" y="124" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">3</text>
+<rect x="667" y="146" width="131" height="58" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="732.5" y="182.1" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">乙 · 0</text>
+<rect x="667" y="224" width="131" height="55" rx="8" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="732.5" y="258.3" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle">可参加</text>
+<text x="875" y="124" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">4</text>
+<rect x="810" y="146" width="131" height="58" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="875.5" y="182.1" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">乙 · 1</text>
+<rect x="810" y="224" width="131" height="55" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="875.5" y="258.3" font-size="20" font-weight="600" fill="#ae430c" text-anchor="middle">未凑齐</text>
+<text x="33" y="183" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">各自的本地块号</text>
+<text x="33" y="259" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">乙的第 7 行</text>
+<path d="M661 98 L661 293" fill="none" stroke="#132d45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/>
+<path d="M732 282 L732 304.8" fill="none" stroke="#026e63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="732,315 738.6,303 725.4,303" fill="#026e63"/>
+<rect x="431" y="319" width="516" height="55" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="689" y="354" font-size="22" font-weight="600" fill="#026e63" text-anchor="middle">列 3 − 乙的起点 3 = 本地块 0</text>
+<text x="33" y="333" font-size="20" font-weight="400" fill="#132d45" text-anchor="start">本行完整块只读乙的 0–3</text>
+<text x="33" y="369" font-size="20" font-weight="400" fill="#132d45" text-anchor="start">余下的 4、5、6 由尾部补入</text>
+</g></svg>

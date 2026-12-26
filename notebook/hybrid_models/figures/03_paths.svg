@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="372" viewBox="0 0 1000 372" role="img" aria-labelledby="title desc">
+<title id="title">图 3.1　QSA 用一条路找位置，用另一条路读内容</title><desc id="desc">两条分支只传递位置。选中的四行仍有四组独立的主路分数。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="370" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 3.1</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">QSA 用一条路找位置，用另一条路读内容</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<rect x="36" y="134" width="124" height="118" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="98" y="185.3" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">同一行</text>
+<text x="98" y="214.3" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">2048 维</text>
+<path d="M165 174 L217.70048823157504 138.57836036894136" stroke="#175993" stroke-width="2.8"/>
+<path d="M226 133l-13.306430343474767 1.7143253816746622l6.694032442729637 9.95941412210995Z" fill="#175993"/>
+<path d="M165 215 L217.82660971217405 252.2384297971063" stroke="#006959" stroke-width="2.8"/>
+<path d="M226 258l-6.351126223654912 -11.817918416168004l-6.913884243472438 9.808068345391131Z" fill="#006959"/>
+<rect x="232" y="96" width="212.33333333333331" height="76" rx="8" fill="#e2efff" stroke="none"/>
+<text x="338.16666666666663" y="126.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">4 个索引 Q</text>
+<text x="338.16666666666663" y="153.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">1 个索引 K</text>
+<path d="M449.3333333333333 134 L473.3333333333333 134" stroke="#496174" stroke-width="2.8"/>
+<path d="M483.3333333333333 134l-12 -6l0 12Z" fill="#496174"/>
+<rect x="488.3333333333333" y="96" width="212.33333333333331" height="76" rx="8" fill="#e2efff" stroke="none"/>
+<text x="594.5" y="126.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">每 4 行一个键</text>
+<text x="594.5" y="153.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">逐块打分</text>
+<path d="M705.6666666666666 134 L729.6666666666666 134" stroke="#496174" stroke-width="2.8"/>
+<path d="M739.6666666666666 134l-12 -6l0 12Z" fill="#496174"/>
+<rect x="744.6666666666666" y="96" width="212.33333333333331" height="76" rx="8" fill="#e2efff" stroke="none"/>
+<text x="850.8333333333333" y="126.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">入选块展开</text>
+<text x="850.8333333333333" y="153.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">加上未满组</text>
+<rect x="232" y="222" width="212.33333333333331" height="76" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="338.16666666666663" y="252.62" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">16 个主 Q</text>
+<text x="338.16666666666663" y="279.62" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">2 组主 K、V</text>
+<path d="M449.3333333333333 260 L473.3333333333333 260" stroke="#496174" stroke-width="2.8"/>
+<path d="M483.3333333333333 260l-12 -6l0 12Z" fill="#496174"/>
+<rect x="488.3333333333333" y="222" width="212.33333333333331" height="76" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="594.5" y="252.62" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">逐行 KV</text>
+<text x="594.5" y="279.62" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">按位置读取</text>
+<path d="M705.6666666666666 260 L729.6666666666666 260" stroke="#496174" stroke-width="2.8"/>
+<path d="M739.6666666666666 260l-12 -6l0 12Z" fill="#496174"/>
+<rect x="744.6666666666666" y="222" width="212.33333333333331" height="76" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="850.8333333333333" y="252.62" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">逐头 softmax</text>
+<text x="850.8333333333333" y="279.62" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">加权后乘门</text>
+<path d="M837 175 L837 206" stroke="#175993" stroke-width="2.8"/>
+<path d="M837 216l5.999999999999999 -12l-12 7.347880794884119e-16Z" fill="#175993"/>
+<text x="737" y="201" text-anchor="middle" font-weight="500" font-size="17" fill="#175993">位置列表</text>
+<path d="M30 313 L970 313" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="350" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">两条分支只传递位置。选中的四行仍有四组独立的主路分数。</text>
+</g></svg>

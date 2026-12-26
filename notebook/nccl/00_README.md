@@ -6,12 +6,14 @@
 
 本专题沿用[四卡矩阵乘的例子](../gpu_collectives/01_layout.md#matrix)。第一章列出了全部输入，行号和元素下标均从 0 开始。约 3 小时的学习时间包括阅读正文、对照关键源码和动手推演。
 
-| 章节 | 按图复习 | 合上笔记能做什么 | 分钟 |
-|---|---|---|---:|
-| [01　四个本地指针，怎样成为同一次全归约](./01_communicator.md) | [原地地址](./01_communicator.md#count) · [跨机边](./01_communicator.md#topology) · [环位置](./01_communicator.md#ring) | 计算原地偏移，画出控制信息交换与物理路径，推导 `index` 和 `userRanks` | 45 |
-| [02　从一次 API 调用算到 GPU 上的第一个元素](./02_planning.md) | [入队](./02_planning.md#enqueue) · [选型](./02_planning.md#cost) · [通道](./02_planning.md#channels) · [尾块](./02_planning.md#tail) | 区分三种字节数，给三个通道划分 40000 项，手算 Ring 尾块 | 40 |
-| [03　一个块怎样完成归约，一段缓冲怎样安全复用](./03_protocols.md) | [块的路径](./03_protocols.md#trace) · [槽位复用](./03_protocols.md#credits) · [标志位](./03_protocols.md#lines) | 沿位置和块号分别追一次收发，算空片、回绕与 LL128 取整，辨认 P2P 和 SHM | 45 |
-| [04　从一次跨机发送到下游真正读到结果](./04_completion.md) | [网络收发](./04_completion.md#net) · [跨流依赖](./04_completion.md#events) · [等待诊断](./04_completion.md#diagnosis) | 从进度差定位等待，修正组内事件，处理异步错误，并把整段程序改成 ReduceScatter | 50 |
+每章先跟一遍例子，再用节末自查和章末五道题检验理解。展开答案前，试着在纸上重画关键一步。配套实验可单独打开。
+
+| 章节 | 按图复习 | 合上笔记能做什么 | 代码与实验 | 分钟 |
+|---|---|---|---|---:|
+| [01　四个进程怎样完成同一次求和](./01_communicator.md) | [原地地址](./01_communicator.md#count) · [跨机边](./01_communicator.md#topology) · [环位置](./01_communicator.md#ring) | 计算原地偏移，画出控制信息交换与物理路径，推导 `index` 和 `userRanks` | [指针与邻居](./coding/01_communicator.md) | 45 |
+| [02　一次 AllReduce 怎样分给 GPU](./02_planning.md) | [入队](./02_planning.md#enqueue) · [选型](./02_planning.md#cost) · [通道](./02_planning.md#channels) · [尾块](./02_planning.md#tail) | 区分三种字节数，给三个通道划分 40000 项，手算 Ring 尾块 | [主机规划](./coding/02_planning.md) | 40 |
+| [03　一个块在环上怎样归约和转发](./03_protocols.md) | [块的路径](./03_protocols.md#trace) · [槽位复用](./03_protocols.md#credits) · [标志位](./03_protocols.md#lines) | 沿位置和块号分别追一次收发，算空片、回绕与 LL128 取整，辨认 P2P 和 SHM | [协议进度](./coding/03_protocols.md) | 45 |
+| [04　数据跨过网卡以后，下一层什么时候能读](./04_completion.md) | [网络收发](./04_completion.md#net) · [跨流依赖](./04_completion.md#events) · [等待诊断](./04_completion.md#diagnosis) | 从进度差定位等待，修正组内事件，处理异步错误，并把整段程序改成 ReduceScatter | [流与日志](./coding/04_completion.md) | 50 |
 
 ## 先看哪些信息可以复用
 

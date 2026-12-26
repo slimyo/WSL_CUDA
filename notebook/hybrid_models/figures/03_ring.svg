@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="423" viewBox="0 0 1000 423" role="img" aria-labelledby="title desc">
+<title id="title">图 3.3　一次追加跨过两组，旧组首坐标在哪里？</title><desc id="desc">最后一行中，m104 来自旧位置副本。各层用本层的四条索引键完成压缩。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="421" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 3.3</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">一次追加跨过两组，旧组首坐标在哪里？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="201" y="121" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">环槽号</text>
+<rect x="219" y="94" width="178.5" height="40" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="308.25" y="120.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">0</text>
+<rect x="402.5" y="94" width="178.5" height="40" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="491.75" y="120.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">1</text>
+<rect x="586" y="94" width="178.5" height="40" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="675.25" y="120.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">2</text>
+<rect x="769.5" y="94" width="178.5" height="40" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="858.75" y="120.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">3</text>
+<text x="201" y="180" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">追加前</text>
+<rect x="219" y="150" width="178.5" height="46" rx="8" fill="#e2efff" stroke="none"/>
+<text x="308.25" y="179.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">m104</text>
+<rect x="402.5" y="150" width="178.5" height="46" rx="8" fill="#e2efff" stroke="none"/>
+<text x="491.75" y="179.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">m105</text>
+<rect x="586" y="150" width="178.5" height="46" rx="8" fill="#e2efff" stroke="none"/>
+<text x="675.25" y="179.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">m106</text>
+<rect x="769.5" y="150" width="178.5" height="46" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="858.75" y="179.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">空</text>
+<text x="201" y="241" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">第 4 层写新尾</text>
+<rect x="219" y="211" width="178.5" height="46" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="308.25" y="240.46" text-anchor="middle" font-weight="600" font-size="19" fill="#985107">m112</text>
+<rect x="402.5" y="211" width="178.5" height="46" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="491.75" y="240.46" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">旧值</text>
+<rect x="586" y="211" width="178.5" height="46" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="675.25" y="240.46" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">旧值</text>
+<rect x="769.5" y="211" width="178.5" height="46" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="858.75" y="240.46" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">旧值</text>
+<text x="201" y="302" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">第 8 层补组</text>
+<rect x="219" y="272" width="178.5" height="46" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="308.25" y="301.46" text-anchor="middle" font-weight="600" font-size="19" fill="#006959">键 104 + m104</text>
+<rect x="402.5" y="272" width="178.5" height="46" rx="8" fill="#e2efff" stroke="none"/>
+<text x="491.75" y="301.46" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">原键 105</text>
+<rect x="586" y="272" width="178.5" height="46" rx="8" fill="#e2efff" stroke="none"/>
+<text x="675.25" y="301.46" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">原键 106</text>
+<rect x="769.5" y="272" width="178.5" height="46" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="858.75" y="301.46" text-anchor="middle" font-weight="600" font-size="19" fill="#644399">新键 107</text>
+<text x="522" y="347" text-anchor="middle" font-weight="500" font-size="19" fill="#17344d">第 8 层的原键 104 仍在，旋转需要原先的 m104。</text>
+<path d="M30 364 L970 364" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="401" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">最后一行中，m104 来自旧位置副本。各层用本层的四条索引键完成压缩。</text>
+</g></svg>

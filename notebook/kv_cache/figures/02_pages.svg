@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="361" viewBox="0 0 1000 361" role="img" aria-labelledby="title desc">
+<title id="title">图 2.2　两张页表指向四张物理页</title><desc id="desc">蓝色前缀只存一份。实际分配 16 个槽，其中 13 个有效，3 个空闲尾槽。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="359" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 2.2</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">两张页表指向四张物理页</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="187" y="129" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">甲 · 10 行</text>
+<rect x="205" y="98" width="248.33333333333334" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="329.1666666666667" y="128.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">页 7　4 行</text>
+<rect x="458.33333333333337" y="98" width="248.33333333333334" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="582.5" y="128.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">页 2　4 行</text>
+<rect x="711.6666666666667" y="98" width="248.33333333333334" height="48" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="835.8333333333334" y="128.8" text-anchor="middle" font-weight="600" font-size="20" fill="#006959">页 9　2 行</text>
+<text x="187" y="190" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">乙 · 11 行</text>
+<rect x="205" y="159" width="248.33333333333334" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="329.1666666666667" y="189.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">页 7　4 行</text>
+<rect x="458.33333333333337" y="159" width="248.33333333333334" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="582.5" y="189.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">页 2　4 行</text>
+<rect x="711.6666666666667" y="159" width="248.33333333333334" height="48" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="835.8333333333334" y="189.8" text-anchor="middle" font-weight="600" font-size="20" fill="#644399">页 4　3 行</text>
+<text x="187" y="261" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">按物理页计</text>
+<rect x="205" y="230" width="42.5" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="226.25" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">7</text>
+<rect x="252.5" y="230" width="42.5" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="273.75" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">7</text>
+<rect x="300" y="230" width="42.5" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="321.25" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">7</text>
+<rect x="347.5" y="230" width="42.5" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="368.75" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">7</text>
+<rect x="395" y="230" width="42.5" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="416.25" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">2</text>
+<rect x="442.5" y="230" width="42.5" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="463.75" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">2</text>
+<rect x="490" y="230" width="42.5" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="511.25" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">2</text>
+<rect x="537.5" y="230" width="42.5" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="558.75" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">2</text>
+<rect x="585" y="230" width="42.5" height="48" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="606.25" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#006959">9</text>
+<rect x="632.5" y="230" width="42.5" height="48" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="653.75" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#006959">9</text>
+<rect x="680" y="230" width="42.5" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="701.25" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">·</text>
+<rect x="727.5" y="230" width="42.5" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="748.75" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">·</text>
+<rect x="775" y="230" width="42.5" height="48" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="796.25" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#644399">4</text>
+<rect x="822.5" y="230" width="42.5" height="48" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="843.75" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#644399">4</text>
+<rect x="870" y="230" width="42.5" height="48" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="891.25" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#644399">4</text>
+<rect x="917.5" y="230" width="42.5" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="938.75" y="260.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">·</text>
+<path d="M30 302 L970 302" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="339" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">蓝色前缀只存一份。实际分配 16 个槽，其中 13 个有效，3 个空闲尾槽。</text>
+</g></svg>

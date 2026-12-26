@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="382" viewBox="0 0 1000 382" role="img" aria-labelledby="title desc">
+<title id="title">图 5.3　保存得更频繁，可用的恢复点反而更少？</title><desc id="desc">绿块表示副本恰好在页边界上。两种方案共同点的间隔分别为 192 行和 128 行。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="380" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 5.3</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">保存得更频繁，可用的恢复点反而更少？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="198" y="140" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">KV 每 64 行</text>
+<path d="M239 134 L916 134" stroke="#496174" stroke-width="2"/>
+<rect x="213" y="114" width="54" height="40" rx="8" fill="#e2efff" stroke="none"/>
+<text x="240" y="139.78" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">0</text>
+<rect x="325.64" y="114" width="54" height="40" rx="8" fill="#e2efff" stroke="none"/>
+<text x="352.64" y="139.78" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">64</text>
+<rect x="438.28" y="114" width="54" height="40" rx="8" fill="#e2efff" stroke="none"/>
+<text x="465.28" y="139.78" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">128</text>
+<rect x="550.9200000000001" y="114" width="54" height="40" rx="8" fill="#e2efff" stroke="none"/>
+<text x="577.9200000000001" y="139.78" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">192</text>
+<rect x="663.56" y="114" width="54" height="40" rx="8" fill="#e2efff" stroke="none"/>
+<text x="690.56" y="139.78" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">256</text>
+<rect x="776.2" y="114" width="54" height="40" rx="8" fill="#e2efff" stroke="none"/>
+<text x="803.2" y="139.78" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">320</text>
+<rect x="888.84" y="114" width="54" height="40" rx="8" fill="#e2efff" stroke="none"/>
+<text x="915.84" y="139.78" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">384</text>
+<text x="198" y="209" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">副本每 96 行</text>
+<path d="M239 203 L916 203" stroke="#496174" stroke-width="2"/>
+<rect x="213" y="183" width="54" height="40" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="240" y="208.78" text-anchor="middle" font-weight="600" font-size="17" fill="#006959">0</text>
+<rect x="381.96000000000004" y="183" width="54" height="40" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="408.96000000000004" y="208.78" text-anchor="middle" font-weight="600" font-size="17" fill="#644399">96</text>
+<rect x="550.9200000000001" y="183" width="54" height="40" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="577.9200000000001" y="208.78" text-anchor="middle" font-weight="600" font-size="17" fill="#006959">192</text>
+<rect x="719.88" y="183" width="54" height="40" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="746.88" y="208.78" text-anchor="middle" font-weight="600" font-size="17" fill="#644399">288</text>
+<rect x="888.84" y="183" width="54" height="40" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="915.84" y="208.78" text-anchor="middle" font-weight="600" font-size="17" fill="#006959">384</text>
+<text x="198" y="278" text-anchor="end" font-weight="500" font-size="19" fill="#17344d">副本每 128 行</text>
+<path d="M239 272 L916 272" stroke="#496174" stroke-width="2"/>
+<rect x="213" y="252" width="54" height="40" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="240" y="277.78" text-anchor="middle" font-weight="600" font-size="17" fill="#006959">0</text>
+<rect x="438.28" y="252" width="54" height="40" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="465.28" y="277.78" text-anchor="middle" font-weight="600" font-size="17" fill="#006959">128</text>
+<rect x="663.56" y="252" width="54" height="40" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="690.56" y="277.78" text-anchor="middle" font-weight="600" font-size="17" fill="#006959">256</text>
+<rect x="888.84" y="252" width="54" height="40" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="915.84" y="277.78" text-anchor="middle" font-weight="600" font-size="17" fill="#006959">384</text>
+<path d="M30 323 L970 323" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="360" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">绿块表示副本恰好在页边界上。两种方案共同点的间隔分别为 192 行和 128 行。</text>
+</g></svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="445" viewBox="0 0 1000 445" role="img" aria-labelledby="title desc">
+<title id="title">图 1.4　一次图文追加如何走到用户看到的新文字</title><desc id="desc">调用方提供模板 ID 和图片，协调器准备增量，两端共同执行分块预填充和解码，rank 0 返回新 ID，协调器在生成器恢复时发送决定。</desc>
+<rect x="1" y="1" width="998" height="443" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 1.4</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">一次图文追加如何走到用户看到的新文字</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="93" width="285" height="300" rx="10" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="174" y="128" font-size="22" font-weight="700" fill="#132d45" text-anchor="middle">调用方</text>
+<rect x="357" y="93" width="285" height="300" rx="10" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="499" y="128" font-size="22" font-weight="700" fill="#132d45" text-anchor="middle">会话协调器</text>
+<rect x="682" y="93" width="285" height="300" rx="10" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="824" y="128" font-size="22" font-weight="700" fill="#132d45" text-anchor="middle">两个 TP worker</text>
+<rect x="45" y="155" width="259" height="53" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="174.5" y="188.3" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">模板 ID 和图片字节</text>
+<path d="M307 181 L355.8 181" fill="none" stroke="#2359a0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="366,181 354,174.4 354,187.6" fill="#2359a0"/>
+<rect x="370" y="155" width="259" height="53" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="499.5" y="188.3" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">展开占位，准备坐标</text>
+<path d="M632 181 L680.8 181" fill="none" stroke="#2359a0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="691,181 679,174.4 679,187.6" fill="#2359a0"/>
+<rect x="695" y="155" width="259" height="53" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="824.5" y="188.3" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">分块预填充</text>
+<path d="M824 211 L824 225.8" fill="none" stroke="#2359a0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="824,236 830.6,224 817.4,224" fill="#2359a0"/>
+<rect x="695" y="241" width="259" height="53" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="824.5" y="274.3" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">采样，返回新 ID</text>
+<path d="M692 267 L642.2 267" fill="none" stroke="#026e63" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="632,267 644,273.6 644,260.4" fill="#026e63"/>
+<rect x="370" y="241" width="259" height="53" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="499.5" y="274.3" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">按请求交出增量</text>
+<path d="M366 267 L317.2 267" fill="none" stroke="#026e63" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="307,267 319,273.6 319,260.4" fill="#026e63"/>
+<rect x="45" y="241" width="259" height="53" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="174.5" y="274.3" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">解码文字并显示</text>
+<path d="M500 297 L500 312.8" fill="none" stroke="#ae430c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="500,323 506.6,311 493.4,311" fill="#ae430c"/>
+<rect x="370" y="327" width="259" height="49" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="499.5" y="358.3" font-size="20" font-weight="600" fill="#ae430c" text-anchor="middle">发送继续或取消</text>
+<path d="M633 351 L681.8 351" fill="none" stroke="#ae430c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="692,351 680,344.4 680,357.6" fill="#ae430c"/>
+<rect x="695" y="327" width="259" height="49" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="824.5" y="358.3" font-size="20" font-weight="600" fill="#ae430c" text-anchor="middle">下一步解码或收尾</text>
+<path d="M955 351 H980 V268" fill="none" stroke="#ae430c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M980 268 L964.7 268" fill="none" stroke="#ae430c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="957,268 966,273 966,263.1" fill="#ae430c"/>
+<text x="174" y="344" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">显示一个增量后</text>
+<text x="174" y="372" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">继续推进生成器</text>
+<text x="500" y="425" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">循环箭头只用于继续生成。正常结束时还需核对本轮提交结果。</text>
+</g></svg>

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="356" viewBox="0 0 1000 356" role="img" aria-labelledby="title desc">
+<title id="title">图 4.2　替换位置 9 开始的图，哪几行必须重算？</title><desc id="desc">橙色是新图，紫色是依赖图片的后文。只允许按整页接续时，九行匹配只能跳过八行。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="354" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 4.2</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">替换位置 9 开始的图，哪几行必须重算？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="201" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">0</text>
+<rect x="187" y="131" width="29" height="41" rx="8" fill="#e2efff" stroke="none"/>
+<text x="201.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">文</text>
+<text x="233" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">1</text>
+<rect x="219" y="131" width="29" height="41" rx="8" fill="#e2efff" stroke="none"/>
+<text x="233.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">文</text>
+<text x="265" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">2</text>
+<rect x="251" y="131" width="29" height="41" rx="8" fill="#e2efff" stroke="none"/>
+<text x="265.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">文</text>
+<text x="297" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">3</text>
+<rect x="283" y="131" width="29" height="41" rx="8" fill="#e2efff" stroke="none"/>
+<text x="297.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">文</text>
+<text x="329" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">4</text>
+<rect x="315" y="131" width="29" height="41" rx="8" fill="#e2efff" stroke="none"/>
+<text x="329.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">文</text>
+<text x="361" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">5</text>
+<rect x="347" y="131" width="29" height="41" rx="8" fill="#e2efff" stroke="none"/>
+<text x="361.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">文</text>
+<text x="393" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">6</text>
+<rect x="379" y="131" width="29" height="41" rx="8" fill="#e2efff" stroke="none"/>
+<text x="393.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">文</text>
+<text x="425" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">7</text>
+<rect x="411" y="131" width="29" height="41" rx="8" fill="#e2efff" stroke="none"/>
+<text x="425.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">文</text>
+<text x="457" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">8</text>
+<rect x="443" y="131" width="29" height="41" rx="8" fill="#e2efff" stroke="none"/>
+<text x="457.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#175993">文</text>
+<text x="489" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">9</text>
+<rect x="475" y="131" width="29" height="41" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="489.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#985107">图</text>
+<text x="521" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">10</text>
+<rect x="507" y="131" width="29" height="41" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="521.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#985107">图</text>
+<text x="553" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">11</text>
+<rect x="539" y="131" width="29" height="41" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="553.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#985107">图</text>
+<text x="585" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">12</text>
+<rect x="571" y="131" width="29" height="41" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="585.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#985107">图</text>
+<text x="617" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">13</text>
+<rect x="603" y="131" width="29" height="41" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="617.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#985107">图</text>
+<text x="649" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">14</text>
+<rect x="635" y="131" width="29" height="41" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="649.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#985107">图</text>
+<text x="681" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">15</text>
+<rect x="667" y="131" width="29" height="41" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="681.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#644399">文</text>
+<text x="713" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">16</text>
+<rect x="699" y="131" width="29" height="41" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="713.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#644399">文</text>
+<text x="745" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">17</text>
+<rect x="731" y="131" width="29" height="41" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="745.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#644399">文</text>
+<text x="777" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">18</text>
+<rect x="763" y="131" width="29" height="41" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="777.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#644399">文</text>
+<text x="809" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">19</text>
+<rect x="795" y="131" width="29" height="41" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="809.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#644399">文</text>
+<text x="841" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">20</text>
+<rect x="827" y="131" width="29" height="41" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="841.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#644399">文</text>
+<text x="873" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">21</text>
+<rect x="859" y="131" width="29" height="41" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="873.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#644399">文</text>
+<text x="905" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">22</text>
+<rect x="891" y="131" width="29" height="41" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="905.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#644399">文</text>
+<text x="937" y="118" text-anchor="middle" font-weight="500" font-size="16" fill="#496174">23</text>
+<rect x="923" y="131" width="29" height="41" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="937.5" y="157.28" text-anchor="middle" font-weight="600" font-size="17" fill="#644399">文</text>
+<text x="167" y="158" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">展开行</text>
+<text x="167" y="219" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">整页</text>
+<rect x="187" y="189" width="123" height="43" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="248.5" y="216.96" text-anchor="middle" font-weight="600" font-size="19" fill="#006959">0</text>
+<rect x="315" y="189" width="123" height="43" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="376.5" y="216.96" text-anchor="middle" font-weight="600" font-size="19" fill="#006959">1</text>
+<rect x="443" y="189" width="123" height="43" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="504.5" y="216.96" text-anchor="middle" font-weight="600" font-size="19" fill="#985107">2</text>
+<rect x="571" y="189" width="123" height="43" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="632.5" y="216.96" text-anchor="middle" font-weight="600" font-size="19" fill="#985107">3</text>
+<rect x="699" y="189" width="123" height="43" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="760.5" y="216.96" text-anchor="middle" font-weight="600" font-size="19" fill="#644399">4</text>
+<rect x="827" y="189" width="123" height="43" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="888.5" y="216.96" text-anchor="middle" font-weight="600" font-size="19" fill="#644399">5</text>
+<path d="M443 119 L443 246" stroke="#006959" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M475 119 L475 178" stroke="#985107" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="317" y="271" text-anchor="middle" font-weight="500" font-size="19" fill="#006959">直接沿用 0–7</text>
+<text x="694" y="271" text-anchor="middle" font-weight="500" font-size="19" fill="#985107">位置 8 仍相同，但和新图在同一页</text>
+<path d="M30 297 L970 297" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="334" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">橙色是新图，紫色是依赖图片的后文。只允许按整页接续时，九行匹配只能跳过八行。</text>
+</g></svg>

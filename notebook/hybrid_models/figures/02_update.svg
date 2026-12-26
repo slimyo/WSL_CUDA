@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="412" viewBox="0 0 1000 412" role="img" aria-labelledby="title desc">
+<title id="title">图 2.1　用一个二维键改写矩阵的第一列</title><desc id="desc">键取 (1, 0)，纠错力度为一半。第二列只随旧矩阵一起衰减，没有收到本次纠错。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="410" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 2.1</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">用一个二维键改写矩阵的第一列</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="133" y="121" text-anchor="middle" font-weight="500" font-size="21" fill="#17344d">旧状态 S</text>
+<rect x="61" y="139" width="70" height="57" rx="8" fill="#e2efff" stroke="none"/>
+<text x="96" y="174.64" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">4</text>
+<rect x="136" y="139" width="70" height="57" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="171" y="174.64" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">0</text>
+<rect x="61" y="200" width="70" height="57" rx="8" fill="#e2efff" stroke="none"/>
+<text x="96" y="235.64" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">0</text>
+<rect x="136" y="200" width="70" height="57" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="171" y="235.64" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">2</text>
+<path d="M218 198 L283 198" stroke="#175993" stroke-width="2.8"/>
+<path d="M293 198l-12 -6l0 12Z" fill="#175993"/>
+<text x="252" y="179" text-anchor="middle" font-weight="500" font-size="18" fill="#175993">× ½</text>
+<text x="376" y="121" text-anchor="middle" font-weight="500" font-size="21" fill="#17344d">先衰减 B</text>
+<rect x="304" y="139" width="70" height="57" rx="8" fill="#e2efff" stroke="none"/>
+<text x="339" y="174.64" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">2</text>
+<rect x="379" y="139" width="70" height="57" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="414" y="174.64" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">0</text>
+<rect x="304" y="200" width="70" height="57" rx="8" fill="#e2efff" stroke="none"/>
+<text x="339" y="235.64" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">0</text>
+<rect x="379" y="200" width="70" height="57" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="414" y="235.64" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">1</text>
+<text x="501" y="206" text-anchor="middle" font-weight="500" font-size="32" fill="#985107">+</text>
+<text x="619" y="121" text-anchor="middle" font-weight="500" font-size="21" fill="#17344d">纠错的外积</text>
+<rect x="547" y="139" width="70" height="57" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="582" y="174.64" text-anchor="middle" font-weight="600" font-size="21" fill="#985107">2</text>
+<rect x="622" y="139" width="70" height="57" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="657" y="174.64" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">0</text>
+<rect x="547" y="200" width="70" height="57" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="582" y="235.64" text-anchor="middle" font-weight="600" font-size="21" fill="#985107">2</text>
+<rect x="622" y="200" width="70" height="57" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="657" y="235.64" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">0</text>
+<text x="744" y="206" text-anchor="middle" font-weight="500" font-size="29" fill="#006959">=</text>
+<text x="862" y="121" text-anchor="middle" font-weight="500" font-size="21" fill="#17344d">新状态</text>
+<rect x="790" y="139" width="70" height="57" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="825" y="174.64" text-anchor="middle" font-weight="600" font-size="21" fill="#006959">4</text>
+<rect x="865" y="139" width="70" height="57" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="900" y="174.64" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">0</text>
+<rect x="790" y="200" width="70" height="57" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="825" y="235.64" text-anchor="middle" font-weight="600" font-size="21" fill="#006959">2</text>
+<rect x="865" y="200" width="70" height="57" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="900" y="235.64" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">1</text>
+<rect x="57" y="286" width="268" height="49" rx="8" fill="#e2efff" stroke="none"/>
+<text x="191" y="317.3" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">预测 (2, 0)</text>
+<rect x="364" y="286" width="274" height="49" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="501" y="317.3" text-anchor="middle" font-weight="600" font-size="20" fill="#644399">目标 (6, 4)</text>
+<rect x="683" y="286" width="254" height="49" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="810" y="317.3" text-anchor="middle" font-weight="600" font-size="20" fill="#985107">修正 (2, 2)</text>
+<path d="M30 353 L970 353" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="390" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">键取 (1, 0)，纠错力度为一半。第二列只随旧矩阵一起衰减，没有收到本次纠错。</text>
+</g></svg>

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="427" viewBox="0 0 1000 427" role="img" aria-labelledby="title desc">
+<title id="title">图 2.3　同一个块里，纠错与读出差一条对角线</title><desc id="desc">橙色是左侧方程中系数为 1 的未知项。算本行输出时，同一格已经是可读取的新写入。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="425" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 2.3</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">同一个块里，纠错与读出差一条对角线</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="267" y="119" text-anchor="middle" font-weight="500" font-size="21" fill="#175993">解纠错量　只用过去</text>
+<text x="92" y="166" text-anchor="middle" font-weight="500" font-size="17" fill="#496174">行 1</text>
+<rect x="132" y="137" width="63" height="44" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="163.5" y="165.12" text-anchor="middle" font-weight="600" font-size="18" fill="#985107">求解</text>
+<rect x="200" y="137" width="63" height="44" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="231.5" y="165.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">·</text>
+<rect x="268" y="137" width="63" height="44" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="299.5" y="165.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">·</text>
+<rect x="336" y="137" width="63" height="44" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="367.5" y="165.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">·</text>
+<text x="92" y="214" text-anchor="middle" font-weight="500" font-size="17" fill="#496174">行 2</text>
+<rect x="132" y="185" width="63" height="44" rx="8" fill="#e2efff" stroke="none"/>
+<text x="163.5" y="213.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">u1</text>
+<rect x="200" y="185" width="63" height="44" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="231.5" y="213.12" text-anchor="middle" font-weight="600" font-size="18" fill="#985107">求解</text>
+<rect x="268" y="185" width="63" height="44" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="299.5" y="213.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">·</text>
+<rect x="336" y="185" width="63" height="44" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="367.5" y="213.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">·</text>
+<text x="92" y="262" text-anchor="middle" font-weight="500" font-size="17" fill="#496174">行 3</text>
+<rect x="132" y="233" width="63" height="44" rx="8" fill="#e2efff" stroke="none"/>
+<text x="163.5" y="261.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">u1</text>
+<rect x="200" y="233" width="63" height="44" rx="8" fill="#e2efff" stroke="none"/>
+<text x="231.5" y="261.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">u2</text>
+<rect x="268" y="233" width="63" height="44" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="299.5" y="261.12" text-anchor="middle" font-weight="600" font-size="18" fill="#985107">求解</text>
+<rect x="336" y="233" width="63" height="44" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="367.5" y="261.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">·</text>
+<text x="92" y="310" text-anchor="middle" font-weight="500" font-size="17" fill="#496174">行 4</text>
+<rect x="132" y="281" width="63" height="44" rx="8" fill="#e2efff" stroke="none"/>
+<text x="163.5" y="309.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">u1</text>
+<rect x="200" y="281" width="63" height="44" rx="8" fill="#e2efff" stroke="none"/>
+<text x="231.5" y="309.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">u2</text>
+<rect x="268" y="281" width="63" height="44" rx="8" fill="#e2efff" stroke="none"/>
+<text x="299.5" y="309.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">u3</text>
+<rect x="336" y="281" width="63" height="44" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="367.5" y="309.12" text-anchor="middle" font-weight="600" font-size="18" fill="#985107">求解</text>
+<text x="747" y="119" text-anchor="middle" font-weight="500" font-size="21" fill="#006959">算输出　包含本行</text>
+<text x="572" y="166" text-anchor="middle" font-weight="500" font-size="17" fill="#496174">行 1</text>
+<rect x="612" y="137" width="63" height="44" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="643.5" y="165.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">本行</text>
+<rect x="680" y="137" width="63" height="44" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="711.5" y="165.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">·</text>
+<rect x="748" y="137" width="63" height="44" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="779.5" y="165.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">·</text>
+<rect x="816" y="137" width="63" height="44" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="847.5" y="165.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">·</text>
+<text x="572" y="214" text-anchor="middle" font-weight="500" font-size="17" fill="#496174">行 2</text>
+<rect x="612" y="185" width="63" height="44" rx="8" fill="#e2efff" stroke="none"/>
+<text x="643.5" y="213.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">u1</text>
+<rect x="680" y="185" width="63" height="44" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="711.5" y="213.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">本行</text>
+<rect x="748" y="185" width="63" height="44" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="779.5" y="213.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">·</text>
+<rect x="816" y="185" width="63" height="44" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="847.5" y="213.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">·</text>
+<text x="572" y="262" text-anchor="middle" font-weight="500" font-size="17" fill="#496174">行 3</text>
+<rect x="612" y="233" width="63" height="44" rx="8" fill="#e2efff" stroke="none"/>
+<text x="643.5" y="261.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">u1</text>
+<rect x="680" y="233" width="63" height="44" rx="8" fill="#e2efff" stroke="none"/>
+<text x="711.5" y="261.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">u2</text>
+<rect x="748" y="233" width="63" height="44" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="779.5" y="261.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">本行</text>
+<rect x="816" y="233" width="63" height="44" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="847.5" y="261.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">·</text>
+<text x="572" y="310" text-anchor="middle" font-weight="500" font-size="17" fill="#496174">行 4</text>
+<rect x="612" y="281" width="63" height="44" rx="8" fill="#e2efff" stroke="none"/>
+<text x="643.5" y="309.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">u1</text>
+<rect x="680" y="281" width="63" height="44" rx="8" fill="#e2efff" stroke="none"/>
+<text x="711.5" y="309.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">u2</text>
+<rect x="748" y="281" width="63" height="44" rx="8" fill="#e2efff" stroke="none"/>
+<text x="779.5" y="309.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">u3</text>
+<rect x="816" y="281" width="63" height="44" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="847.5" y="309.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">本行</text>
+<path d="M30 368 L970 368" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="405" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">橙色是左侧方程中系数为 1 的未知项。算本行输出时，同一格已经是可读取的新写入。</text>
+</g></svg>

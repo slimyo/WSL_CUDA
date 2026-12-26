@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="388" viewBox="0 0 1000 388" role="img" aria-labelledby="title desc">
+<title id="title">图 2.3　图 A 仍然相同，三种执行各能省掉什么</title><desc id="desc">全量计算重编码 A 和 B，语言模型处理 179 行。只命中 A 的视觉嵌入仍要执行 179 行。保留完整会话后只需 72 行。</desc>
+<rect x="1" y="1" width="998" height="386" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 2.3</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">图 A 仍然相同，三种执行各能省掉什么</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="35" y="117" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">本次可用的历史</text>
+<text x="336" y="117" font-size="20" font-weight="600" fill="#132d45" text-anchor="middle">还需编码</text>
+<text x="465" y="117" font-size="20" font-weight="600" fill="#132d45" text-anchor="start">本次语言模型前向行数</text>
+<text x="35" y="173" font-size="20" font-weight="600" fill="#132d45" text-anchor="start">没有历史</text>
+<rect x="272" y="142" width="128" height="45" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="336" y="171.3" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">A 和 B</text>
+<rect x="465" y="142" width="392" height="45" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<rect x="465" y="142" width="392" height="45" rx="5" fill="#2359a0" stroke="none" stroke-width="1.5"/>
+<text x="920" y="173" font-size="23" font-weight="700" fill="#132d45" text-anchor="middle">179</text>
+<text x="35" y="237" font-size="20" font-weight="600" fill="#132d45" text-anchor="start">图 A 的嵌入</text>
+<rect x="272" y="206" width="128" height="45" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="336" y="235.3" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">B</text>
+<rect x="465" y="206" width="392" height="45" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<rect x="465" y="206" width="392" height="45" rx="5" fill="#2359a0" stroke="none" stroke-width="1.5"/>
+<text x="920" y="237" font-size="23" font-weight="700" fill="#132d45" text-anchor="middle">179</text>
+<text x="35" y="301" font-size="20" font-weight="600" fill="#132d45" text-anchor="start">完整的会话 A</text>
+<rect x="272" y="270" width="128" height="45" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="336" y="299.3" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">B</text>
+<rect x="465" y="270" width="392" height="45" rx="5" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<rect x="465" y="270" width="157.7" height="45" rx="5" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="920" y="301" font-size="23" font-weight="700" fill="#132d45" text-anchor="middle">72</text>
+<text x="500" y="357" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">只复用视觉嵌入仍要重建语言历史。保留会话后才能直接接上前 107 行。</text>
+</g></svg>

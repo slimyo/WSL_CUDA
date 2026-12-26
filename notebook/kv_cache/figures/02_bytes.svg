@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="358" viewBox="0 0 1000 358" role="img" aria-labelledby="title desc">
+<title id="title">图 2.1　一层一个 KV 头，256 维的 K 和 V 要占多少字节？</title><desc id="desc">两行按字节数等比绘制。只有打包数据是原来的四分之一，整条记录约压缩到 28.1%。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="356" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 2.1</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">一层一个 KV 头，256 维的 K 和 V 要占多少字节？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="181" y="139" text-anchor="end" font-weight="500" font-size="23" fill="#175993">BF16</text>
+<rect x="207" y="104" width="376" height="56" rx="8" fill="#e2efff" stroke="none"/>
+<text x="395" y="139.14" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">K　512 B</text>
+<rect x="585" y="104" width="376" height="56" rx="8" fill="#e2efff" stroke="none"/>
+<text x="773" y="139.14" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">V　512 B</text>
+<text x="181" y="220" text-anchor="end" font-weight="500" font-size="21" fill="#006959">分组 4 位</text>
+<rect x="207" y="183" width="94" height="56" rx="4" fill="#ddf5ec" stroke="none"/>
+<rect x="301" y="183" width="12" height="56" rx="1" fill="#f9bb6c" stroke="none"/>
+<rect x="313" y="183" width="94" height="56" rx="4" fill="#ddf5ec" stroke="none"/>
+<rect x="407" y="183" width="12" height="56" rx="1" fill="#f9bb6c" stroke="none"/>
+<text x="452" y="218" text-anchor="start" font-weight="500" font-size="21" fill="#006959">2 × (128 B 数据 + 16 B 比例尺) = 288 B</text>
+<text x="519" y="276" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">每 16 个分量共用 1 B 比例尺，K 和 V 分开存。</text>
+<path d="M30 299 L970 299" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="336" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">两行按字节数等比绘制。只有打包数据是原来的四分之一，整条记录约压缩到 28.1%。</text>
+</g></svg>

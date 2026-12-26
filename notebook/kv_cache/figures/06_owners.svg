@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="373" viewBox="0 0 1000 373" role="img" aria-labelledby="title desc">
+<title id="title">图 6.1　要求立刻腾出四页，怎样数最后一个持有者？</title><desc id="desc">每列是一张物理页。删除 A 或 B 只能腾出一页，二者一起删除还能释放前三页。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="371" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 6.1</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">要求立刻腾出四页，怎样数最后一个持有者？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="187" y="125" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">物理页</text>
+<rect x="205" y="94" width="79.44444444444444" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="244.72222222222223" y="124.46000000000001" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">0</text>
+<rect x="289.44444444444446" y="94" width="79.44444444444444" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="329.1666666666667" y="124.46000000000001" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">1</text>
+<rect x="373.8888888888889" y="94" width="79.44444444444444" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="413.61111111111114" y="124.46000000000001" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">2</text>
+<rect x="458.3333333333333" y="94" width="79.44444444444444" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="498.05555555555554" y="124.46000000000001" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">3</text>
+<rect x="542.7777777777778" y="94" width="79.44444444444444" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="582.5" y="124.46000000000001" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">4</text>
+<rect x="627.2222222222222" y="94" width="79.44444444444444" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="666.9444444444443" y="124.46000000000001" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">5</text>
+<rect x="711.6666666666666" y="94" width="79.44444444444444" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="751.3888888888888" y="124.46000000000001" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">6</text>
+<rect x="796.1111111111111" y="94" width="79.44444444444444" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="835.8333333333333" y="124.46000000000001" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">7</text>
+<rect x="880.5555555555555" y="94" width="79.44444444444444" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="920.2777777777777" y="124.46000000000001" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">8</text>
+<text x="187" y="180.5" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">历史 A</text>
+<rect x="205" y="152" width="79.44444444444444" height="43" rx="8" fill="#e2efff" stroke="none"/>
+<text x="244.72222222222223" y="179.96" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">A</text>
+<rect x="289.44444444444446" y="152" width="79.44444444444444" height="43" rx="8" fill="#e2efff" stroke="none"/>
+<text x="329.1666666666667" y="179.96" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">A</text>
+<rect x="373.8888888888889" y="152" width="79.44444444444444" height="43" rx="8" fill="#e2efff" stroke="none"/>
+<text x="413.61111111111114" y="179.96" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">A</text>
+<rect x="458.3333333333333" y="152" width="79.44444444444444" height="43" rx="8" fill="#e2efff" stroke="none"/>
+<text x="498.05555555555554" y="179.96" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">A</text>
+<rect x="542.7777777777778" y="152" width="79.44444444444444" height="43" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="582.5" y="179.96" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">·</text>
+<rect x="627.2222222222222" y="152" width="79.44444444444444" height="43" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="666.9444444444443" y="179.96" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">·</text>
+<rect x="711.6666666666666" y="152" width="79.44444444444444" height="43" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="751.3888888888888" y="179.96" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">·</text>
+<rect x="796.1111111111111" y="152" width="79.44444444444444" height="43" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="835.8333333333333" y="179.96" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">·</text>
+<rect x="880.5555555555555" y="152" width="79.44444444444444" height="43" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="920.2777777777777" y="179.96" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">·</text>
+<text x="187" y="232.5" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">历史 B</text>
+<rect x="205" y="204" width="79.44444444444444" height="43" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="244.72222222222223" y="231.96" text-anchor="middle" font-weight="600" font-size="19" fill="#644399">B</text>
+<rect x="289.44444444444446" y="204" width="79.44444444444444" height="43" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="329.1666666666667" y="231.96" text-anchor="middle" font-weight="600" font-size="19" fill="#644399">B</text>
+<rect x="373.8888888888889" y="204" width="79.44444444444444" height="43" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="413.61111111111114" y="231.96" text-anchor="middle" font-weight="600" font-size="19" fill="#644399">B</text>
+<rect x="458.3333333333333" y="204" width="79.44444444444444" height="43" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="498.05555555555554" y="231.96" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">·</text>
+<rect x="542.7777777777778" y="204" width="79.44444444444444" height="43" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="582.5" y="231.96" text-anchor="middle" font-weight="600" font-size="19" fill="#644399">B</text>
+<rect x="627.2222222222222" y="204" width="79.44444444444444" height="43" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="666.9444444444443" y="231.96" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">·</text>
+<rect x="711.6666666666666" y="204" width="79.44444444444444" height="43" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="751.3888888888888" y="231.96" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">·</text>
+<rect x="796.1111111111111" y="204" width="79.44444444444444" height="43" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="835.8333333333333" y="231.96" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">·</text>
+<rect x="880.5555555555555" y="204" width="79.44444444444444" height="43" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="920.2777777777777" y="231.96" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">·</text>
+<text x="187" y="284.5" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">历史 C</text>
+<rect x="205" y="256" width="79.44444444444444" height="43" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="244.72222222222223" y="283.96" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">·</text>
+<rect x="289.44444444444446" y="256" width="79.44444444444444" height="43" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="329.1666666666667" y="283.96" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">·</text>
+<rect x="373.8888888888889" y="256" width="79.44444444444444" height="43" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="413.61111111111114" y="283.96" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">·</text>
+<rect x="458.3333333333333" y="256" width="79.44444444444444" height="43" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="498.05555555555554" y="283.96" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">·</text>
+<rect x="542.7777777777778" y="256" width="79.44444444444444" height="43" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="582.5" y="283.96" text-anchor="middle" font-weight="600" font-size="19" fill="#17344d">·</text>
+<rect x="627.2222222222222" y="256" width="79.44444444444444" height="43" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="666.9444444444443" y="283.96" text-anchor="middle" font-weight="600" font-size="19" fill="#006959">C</text>
+<rect x="711.6666666666666" y="256" width="79.44444444444444" height="43" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="751.3888888888888" y="283.96" text-anchor="middle" font-weight="600" font-size="19" fill="#006959">C</text>
+<rect x="796.1111111111111" y="256" width="79.44444444444444" height="43" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="835.8333333333333" y="283.96" text-anchor="middle" font-weight="600" font-size="19" fill="#006959">C</text>
+<rect x="880.5555555555555" y="256" width="79.44444444444444" height="43" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="920.2777777777777" y="283.96" text-anchor="middle" font-weight="600" font-size="19" fill="#006959">C</text>
+<path d="M30 314 L970 314" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="351" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">每列是一张物理页。删除 A 或 B 只能腾出一页，二者一起删除还能释放前三页。</text>
+</g></svg>

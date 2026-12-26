@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="396" viewBox="0 0 1000 396" role="img" aria-labelledby="title desc">
+<title id="title">图 1.4　PLE 的两个历史 ID 和九行卷积窗口各管什么？</title><desc id="desc">紫色为旧行，绿色为当次新行。卷积取样间距为三行，读到的旧行随时间整体右移。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="394" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 1.4</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">PLE 的两个历史 ID 和九行卷积窗口各管什么？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<rect x="36" y="96" width="199" height="75" rx="8" fill="#e2efff" stroke="none"/>
+<text x="135.5" y="126.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">上文　线、下</text>
+<text x="135.5" y="153.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">当前　降</text>
+<path d="M240 133.5 L264 133.5" stroke="#496174" stroke-width="2.8"/>
+<path d="M274 133.5l-12 -6l0 12Z" fill="#496174"/>
+<rect x="279" y="96" width="199" height="75" rx="8" fill="#e2efff" stroke="none"/>
+<text x="378.5" y="126.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">查二元与三元组</text>
+<text x="378.5" y="153.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">各 8 个头</text>
+<path d="M483 133.5 L507 133.5" stroke="#496174" stroke-width="2.8"/>
+<path d="M517 133.5l-12 -6l0 12Z" fill="#496174"/>
+<rect x="522" y="96" width="199" height="75" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="621.5" y="126.12" text-anchor="middle" font-weight="600" font-size="18" fill="#644399">结合当前残差</text>
+<text x="621.5" y="153.12" text-anchor="middle" font-weight="600" font-size="18" fill="#644399">算出门控值</text>
+<path d="M726 133.5 L750 133.5" stroke="#496174" stroke-width="2.8"/>
+<path d="M760 133.5l-12 -6l0 12Z" fill="#496174"/>
+<rect x="765" y="96" width="199" height="75" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="864.5" y="126.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">与历史做卷积</text>
+<text x="864.5" y="153.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">加回四条流</text>
+<text x="147" y="230" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">当前读取</text>
+<rect x="165" y="199" width="74.9" height="48" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="202.45" y="229.12" text-anchor="middle" font-weight="600" font-size="18" fill="#644399">t−9</text>
+<rect x="244.9" y="199" width="74.9" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="282.35" y="229.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">t−8</text>
+<rect x="324.8" y="199" width="74.9" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="362.25" y="229.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">t−7</text>
+<rect x="404.70000000000005" y="199" width="74.9" height="48" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="442.15000000000003" y="229.12" text-anchor="middle" font-weight="600" font-size="18" fill="#644399">t−6</text>
+<rect x="484.6" y="199" width="74.9" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="522.0500000000001" y="229.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">t−5</text>
+<rect x="564.5" y="199" width="74.9" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="601.95" y="229.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">t−4</text>
+<rect x="644.4000000000001" y="199" width="74.9" height="48" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="681.8500000000001" y="229.12" text-anchor="middle" font-weight="600" font-size="18" fill="#644399">t−3</text>
+<rect x="724.3000000000001" y="199" width="74.9" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="761.7500000000001" y="229.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">t−2</text>
+<rect x="804.2" y="199" width="74.9" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="841.6500000000001" y="229.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">t−1</text>
+<rect x="884.1" y="199" width="74.9" height="48" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="921.5500000000001" y="229.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">t</text>
+<text x="147" y="296" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">下一次读</text>
+<rect x="165" y="265" width="74.9" height="48" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="202.45" y="295.12" text-anchor="middle" font-weight="600" font-size="18" fill="#644399">t−8</text>
+<rect x="244.9" y="265" width="74.9" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="282.35" y="295.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">t−7</text>
+<rect x="324.8" y="265" width="74.9" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="362.25" y="295.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">t−6</text>
+<rect x="404.70000000000005" y="265" width="74.9" height="48" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="442.15000000000003" y="295.12" text-anchor="middle" font-weight="600" font-size="18" fill="#644399">t−5</text>
+<rect x="484.6" y="265" width="74.9" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="522.0500000000001" y="295.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">t−4</text>
+<rect x="564.5" y="265" width="74.9" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="601.95" y="295.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">t−3</text>
+<rect x="644.4000000000001" y="265" width="74.9" height="48" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="681.8500000000001" y="295.12" text-anchor="middle" font-weight="600" font-size="18" fill="#644399">t−2</text>
+<rect x="724.3000000000001" y="265" width="74.9" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="761.7500000000001" y="295.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">t−1</text>
+<rect x="804.2" y="265" width="74.9" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="841.6500000000001" y="295.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">t</text>
+<rect x="884.1" y="265" width="74.9" height="48" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="921.5500000000001" y="295.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">t+1</text>
+<path d="M30 337 L970 337" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="374" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">紫色为旧行，绿色为当次新行。卷积取样间距为三行，读到的旧行随时间整体右移。</text>
+</g></svg>

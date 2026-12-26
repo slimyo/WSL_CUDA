@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="341" viewBox="0 0 1000 341" role="img" aria-labelledby="title desc">
+<title id="title">图 1.3　都要再送一次 F，缺的东西却不同</title><desc id="desc">第二条路径假设有 E 后的完整状态。若保存了 F 的原始 logits，可以直接在其上采样。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="339" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 1.3</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">都要再送一次 F，缺的东西却不同</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="116" y="143" text-anchor="middle" font-weight="500" font-size="22" fill="#17344d">追加 G</text>
+<rect x="217" y="107" width="217.66666666666669" height="60" rx="8" fill="#e2efff" stroke="none"/>
+<text x="325.83333333333337" y="143.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">已算 ABCDE</text>
+<path d="M439.6666666666667 137 L463.6666666666667 137" stroke="#496174" stroke-width="2.8"/>
+<path d="M473.6666666666667 137l-12 -6l0 12Z" fill="#496174"/>
+<rect x="478.6666666666667" y="107" width="217.66666666666669" height="60" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="587.5" y="143.8" text-anchor="middle" font-weight="600" font-size="20" fill="#985107">补 F，读 G</text>
+<path d="M701.3333333333334 137 L725.3333333333334 137" stroke="#496174" stroke-width="2.8"/>
+<path d="M735.3333333333334 137l-12 -6l0 12Z" fill="#496174"/>
+<rect x="740.3333333333334" y="107" width="217.66666666666669" height="60" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="849.1666666666667" y="143.8" text-anchor="middle" font-weight="600" font-size="20" fill="#006959">预测 G 之后</text>
+<text x="116" y="236" text-anchor="middle" font-weight="500" font-size="22" fill="#17344d">原样再问</text>
+<rect x="217" y="200" width="217.66666666666669" height="60" rx="8" fill="#e2efff" stroke="none"/>
+<text x="325.83333333333337" y="236.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">已算 ABCDEF</text>
+<path d="M439.6666666666667 230 L463.6666666666667 230" stroke="#496174" stroke-width="2.8"/>
+<path d="M473.6666666666667 230l-12 -6l0 12Z" fill="#496174"/>
+<rect x="478.6666666666667" y="200" width="217.66666666666669" height="60" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="587.5" y="236.8" text-anchor="middle" font-weight="600" font-size="20" fill="#644399">退到 E 后重算 F</text>
+<path d="M701.3333333333334 230 L725.3333333333334 230" stroke="#496174" stroke-width="2.8"/>
+<path d="M735.3333333333334 230l-12 -6l0 12Z" fill="#496174"/>
+<rect x="740.3333333333334" y="200" width="217.66666666666669" height="60" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="849.1666666666667" y="236.8" text-anchor="middle" font-weight="600" font-size="20" fill="#006959">重建末行分数</text>
+<path d="M30 282 L970 282" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="319" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">第二条路径假设有 E 后的完整状态。若保存了 F 的原始 logits，可以直接在其上采样。</text>
+</g></svg>

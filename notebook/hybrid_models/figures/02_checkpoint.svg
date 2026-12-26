@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="357" viewBox="0 0 1000 357" role="img" aria-labelledby="title desc">
+<title id="title">图 2.4　旧矩阵被覆盖后，怎样回到读完 103 的一刻？</title><desc id="desc">副本同时包含矩阵、卷积窗及其他必要状态。长度 104 表示已经读完下标 103。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="355" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 2.4</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">旧矩阵被覆盖后，怎样回到读完 103 的一刻？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<rect x="36" y="99" width="280" height="77" rx="8" fill="#e2efff" stroke="none"/>
+<text x="176" y="129.64" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">长度 100</text>
+<text x="176" y="159.64" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">存有副本</text>
+<path d="M321 137.5 L345 137.5" stroke="#496174" stroke-width="2.8"/>
+<path d="M355 137.5l-12 -6l0 12Z" fill="#496174"/>
+<rect x="360" y="99" width="280" height="77" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="500" y="129.64" text-anchor="middle" font-weight="600" font-size="21" fill="#006959">读入 100–103</text>
+<text x="500" y="159.64" text-anchor="middle" font-weight="600" font-size="21" fill="#006959">重建长度 104</text>
+<path d="M645 137.5 L669 137.5" stroke="#496174" stroke-width="2.8"/>
+<path d="M679 137.5l-12 -6l0 12Z" fill="#496174"/>
+<rect x="684" y="99" width="280" height="77" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="824" y="129.64" text-anchor="middle" font-weight="600" font-size="21" fill="#006959">换入新 104</text>
+<text x="824" y="159.64" text-anchor="middle" font-weight="600" font-size="21" fill="#006959">继续生成</text>
+<rect x="36" y="208" width="280" height="74" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="176" y="237.14" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">原来读完 104</text>
+<text x="176" y="267.14" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">只剩长度 105</text>
+<path d="M321 245 L345 245" stroke="#496174" stroke-width="2.8"/>
+<path d="M355 245l-12 -6l0 12Z" fill="#496174"/>
+<rect x="360" y="208" width="280" height="74" rx="8" fill="#fff0d8" stroke="none"/>
+<text x="500" y="237.14" text-anchor="middle" font-weight="600" font-size="21" fill="#985107">改短一个计数</text>
+<text x="500" y="267.14" text-anchor="middle" font-weight="600" font-size="21" fill="#985107">矩阵没有退回</text>
+<path d="M645 245 L669 245" stroke="#496174" stroke-width="2.8"/>
+<path d="M679 245l-12 -6l0 12Z" fill="#496174"/>
+<rect x="684" y="208" width="280" height="74" rx="8" fill="#ffe8ec" stroke="none"/>
+<text x="824" y="237.14" text-anchor="middle" font-weight="600" font-size="21" fill="#a4343e">新 104 会读到</text>
+<text x="824" y="267.14" text-anchor="middle" font-weight="600" font-size="21" fill="#a4343e">旧 104 的影响</text>
+<path d="M30 298 L970 298" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="335" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">副本同时包含矩阵、卷积窗及其他必要状态。长度 104 表示已经读完下标 103。</text>
+</g></svg>

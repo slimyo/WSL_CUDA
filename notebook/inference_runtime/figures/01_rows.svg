@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="395" viewBox="0 0 1000 395" role="img" aria-labelledby="title desc">
+<title id="title">图 1.1　10 个模板 ID 怎样变成 105 行模型输入</title><desc id="desc">图像占位在下标 4。处理器给出 384 个 patch，合并为 96 个视觉向量，替换单个占位，边界符各计一次。</desc>
+<rect x="1" y="1" width="998" height="393" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 1.1</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">10 个模板 ID 怎样变成 105 行模型输入</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="33" y="128" font-size="22" font-weight="700" fill="#132d45" text-anchor="start">模板 ID</text>
+<rect x="179" y="95" width="74" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="216" y="127.8" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">0</text>
+<rect x="258" y="95" width="74" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="295" y="127.8" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">1</text>
+<rect x="337" y="95" width="74" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="374" y="127.8" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">2</text>
+<rect x="416" y="95" width="74" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="453" y="127.8" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">开始</text>
+<rect x="495" y="95" width="74" height="52" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="532" y="127.8" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">图 A</text>
+<rect x="574" y="95" width="74" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="611" y="127.8" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">结束</text>
+<rect x="653" y="95" width="74" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="690" y="127.8" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">6</text>
+<rect x="732" y="95" width="74" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="769" y="127.8" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">7</text>
+<rect x="811" y="95" width="74" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="848" y="127.8" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">8</text>
+<rect x="890" y="95" width="74" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="927" y="127.8" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">9</text>
+<path d="M496 153 L339 251 L802 251 L566 153 Z" fill="none" stroke="#95cec5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="370" y="174" width="327" height="47" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="533.5" y="204.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">384 个 patch ÷ 4 = 96 行</text>
+<text x="33" y="292" font-size="22" font-weight="700" fill="#132d45" text-anchor="start">模型输入</text>
+<rect x="179" y="258" width="155" height="54" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="256.5" y="292.5" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">前 4 行</text>
+<rect x="339" y="258" width="463" height="54" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="570.5" y="292.5" font-size="22" font-weight="600" fill="#026e63" text-anchor="middle">图 A 的 96 个视觉向量</text>
+<rect x="808" y="258" width="157" height="54" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="886.5" y="292.5" font-size="22" font-weight="600" fill="#2359a0" text-anchor="middle">后 5 行</text>
+<text x="179" y="341" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">0</text>
+<text x="339" y="341" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">4</text>
+<text x="802" y="341" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">100</text>
+<text x="961" y="341" font-size="20" font-weight="600" fill="#465d72" text-anchor="middle">105</text>
+<text x="507" y="377" font-size="18" font-weight="400" fill="#465d72" text-anchor="middle">下排标出半开区间边界，框宽仅示意。开始符和结束符已在前后两段中。</text>
+</g></svg>

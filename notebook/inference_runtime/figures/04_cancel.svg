@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="486" viewBox="0 0 1000 486" role="img" aria-labelledby="title desc">
+<title id="title">图 4.1　用户按下停止，两个计算进程怎样一起退回 A</title><desc id="desc">协调器把追加发给两个 TP worker。rank 0 返回 token，协调器决定取消，经 rank 0 广播。两个 worker 各自恢复后向协调器确认。</desc>
+<rect x="1" y="1" width="998" height="484" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 4.1</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">用户按下停止，两个计算进程怎样一起退回 A</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="31" y="95" width="226" height="45" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="144" y="124.6" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">协调器</text>
+<path d="M144 144 L144 445" fill="none" stroke="#c6d5e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<rect x="386" y="95" width="226" height="45" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="499" y="124.6" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">TP rank 0</text>
+<path d="M499 144 L499 445" fill="none" stroke="#c6d5e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<rect x="741" y="95" width="226" height="45" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="854" y="124.6" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">TP rank 1</text>
+<path d="M854 144 L854 445" fill="none" stroke="#c6d5e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<path d="M144 180 L488.8 180" fill="none" stroke="#2359a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="499,180 487,173.4 487,186.6" fill="#2359a0"/>
+<text x="321.5" y="170" font-size="18" font-weight="600" fill="#2359a0" text-anchor="middle">提交追加</text>
+<path d="M144 211 L843.8 211" fill="none" stroke="#2359a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="854,211 842,204.4 842,217.6" fill="#2359a0"/>
+<text x="660" y="201" font-size="18" font-weight="600" fill="#2359a0" text-anchor="middle">同一份请求</text>
+<path d="M499 262 L154.2 262" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="144,262 156,268.6 156,255.4" fill="#026e63"/>
+<text x="321.5" y="252" font-size="18" font-weight="600" fill="#026e63" text-anchor="middle">返回第一个词</text>
+<path d="M144 326 L488.8 326" fill="none" stroke="#ae430c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="499,326 487,319.4 487,332.6" fill="#ae430c"/>
+<text x="321.5" y="316" font-size="18" font-weight="600" fill="#ae430c" text-anchor="middle">决定取消</text>
+<path d="M499 326 L843.8 326" fill="none" stroke="#ae430c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="854,326 842,319.4 842,332.6" fill="#ae430c"/>
+<text x="676.5" y="316" font-size="18" font-weight="600" fill="#ae430c" text-anchor="middle">广播取消</text>
+<path d="M499 384 L154.2 384" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="144,384 156,390.6 156,377.4" fill="#026e63"/>
+<text x="321.5" y="374" font-size="18" font-weight="600" fill="#026e63" text-anchor="middle">恢复后确认</text>
+<path d="M854 418 L154.2 418" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="144,418 156,424.6 156,411.4" fill="#026e63"/>
+<text x="660" y="408" font-size="18" font-weight="600" fill="#026e63" text-anchor="middle">另一端也已恢复</text>
+<text x="500" y="463" font-size="18" font-weight="400" fill="#465d72" text-anchor="middle">按时间从上往下读。发给两端的提交和两端的回包各自独立，图中只示意一种先后。</text>
+</g></svg>

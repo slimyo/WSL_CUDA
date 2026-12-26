@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="437" viewBox="0 0 1000 437" role="img" aria-labelledby="title desc">
+<title id="title">图 2.3　历史越长，筛选本身占多少乘加</title><desc id="desc">横坐标为历史行数。选后主 QK 保持 8388608 项，索引评分在 65536 行时与其相等，524288 行时上升为八倍。</desc>
+<rect x="1" y="1" width="998" height="435" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 2.3</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">历史越长，筛选本身占多少乘加</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="143" y="102" font-size="19" font-weight="400" fill="#465d72" text-anchor="start">乘加项数（以 8,388,608 项为 1 份）</text>
+<path d="M114 341 L921 341" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="91" y="347" font-size="18" font-weight="400" fill="#465d72" text-anchor="middle">0</text>
+<path d="M114 313 L921 313" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="91" y="319" font-size="18" font-weight="400" fill="#465d72" text-anchor="middle">1</text>
+<path d="M114 285 L921 285" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="91" y="291" font-size="18" font-weight="400" fill="#465d72" text-anchor="middle">2</text>
+<path d="M114 229 L921 229" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="91" y="235" font-size="18" font-weight="400" fill="#465d72" text-anchor="middle">4</text>
+<path d="M114 173 L921 173" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="91" y="179" font-size="18" font-weight="400" fill="#465d72" text-anchor="middle">6</text>
+<path d="M114 117 L921 117" fill="none" stroke="#c6d5e0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="91" y="123" font-size="18" font-weight="400" fill="#465d72" text-anchor="middle">8</text>
+<path d="M114 120 L114 341" fill="none" stroke="#465d72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M114 341 L921 341" fill="none" stroke="#465d72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="114" y="369" font-size="18" font-weight="400" fill="#132d45" text-anchor="middle">2048</text>
+<path d="M114 341 L114 346" fill="none" stroke="#132d45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="212.1" y="369" font-size="18" font-weight="400" fill="#132d45" text-anchor="middle">65536</text>
+<path d="M212.1 341 L212.1 346" fill="none" stroke="#132d45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="515.9" y="369" font-size="18" font-weight="400" fill="#132d45" text-anchor="middle">262144</text>
+<path d="M515.9 341 L515.9 346" fill="none" stroke="#132d45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="921" y="369" font-size="18" font-weight="400" fill="#132d45" text-anchor="middle">524288</text>
+<path d="M921 341 L921 346" fill="none" stroke="#132d45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M114 313 L921 313" fill="none" stroke="#026e63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M114 340.1 L921 117" fill="none" stroke="#2359a0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="212.1" cy="313" r="7" fill="#ffffff" stroke="#132d45" stroke-width="3"/>
+<path d="M212.1 252 L212.1 302" fill="none" stroke="#132d45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="135.1" y="204" width="166" height="46" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="218.1" y="234.1" font-size="21" font-weight="500" fill="#132d45" text-anchor="middle">两项相等</text>
+<text x="541.9" y="205" font-size="21" font-weight="700" fill="#2359a0" text-anchor="end">索引评分</text>
+<text x="912" y="297" font-size="21" font-weight="700" fill="#026e63" text-anchor="end">入选位置的主 QK</text>
+<text x="907" y="109" font-size="21" font-weight="700" fill="#2359a0" text-anchor="end">8 份</text>
+<text x="510" y="411" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">历史行数 n（整块，位置预算 2048，横轴从 2048 开始）</text>
+</g></svg>

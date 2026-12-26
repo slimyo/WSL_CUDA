@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="402" viewBox="0 0 1000 402" role="img" aria-labelledby="title desc">
+<title id="title">图 0　一行走过四层，哪些东西要留给下一行？</title><desc id="desc">向右传的是当前行的残差，向下存的是跨行状态。后面九组重复三层 GDN 加一层 QSA，跳过 PLE。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="400" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 0</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">一行走过四层，哪些东西要留给下一行？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<rect x="36" y="98" width="199" height="82" rx="8" fill="#e2efff" stroke="none"/>
+<text x="135.5" y="131.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">第 1 层</text>
+<text x="135.5" y="158.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">GDN → MoE</text>
+<path d="M240 139 L264 139" stroke="#496174" stroke-width="2.8"/>
+<path d="M274 139l-12 -6l0 12Z" fill="#496174"/>
+<rect x="279" y="98" width="199" height="82" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="378.5" y="131.62" text-anchor="middle" font-weight="600" font-size="18" fill="#644399">第 2 层</text>
+<text x="378.5" y="158.62" text-anchor="middle" font-weight="600" font-size="18" fill="#644399">PLE → GDN → MoE</text>
+<path d="M483 139 L507 139" stroke="#496174" stroke-width="2.8"/>
+<path d="M517 139l-12 -6l0 12Z" fill="#496174"/>
+<rect x="522" y="98" width="199" height="82" rx="8" fill="#e2efff" stroke="none"/>
+<text x="621.5" y="131.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">第 3 层</text>
+<text x="621.5" y="158.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">GDN → MoE</text>
+<path d="M726 139 L750 139" stroke="#496174" stroke-width="2.8"/>
+<path d="M760 139l-12 -6l0 12Z" fill="#496174"/>
+<rect x="765" y="98" width="199" height="82" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="864.5" y="131.62" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">第 4 层</text>
+<text x="864.5" y="158.62" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">QSA → MoE</text>
+<path d="M135 186 L135 212" stroke="#496174" stroke-width="2.8"/>
+<path d="M135 222l5.999999999999999 -12l-12 7.347880794884119e-16Z" fill="#496174"/>
+<rect x="36" y="230" width="198" height="83" rx="8" fill="#e2efff" stroke="none"/>
+<text x="135" y="277.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">矩阵与卷积窗</text>
+<path d="M378 186 L378 212" stroke="#496174" stroke-width="2.8"/>
+<path d="M378 222l5.999999999999999 -12l-12 7.347880794884119e-16Z" fill="#496174"/>
+<rect x="279" y="230" width="198" height="83" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="378" y="264.12" text-anchor="middle" font-weight="600" font-size="18" fill="#644399">同左，另存 ID</text>
+<text x="378" y="291.12" text-anchor="middle" font-weight="600" font-size="18" fill="#644399">与 PLE 卷积窗</text>
+<path d="M621 186 L621 212" stroke="#496174" stroke-width="2.8"/>
+<path d="M621 222l5.999999999999999 -12l-12 7.347880794884119e-16Z" fill="#496174"/>
+<rect x="522" y="230" width="198" height="83" rx="8" fill="#e2efff" stroke="none"/>
+<text x="621" y="277.62" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">矩阵与卷积窗</text>
+<path d="M864 186 L864 212" stroke="#496174" stroke-width="2.8"/>
+<path d="M864 222l5.999999999999999 -12l-12 7.347880794884119e-16Z" fill="#496174"/>
+<rect x="765" y="230" width="198" height="83" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="864" y="264.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">主 KV、索引</text>
+<text x="864" y="291.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">与未满组</text>
+<path d="M30 343 L970 343" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="380" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">向右传的是当前行的残差，向下存的是跨行状态。后面九组重复三层 GDN 加一层 QSA，跳过 PLE。</text>
+</g></svg>

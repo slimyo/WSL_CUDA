@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="351" viewBox="0 0 1000 351" role="img" aria-labelledby="title desc">
+<title id="title">图 4.1　同一句「请汇总」，沿着两条历史到达</title><desc id="desc">末页的内容逐字相同，父路径却不同。用最后几个词查整组层的缓存会混淆这两份报告。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="349" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 4.1</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">同一句「请汇总」，沿着两条历史到达</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<rect x="36" y="147" width="114" height="89" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="93" y="198.64" text-anchor="middle" font-weight="600" font-size="21" fill="#17344d">版本 v</text>
+<path d="M154 181 L245.0916454353723 134.54326082796013" stroke="#175993" stroke-width="2.8"/>
+<path d="M254 130l-13.41598197432931 0.10690025477553178l5.451912993552149 10.690025477553235Z" fill="#175993"/>
+<path d="M154 201 L244.88078494824893 241.89635322671202" stroke="#644399" stroke-width="2.8"/>
+<path d="M254 246l-8.480869998128489 -10.395905158996213l-4.924376127945575 10.943058062101276Z" fill="#644399"/>
+<rect x="265" y="96" width="200.66666666666666" height="67" rx="8" fill="#e2efff" stroke="none"/>
+<text x="365.3333333333333" y="136.64" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">预算 30</text>
+<path d="M470.66666666666663 129.5 L494.66666666666663 129.5" stroke="#496174" stroke-width="2.8"/>
+<path d="M504.66666666666663 129.5l-12 -6l0 12Z" fill="#496174"/>
+<rect x="509.66666666666663" y="96" width="200.66666666666666" height="67" rx="8" fill="#e2efff" stroke="none"/>
+<text x="610" y="136.64" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">请汇总</text>
+<path d="M715.3333333333333 129.5 L739.3333333333333 129.5" stroke="#496174" stroke-width="2.8"/>
+<path d="M749.3333333333333 129.5l-12 -6l0 12Z" fill="#496174"/>
+<rect x="754.3333333333333" y="96" width="200.66666666666666" height="67" rx="8" fill="#e2efff" stroke="none"/>
+<text x="854.6666666666666" y="136.64" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">上面的数字</text>
+<rect x="265" y="208" width="200.66666666666666" height="67" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="365.3333333333333" y="248.64" text-anchor="middle" font-weight="600" font-size="21" fill="#644399">预算 90</text>
+<path d="M470.66666666666663 241.5 L494.66666666666663 241.5" stroke="#496174" stroke-width="2.8"/>
+<path d="M504.66666666666663 241.5l-12 -6l0 12Z" fill="#496174"/>
+<rect x="509.66666666666663" y="208" width="200.66666666666666" height="67" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="610" y="248.64" text-anchor="middle" font-weight="600" font-size="21" fill="#644399">请汇总</text>
+<path d="M715.3333333333333 241.5 L739.3333333333333 241.5" stroke="#496174" stroke-width="2.8"/>
+<path d="M749.3333333333333 241.5l-12 -6l0 12Z" fill="#496174"/>
+<rect x="754.3333333333333" y="208" width="200.66666666666666" height="67" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="854.6666666666666" y="248.64" text-anchor="middle" font-weight="600" font-size="21" fill="#644399">上面的数字</text>
+<path d="M30 292 L970 292" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="329" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">末页的内容逐字相同，父路径却不同。用最后几个词查整组层的缓存会混淆这两份报告。</text>
+</g></svg>

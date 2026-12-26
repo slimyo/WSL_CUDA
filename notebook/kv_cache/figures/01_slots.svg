@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="370" viewBox="0 0 1000 370" role="img" aria-labelledby="title desc">
+<title id="title">图 1.1　在页表里找第 5 行，为什么落到槽 13？</title><desc id="desc">页长 4。逻辑行 5 在第二页，偏移 1。地址相邻的槽 14 还没有有效数据。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="368" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 1.1</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">在页表里找第 5 行，为什么落到槽 13？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="187" y="127" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">逻辑行号</text>
+<rect x="205" y="96" width="90" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="250" y="126.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">0</text>
+<rect x="300" y="96" width="90" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="345" y="126.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">1</text>
+<rect x="395" y="96" width="90" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="440" y="126.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">2</text>
+<rect x="490" y="96" width="90" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="535" y="126.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">3</text>
+<rect x="585" y="96" width="90" height="48" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="630" y="126.8" text-anchor="middle" font-weight="600" font-size="20" fill="#006959">4</text>
+<rect x="680" y="96" width="90" height="48" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="725" y="126.8" text-anchor="middle" font-weight="600" font-size="20" fill="#006959">5</text>
+<rect x="775" y="96" width="90" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="820" y="126.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">6</text>
+<rect x="870" y="96" width="90" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="915" y="126.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">7</text>
+<rect x="205" y="158" width="375" height="42" rx="8" fill="#e2efff" stroke="none"/>
+<text x="392.5" y="185.46" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">逻辑页 0  →  物理页 9</text>
+<rect x="585" y="158" width="375" height="42" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="772.5" y="185.46" text-anchor="middle" font-weight="600" font-size="19" fill="#006959">逻辑页 1  →  物理页 3</text>
+<text x="187" y="245" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">物理页内内容</text>
+<rect x="205" y="214" width="90" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="250" y="244.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">A</text>
+<rect x="300" y="214" width="90" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="345" y="244.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">B</text>
+<rect x="395" y="214" width="90" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="440" y="244.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">C</text>
+<rect x="490" y="214" width="90" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="535" y="244.8" text-anchor="middle" font-weight="600" font-size="20" fill="#175993">D</text>
+<rect x="585" y="214" width="90" height="48" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="630" y="244.8" text-anchor="middle" font-weight="600" font-size="20" fill="#006959">E</text>
+<rect x="680" y="214" width="90" height="48" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="725" y="244.8" text-anchor="middle" font-weight="600" font-size="20" fill="#006959">F</text>
+<rect x="775" y="214" width="90" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="820" y="244.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">空</text>
+<rect x="870" y="214" width="90" height="48" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="915" y="244.8" text-anchor="middle" font-weight="600" font-size="20" fill="#17344d">空</text>
+<text x="187" y="292" text-anchor="end" font-weight="500" font-size="20" fill="#17344d">物理槽号</text>
+<rect x="205" y="268" width="90" height="34" rx="8" fill="#e2efff" stroke="none"/>
+<text x="250" y="291.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">36</text>
+<rect x="300" y="268" width="90" height="34" rx="8" fill="#e2efff" stroke="none"/>
+<text x="345" y="291.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">37</text>
+<rect x="395" y="268" width="90" height="34" rx="8" fill="#e2efff" stroke="none"/>
+<text x="440" y="291.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">38</text>
+<rect x="490" y="268" width="90" height="34" rx="8" fill="#e2efff" stroke="none"/>
+<text x="535" y="291.12" text-anchor="middle" font-weight="600" font-size="18" fill="#175993">39</text>
+<rect x="585" y="268" width="90" height="34" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="630" y="291.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">12</text>
+<rect x="680" y="268" width="90" height="34" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="725" y="291.12" text-anchor="middle" font-weight="600" font-size="18" fill="#006959">13</text>
+<rect x="775" y="268" width="90" height="34" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="820" y="291.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">14</text>
+<rect x="870" y="268" width="90" height="34" rx="8" fill="#eef3f7" stroke="none"/>
+<text x="915" y="291.12" text-anchor="middle" font-weight="600" font-size="18" fill="#17344d">15</text>
+<path d="M30 311 L970 311" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="348" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">页长 4。逻辑行 5 在第二页，偏移 1。地址相邻的槽 14 还没有有效数据。</text>
+</g></svg>

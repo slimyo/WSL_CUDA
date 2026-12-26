@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="451" viewBox="0 0 1000 451" role="img" aria-labelledby="title desc">
+<title id="title">图 0　第 9 行能看见九个位置，为什么只读了五个</title><desc id="desc">查询位于 8，每四行一组，只选一组。块 1 胜出，尾部 8 直接加入。主路在 4 到 8 上各给五分之一的权重。</desc>
+<rect x="1" y="1" width="998" height="449" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 0</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">第 9 行能看见九个位置，为什么只读了五个</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="189" y="103" width="78" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="228" y="136.8" font-size="23" font-weight="600" fill="#132d45" text-anchor="middle">0</text>
+<path d="M228 157 L228 175" fill="none" stroke="#c6d5e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="272" y="103" width="78" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="311" y="136.8" font-size="23" font-weight="600" fill="#132d45" text-anchor="middle">1</text>
+<path d="M311 157 L311 175" fill="none" stroke="#c6d5e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="355" y="103" width="78" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="394" y="136.8" font-size="23" font-weight="600" fill="#132d45" text-anchor="middle">2</text>
+<path d="M394 157 L394 175" fill="none" stroke="#c6d5e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="438" y="103" width="78" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="477" y="136.8" font-size="23" font-weight="600" fill="#132d45" text-anchor="middle">3</text>
+<path d="M477 157 L477 175" fill="none" stroke="#c6d5e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="521" y="103" width="78" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="560" y="136.8" font-size="23" font-weight="600" fill="#132d45" text-anchor="middle">4</text>
+<path d="M560 157 L560 175" fill="none" stroke="#c6d5e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="604" y="103" width="78" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="643" y="136.8" font-size="23" font-weight="600" fill="#132d45" text-anchor="middle">5</text>
+<path d="M643 157 L643 175" fill="none" stroke="#c6d5e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="687" y="103" width="78" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="726" y="136.8" font-size="23" font-weight="600" fill="#132d45" text-anchor="middle">6</text>
+<path d="M726 157 L726 175" fill="none" stroke="#c6d5e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="770" y="103" width="78" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="809" y="136.8" font-size="23" font-weight="600" fill="#132d45" text-anchor="middle">7</text>
+<path d="M809 157 L809 175" fill="none" stroke="#c6d5e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="853" y="103" width="78" height="52" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="892" y="136.8" font-size="23" font-weight="600" fill="#ae430c" text-anchor="middle">8</text>
+<text x="34" y="137" font-size="22" font-weight="600" fill="#132d45" text-anchor="start">可见位置</text>
+<text x="34" y="214" font-size="22" font-weight="600" fill="#132d45" text-anchor="start">索引评分</text>
+<text x="34" y="302" font-size="22" font-weight="600" fill="#132d45" text-anchor="start">有效位置</text>
+<text x="34" y="382" font-size="22" font-weight="600" fill="#132d45" text-anchor="start">主路权重</text>
+<rect x="189" y="177" width="327" height="59" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="352.5" y="213.6" font-size="21" font-weight="600" fill="#465d72" text-anchor="middle">块 0　得 3 分</text>
+<rect x="521" y="177" width="327" height="59" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="684.5" y="213.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">块 1　得 5 分</text>
+<rect x="853" y="177" width="78" height="59" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="892" y="213.3" font-size="20" font-weight="600" fill="#ae430c" text-anchor="middle">尾部</text>
+<path d="M560 239 L560 257.4" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="560,265 565,256 555.1,256" fill="#026e63"/>
+<path d="M643 239 L643 257.4" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="643,265 648,256 638.1,256" fill="#026e63"/>
+<path d="M726 239 L726 257.4" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="726,265 731,256 721.1,256" fill="#026e63"/>
+<path d="M809 239 L809 257.4" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="809,265 814,256 804.1,256" fill="#026e63"/>
+<path d="M892 239 L892 257.4" fill="none" stroke="#ae430c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="892,265 897,256 887.1,256" fill="#ae430c"/>
+<rect x="189" y="268" width="78" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="228" y="301.5" font-size="22" font-weight="600" fill="#465d72" text-anchor="middle">—</text>
+<rect x="272" y="268" width="78" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="311" y="301.5" font-size="22" font-weight="600" fill="#465d72" text-anchor="middle">—</text>
+<rect x="355" y="268" width="78" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="394" y="301.5" font-size="22" font-weight="600" fill="#465d72" text-anchor="middle">—</text>
+<rect x="438" y="268" width="78" height="52" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="477" y="301.5" font-size="22" font-weight="600" fill="#465d72" text-anchor="middle">—</text>
+<rect x="521" y="268" width="78" height="52" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="560" y="301.8" font-size="23" font-weight="600" fill="#026e63" text-anchor="middle">4</text>
+<path d="M560 324 L560 336.4" fill="none" stroke="#2359a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="560,344 565,335 555.1,335" fill="#2359a0"/>
+<rect x="521" y="348" width="78" height="52" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="560" y="381.1" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">1/5</text>
+<rect x="604" y="268" width="78" height="52" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="643" y="301.8" font-size="23" font-weight="600" fill="#026e63" text-anchor="middle">5</text>
+<path d="M643 324 L643 336.4" fill="none" stroke="#2359a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="643,344 648,335 638.1,335" fill="#2359a0"/>
+<rect x="604" y="348" width="78" height="52" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="643" y="381.1" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">1/5</text>
+<rect x="687" y="268" width="78" height="52" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="726" y="301.8" font-size="23" font-weight="600" fill="#026e63" text-anchor="middle">6</text>
+<path d="M726 324 L726 336.4" fill="none" stroke="#2359a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="726,344 731,335 721.1,335" fill="#2359a0"/>
+<rect x="687" y="348" width="78" height="52" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="726" y="381.1" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">1/5</text>
+<rect x="770" y="268" width="78" height="52" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="809" y="301.8" font-size="23" font-weight="600" fill="#026e63" text-anchor="middle">7</text>
+<path d="M809 324 L809 336.4" fill="none" stroke="#2359a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="809,344 814,335 804.1,335" fill="#2359a0"/>
+<rect x="770" y="348" width="78" height="52" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="809" y="381.1" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">1/5</text>
+<rect x="853" y="268" width="78" height="52" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="892" y="301.8" font-size="23" font-weight="600" fill="#ae430c" text-anchor="middle">8</text>
+<path d="M892 324 L892 336.4" fill="none" stroke="#2359a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="892,344 897,335 887.1,335" fill="#2359a0"/>
+<rect x="853" y="348" width="78" height="52" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="892" y="381.1" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">1/5</text>
+<text x="349" y="380" font-size="20" font-weight="400" fill="#465d72" text-anchor="middle">块 0 的四个位置不进分母</text>
+<text x="500" y="432" font-size="19" font-weight="400" fill="#465d72" text-anchor="middle">本例省略检索分的共同缩放，主路五个分数相等。</text>
+</g></svg>

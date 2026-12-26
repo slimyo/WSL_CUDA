@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="389" viewBox="0 0 1000 389" role="img" aria-labelledby="title desc">
+<title id="title">图 2.2　一次投影分出四路，哪些通道进入短卷积？</title><desc id="desc">另有两组各 32 个门参数，分别控制衰减和纠错。输出拼回 4096 维后投影到 2048 维。</desc>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="1" y="1" width="998" height="387" rx="15" fill="#fff" stroke="#cfdfeb"/>
+<rect x="30" y="23" width="7" height="32" rx="3" fill="#ddf5ec" stroke="none"/>
+<text x="49" y="47" text-anchor="start" font-weight="700" font-size="22" fill="#006959">图 2.2</text>
+<text x="153" y="48" text-anchor="start" font-weight="700" font-size="26" fill="#17344d">一次投影分出四路，哪些通道进入短卷积？</text>
+<path d="M30 74 L970 74" stroke="#d1dfe8" stroke-width="1.5"/>
+<rect x="45" y="98" width="225" height="54" rx="8" fill="#e2efff" stroke="none"/>
+<text x="157.5" y="132.14" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">Q　2048</text>
+<rect x="275" y="98" width="225" height="54" rx="8" fill="#e2efff" stroke="none"/>
+<text x="387.5" y="132.14" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">K　2048</text>
+<rect x="505" y="98" width="225" height="54" rx="8" fill="#e2efff" stroke="none"/>
+<text x="617.5" y="132.14" text-anchor="middle" font-weight="600" font-size="21" fill="#175993">V　4096</text>
+<rect x="735" y="98" width="225" height="54" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="847.5" y="132.14" text-anchor="middle" font-weight="600" font-size="21" fill="#644399">Z　4096</text>
+<rect x="45" y="189" width="685" height="48" rx="8" fill="#e2efff" stroke="none"/>
+<text x="387.5" y="219.46" text-anchor="middle" font-weight="600" font-size="19" fill="#175993">前三路共 8192 个通道　逐通道卷积与激活</text>
+<rect x="735" y="189" width="225" height="48" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="847.5" y="219.46" text-anchor="middle" font-weight="600" font-size="19" fill="#644399">输出门旁路</text>
+<path d="M155 154 L155 175" stroke="#175993" stroke-width="2.8"/>
+<path d="M155 185l5.999999999999999 -12l-12 7.347880794884119e-16Z" fill="#175993"/>
+<path d="M385 154 L385 175" stroke="#175993" stroke-width="2.8"/>
+<path d="M385 185l5.999999999999999 -12l-12 7.347880794884119e-16Z" fill="#175993"/>
+<path d="M615 154 L615 175" stroke="#175993" stroke-width="2.8"/>
+<path d="M615 185l5.999999999999999 -12l-12 7.347880794884119e-16Z" fill="#175993"/>
+<path d="M845 154 L845 175" stroke="#644399" stroke-width="2.8"/>
+<path d="M845 185l5.999999999999999 -12l-12 7.347880794884119e-16Z" fill="#644399"/>
+<path d="M390 240 L390 257" stroke="#496174" stroke-width="2.8"/>
+<path d="M390 267l5.999999999999999 -12l-12 7.347880794884119e-16Z" fill="#496174"/>
+<path d="M846 240 L846 257" stroke="#644399" stroke-width="2.8"/>
+<path d="M846 267l5.999999999999999 -12l-12 7.347880794884119e-16Z" fill="#644399"/>
+<rect x="45" y="271" width="551" height="44" rx="8" fill="#ddf5ec" stroke="none"/>
+<text x="320.5" y="299.46" text-anchor="middle" font-weight="600" font-size="19" fill="#006959">16 组 Q/K，32 个值头各更新一份矩阵</text>
+<path d="M600 293 L639 293" stroke="#496174" stroke-width="2.8"/>
+<path d="M649 293l-12 -6l0 12Z" fill="#496174"/>
+<rect x="655" y="271" width="302" height="44" rx="8" fill="#f0eaff" stroke="none"/>
+<text x="806" y="299.46" text-anchor="middle" font-weight="600" font-size="19" fill="#644399">逐头归一化后乘门</text>
+<path d="M30 330 L970 330" stroke="#d1dfe8" stroke-width="1.5"/>
+<text x="500" y="367" text-anchor="middle" font-weight="500" font-size="19" fill="#496174">另有两组各 32 个门参数，分别控制衰减和纠错。输出拼回 4096 维后投影到 2048 维。</text>
+</g></svg>

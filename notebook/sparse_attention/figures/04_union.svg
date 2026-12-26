@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="425" viewBox="0 0 1000 425" role="img" aria-labelledby="title desc">
+<title id="title">图 4.3　两行共同搬运九条记录，各自仍有自己的分母</title><desc id="desc">两行分别选择位置 0 到 3 和 4 到 8。用并集取回九项可避免逐行管理缓冲，但不能让两行共用九项分母。</desc>
+<rect x="1" y="1" width="998" height="423" rx="16" fill="#ffffff" stroke="#d3dfea" stroke-width="1.5"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, WenQuanYi Zen Hei, sans-serif">
+<rect x="32" y="23" width="7" height="31" rx="3" fill="#026e63" stroke="none" stroke-width="1.5"/>
+<text x="52" y="47" font-size="21" font-weight="700" fill="#026e63" text-anchor="start">图 4.3</text>
+<text x="149" y="48" font-size="26" font-weight="700" fill="#132d45" text-anchor="start">两行共同搬运九条记录，各自仍有自己的分母</text>
+<path d="M32 74 L968 74" fill="none" stroke="#d8e3eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="205" y="117" width="61" height="54" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="235.5" y="151.1" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">0</text>
+<rect x="272" y="117" width="61" height="54" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="302.5" y="151.1" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">1</text>
+<rect x="339" y="117" width="61" height="54" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="369.5" y="151.1" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">2</text>
+<rect x="406" y="117" width="61" height="54" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="436.5" y="151.1" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">3</text>
+<rect x="473" y="117" width="61" height="54" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="503.5" y="151.1" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">4</text>
+<rect x="540" y="117" width="61" height="54" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="570.5" y="151.1" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">5</text>
+<rect x="607" y="117" width="61" height="54" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="637.5" y="151.1" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">6</text>
+<rect x="674" y="117" width="61" height="54" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="704.5" y="151.1" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">7</text>
+<rect x="741" y="117" width="61" height="54" rx="8" fill="#f1f5f9" stroke="none" stroke-width="1.5"/>
+<text x="771.5" y="151.1" font-size="21" font-weight="600" fill="#132d45" text-anchor="middle">8</text>
+<text x="34" y="151" font-size="21" font-weight="600" fill="#132d45" text-anchor="start">搬运并集 U</text>
+<path d="M235 178 L235 198.5" fill="none" stroke="#2359a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="235,207 240.5,197 229.5,197" fill="#2359a0"/>
+<path d="M302 178 L302 198.5" fill="none" stroke="#2359a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="302,207 307.5,197 296.5,197" fill="#2359a0"/>
+<path d="M369 178 L369 198.5" fill="none" stroke="#2359a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="369,207 374.5,197 363.5,197" fill="#2359a0"/>
+<path d="M436 178 L436 198.5" fill="none" stroke="#2359a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="436,207 441.5,197 430.5,197" fill="#2359a0"/>
+<path d="M503 178 L503 274.5" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="503,283 508.5,273 497.5,273" fill="#026e63"/>
+<path d="M570 178 L570 274.5" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="570,283 575.5,273 564.5,273" fill="#026e63"/>
+<path d="M637 178 L637 274.5" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="637,283 642.5,273 631.5,273" fill="#026e63"/>
+<path d="M704 178 L704 274.5" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="704,283 709.5,273 698.5,273" fill="#026e63"/>
+<path d="M771 178 L771 274.5" fill="none" stroke="#026e63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="771,283 776.5,273 765.5,273" fill="#026e63"/>
+<text x="34" y="245" font-size="22" font-weight="600" fill="#132d45" text-anchor="start">查询 t = 7</text>
+<rect x="205" y="211" width="61" height="53" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="235.5" y="244.6" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">0</text>
+<rect x="272" y="211" width="61" height="53" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="302.5" y="244.6" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">1</text>
+<rect x="339" y="211" width="61" height="53" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="369.5" y="244.6" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">2</text>
+<rect x="406" y="211" width="61" height="53" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="436.5" y="244.6" font-size="21" font-weight="600" fill="#2359a0" text-anchor="middle">3</text>
+<rect x="832" y="211" width="132" height="53" rx="8" fill="#e5efff" stroke="none" stroke-width="1.5"/>
+<text x="898" y="244.3" font-size="20" font-weight="600" fill="#2359a0" text-anchor="middle">6/4 = 1.5</text>
+<text x="34" y="321" font-size="22" font-weight="600" fill="#132d45" text-anchor="start">查询 t = 8</text>
+<rect x="473" y="287" width="61" height="53" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="503.5" y="320.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">4</text>
+<rect x="540" y="287" width="61" height="53" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="570.5" y="320.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">5</text>
+<rect x="607" y="287" width="61" height="53" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="637.5" y="320.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">6</text>
+<rect x="674" y="287" width="61" height="53" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="704.5" y="320.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">7</text>
+<rect x="741" y="287" width="61" height="53" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="771.5" y="320.6" font-size="21" font-weight="600" fill="#026e63" text-anchor="middle">8</text>
+<rect x="832" y="287" width="132" height="53" rx="8" fill="#def5ee" stroke="none" stroke-width="1.5"/>
+<text x="898" y="320.3" font-size="20" font-weight="600" fill="#026e63" text-anchor="middle">30/5 = 6</text>
+<rect x="34" y="362" width="930" height="46" rx="8" fill="#fff0de" stroke="none" stroke-width="1.5"/>
+<text x="499" y="392.1" font-size="21" font-weight="500" fill="#ae430c" text-anchor="middle">若两行都读 U，都会得到 36/9 = 4。第一行还会读到未来位置 8。</text>
+</g></svg>
